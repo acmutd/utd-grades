@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
-import { PartnerLinks } from "./PartnerLinks";
 
 export function Message({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -17,10 +16,7 @@ export function MessagePage({ search = "", children }: { search?: string; childr
     <div className="flex min-h-dvh flex-col">
       <Header search={search} />
       <main className="flex-1">{children}</main>
-      <aside aria-label="More from ACM Dev" className="mx-auto w-full max-w-[1240px] px-4 py-10 wide:px-6">
-        <PartnerLinks />
-      </aside>
-      <Footer />
+      <Footer partners />
     </div>
   );
 }
