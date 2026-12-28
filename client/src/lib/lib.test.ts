@@ -2,6 +2,7 @@ import { GradesDatabase } from "@utd-grades/db";
 import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
+import { findContrasts } from "./contrast";
 import { groupCourses, groupProfessors } from "./courses";
 import {
   gradeBars,
@@ -318,5 +319,21 @@ describe("rankGroups", () => {
     const { mean, dfw } = bestOf(groups);
     expect(groups.find((g) => g.stats.mean === mean)!.stats.graded).toBeGreaterThanOrEqual(FEW_STUDENTS);
     expect(groups.filter((g) => g.stats.graded >= FEW_STUDENTS).every((g) => g.dfw! >= dfw!)).toBe(true);
+  });
+});
+
+describe("findContrasts", () => {
+  test("finds different subjects, with the same numbers as the results page", async () => {
+    const contrasts = await findContrasts(db, 3, 30);
+    expect(contrasts).toHaveLength(3);
+    expect(new Set(contrasts.map((c) => c.code.split(" ")[0])).size).toBe(3);
+    for (const { code, most, least } of contrasts) {
+      const shares = groupProfessors(db, resolve(code, "course").sections)
+        .filter((g) => g.upcoming && g.stats.graded >= 100)
+        .map((g) => measure("a", g.sections, new Set())!);
+      expect(most).toBe(Math.max(...shares));
+      expect(least).toBe(Math.min(...shares));
+      expect(most - least).toBeGreaterThanOrEqual(0.3);
+    }
   });
 });

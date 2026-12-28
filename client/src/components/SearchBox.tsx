@@ -84,6 +84,8 @@ export function SearchBox({ initialValue = "", size = "regular" }: SearchBoxProp
     >
       <input
         ref={inputRef}
+        // On the landing page, searching is what they came for. On touch screens it would open the keyboard.
+        autoFocus={size === "large" && matchMedia("(hover: hover) and (pointer: fine)").matches}
         id="search-bar"
         type="text"
         role="combobox"
@@ -115,8 +117,8 @@ export function SearchBox({ initialValue = "", size = "regular" }: SearchBoxProp
         type="submit"
         aria-label="Search"
         className={cn(
-          "absolute grid size-11 place-items-center rounded-full hover:bg-raised",
-          size === "large" ? "top-2 right-2" : "top-px right-1"
+          "absolute grid size-11 place-items-center rounded-full transition",
+          size === "large" ? "top-2 right-2 bg-fg text-bg hover:opacity-85" : "top-px right-1 hover:bg-raised"
         )}
       >
         <Search className={size === "large" ? "size-5.5" : "size-5"} aria-hidden />

@@ -1,8 +1,7 @@
 import type { Group } from "@/lib/courses";
 import type { Missing } from "@/lib/explore";
 import { memo } from "react";
-import type { CardItem } from "./CourseCard";
-import { RelatedLinks } from "./RelatedLinks";
+import { RelatedLinks, type RelatedItem } from "./RelatedLinks";
 import { Explore } from "./explore/Explore";
 
 interface MoreAboutProps {
@@ -12,7 +11,7 @@ interface MoreAboutProps {
   missing: Missing;
   /** What each group is. */
   noun: string;
-  related: { heading: string; items: CardItem[] };
+  related: { heading: string; items: RelatedItem[] };
 }
 
 /** The rest of the results page: every other way to look at the grades, and where to go next. */

@@ -6,7 +6,7 @@ import { useDb } from "@/lib/db";
 import { findRating, groupSectionsByProfessor, newestName } from "@/lib/people";
 import { getSuggestionIndex } from "@/lib/suggest";
 import { groupBy } from "@/lib/groupBy";
-import type { CardItem } from "@/components/CourseCard";
+import type { RelatedItem } from "@/components/RelatedLinks";
 import { resolveSearch, type Resolution } from "@/lib/resolveSearch";
 import type { ResultsQuery } from "@/lib/resultsQuery";
 import { aggregate, pluralize } from "@/lib/stats";
@@ -110,7 +110,7 @@ function relatedCourses(db: GradesDatabase, code: string) {
     .filter(({ other }) => other !== code)
     .slice(0, RELATED)
     .map(
-      ({ course, other }): CardItem => ({
+      ({ course, other }): RelatedItem => ({
         key: other,
         title: other,
         subtitle: titles.get(other) ?? "",
@@ -127,7 +127,7 @@ function relatedProfessors(db: GradesDatabase, sections: Grades[], key: string) 
   const { subject, catalogNumber } = own![0]!;
   const items = [...groupSectionsByProfessor(db.getSectionsByCourse(subject, catalogNumber))]
     .filter(([other]) => other !== key)
-    .map(([other, theirs]): CardItem => {
+    .map(([other, theirs]): RelatedItem => {
       const name = newestName(theirs);
       return {
         key: other,

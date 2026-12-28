@@ -1,8 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import type { CardItem } from "./CourseCard";
+import type { Stats } from "@/lib/stats";
+
+export interface RelatedItem {
+  key: string;
+  title: string;
+  subtitle: string;
+  stats: Stats;
+  query: { search: string; who?: string };
+}
 
 /** Where to go next, in as little room as possible. */
-export function RelatedLinks({ heading, items }: { heading: string; items: CardItem[] }) {
+export function RelatedLinks({ heading, items }: { heading: string; items: RelatedItem[] }) {
   return (
     <section className="mt-10 border-t border-line pt-8 wide:mt-14 wide:pt-10">
       <h2 className="mb-3.5 text-xl font-bold">{heading}</h2>
