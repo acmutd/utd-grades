@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Gilroy";
+  font-weight: 300;
+  src: url("/fonts/Gilroy-Light.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  font-weight: 400;
+  src: url("/fonts/Gilroy-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  font-weight: 600;
+  src: url("/fonts/Gilroy-SemiBold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  font-weight: 700;
+  src: url("/fonts/Gilroy-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+:root {
+  color-scheme: dark;
+  --bg: #1b1b1b;
+  --card: #262626;
+  --raised: #333333;
+  --fg: #ececec;
+  --muted: #a9a9a9;
+  --line: #ffffff1f;
+  --field: #8c8c8c;
+  --link: #9db1f0;
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --card: #f5f5f5;
+  --raised: #e9e9eb;
+  --fg: #1a1a1a;
+  --muted: #595959;
+  --line: #0000001f;
+  --field: #767676;
+  --link: #1e40af;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-link: var(--link);
+  --color-black: #000;
+  --color-white: #fff;
+  --font-sans: "Gilroy", "Segoe UI", system-ui, sans-serif;
+  /* Where the results page goes from one column to two. Matches WIDE_QUERY in lib/useMediaQuery.ts. */
+  --breakpoint-wide: 56.25rem;
+  --animate-pop-in: pop-in 180ms var(--ease-smooth);
+  --animate-pop-out: pop-out 120ms ease-in forwards;
+  --animate-rise: rise 450ms var(--ease-smooth);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  button:not(:disabled),
+  [role="option"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Going from the landing page to the results and back: the logo and search bar move to their new place, the rest fades. */
+::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-smooth);
+}
+
+::view-transition-old(root) {
+  animation-duration: 180ms;
+}
+
+::view-transition-new(root) {
+  animation-duration: 350ms;
+}
+
+::view-transition-old(search),
+::view-transition-new(search) {
+  height: 100%;
+}
