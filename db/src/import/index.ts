@@ -196,7 +196,7 @@ function insertStrings(db: Database, strings: Map<string, number>) {
 async function insertInstructors(db: Database, jsonFilePath: string) {
   const fileContents = await fs.readFile(jsonFilePath, "utf-8");
 
-  const parsedData: Record<string, any> = JSON.parse(fileContents);
+  const parsedData = JSON.parse(fileContents) as Record<string, RMPInstructor[]>;
 
   const instructors: RMPInstructor[] = [];
   // insert instructors (but not the course ratings, they will be another table)

@@ -288,3 +288,43 @@ describe("Test sample queries", () => {
 afterAll(() => {
   db.close();
 });
+
+describe("Search edge cases", () => {
+  test("Should handle apostrophes in names", () => {
+    const response = db.getSectionsBySearch("O'Brien");
+    expect(response.length).toBeGreaterThan(0);
+    expect(response.every((s) => s.instructor1!.last === "O'Brien")).toBe(true);
+    expect(db.getSectionStrings("O'Toole").length).toBeGreaterThan(0);
+  });
+
+  test("Should find variable-credit courses", () => {
+    const response = db.getSectionsBySearch("MUSI 4V12");
+    expect(response.length).toBeGreaterThan(0);
+    expect(response.every((s) => s.subject === "MUSI" && s.catalogNumber === "4V12")).toBe(true);
+  });
+});
+
+describe("Direct lookups", () => {
+  test("Should return exactly one course's sections", () => {
+    const response = db.getSectionsByCourse("CS", "3345");
+    expect(response.length).toBe(db.getSectionsBySearch("CS 3345").length);
+    expect(response.every((s) => s.subject === "CS" && s.catalogNumber === "3345")).toBe(true);
+  });
+
+  test("Should return a professor's sections by NetID", () => {
+    const netId = db.getSectionsByCourse("CS", "3345").find((s) => s.instructor1NetId)!.instructor1NetId!;
+    const response = db.getSectionsByNetId(netId);
+    expect(response.length).toBeGreaterThan(0);
+    expect(response.every((s) => s.instructor1NetId === netId)).toBe(true);
+  });
+
+  test("Should index every course and professor", () => {
+    const courses = db.getCourseIndex();
+    const professors = db.getProfessorIndex();
+    expect(courses.some((c) => c.subject === "CS" && c.catalogNumber === "3345")).toBe(true);
+    expect(professors.some((p) => p.name.endsWith("O'Brien"))).toBe(true);
+
+    const total = (entries: { sections: number }[]) => entries.reduce((sum, e) => sum + e.sections, 0);
+    expect(total(courses)).toBe(total(professors));
+  });
+});
