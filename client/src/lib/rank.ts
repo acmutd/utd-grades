@@ -1,0 +1,116 @@
+import type { Group } from "./courses";
+import { measure, type Missing } from "./explore";
+
+/** What a student can care about when choosing a professor. */
+export const PRIORITIES = [
+  { key: "grades", label: "High grades" },
+  { key: "passing", label: "Few D, F, W" },
+  { key: "reviews", label: "Good reviews" },
+  { key: "easy", label: "Low difficulty" },
+] as const;
+export type Priority = (typeof PRIORITIES)[number]["key"];
+
+/** Below this, one unusual class can decide the numbers. */
+export const FEW_STUDENTS = 50;
+const FEW_RATINGS = 10;
+
+export interface RankedGroup extends Group {
+  /** Share of letter grades that were an A. */
+  a: number | null;
+  /** Share who got a D or F, or withdrew. */
+  dfw: number | null;
+  /** How well it fits the priorities. Only for comparing with others from the same call; null without past grades. */
+  match: number | null;
+}
+
+/**
+ * Scores each professor on the chosen priorities, each counting equally. Numbers based on few students or ratings are
+ * pulled toward the average, and a missing one counts as average.
+ */
+export function rankGroups(groups: Group[], priorities: ReadonlySet<Priority>, missing: Missing): RankedGroup[] {
+  const measured = groups.map((group) => ({
+    ...group,
+    a: measure("a", group.sections, missing),
+    dfw: measure("dfw", group.sections, missing),
+  }));
+
+  const students = (g: Group) => g.stats.graded;
+  const ratings = (g: Group) => g.rating?.ratings_count ?? 0;
+  const scales: Record<Priority, number[]> = {
+    grades: scores(measured, (g) => g.stats.mean, students, FEW_STUDENTS),
+    passing: scores(measured, (g) => (g.dfw === null ? null : -g.dfw), students, FEW_STUDENTS),
+    reviews: scores(measured, (g) => g.rating?.quality_rating || null, ratings, FEW_RATINGS),
+    easy: scores(
+      measured,
+      (g) => (g.rating?.difficulty_rating ? -g.rating.difficulty_rating : null),
+      ratings,
+      FEW_RATINGS
+    ),
+  };
+
+  return measured.map((group, i) => ({
+    ...group,
+    match:
+      group.stats.graded === 0 ? null : [...priorities].reduce((sum, key) => sum + scales[key][i]!, 0),
+  }));
+}
+
+/** Standard deviations above or below the average, after adding `few` average observations to each. */
+function scores<T>(
+  items: T[],
+  getValue: (item: T) => number | null,
+  getWeight: (item: T) => number,
+  few: number
+): number[] {
+  const known = items.flatMap((item) => {
+    const value = getValue(item);
+    return value === null ? [] : [{ value, weight: getWeight(item) }];
+  });
+  const total = known.reduce((sum, k) => sum + k.weight, 0);
+  if (total === 0) return items.map(() => 0);
+  const average = known.reduce((sum, k) => sum + k.value * k.weight, 0) / total;
+
+  const pulled = items.map((item) => {
+    const value = getValue(item);
+    if (value === null) return 0;
+    const weight = getWeight(item);
+    return ((value - average) * weight) / (weight + few);
+  });
+  const spread = Math.sqrt(pulled.reduce((sum, p) => sum + p * p, 0) / known.length);
+  return pulled.map((p) => (spread === 0 ? 0 : p / spread));
+}
+
+export interface Best {
+  mean: number | null;
+  a: number | null;
+  dfw: number | null;
+  rating: number | null;
+}
+
+/** The best number in each column, among rows with enough behind them to be worth pointing out. */
+export function bestOf(groups: RankedGroup[]): Best {
+  const solid = groups.filter((g) => g.stats.graded >= FEW_STUDENTS);
+  const rated = groups.filter((g) => (g.rating?.ratings_count ?? 0) >= FEW_RATINGS);
+  const pick = (values: (number | null | undefined)[], choose: (...all: number[]) => number) => {
+    const known = values.filter((v) => typeof v === "number");
+    return known.length > 1 ? choose(...known) : null;
+  };
+  return {
+    mean: pick(
+      solid.map((g) => g.stats.mean),
+      Math.max
+    ),
+    a: pick(
+      solid.map((g) => g.a),
+      Math.max
+    ),
+    dfw: pick(
+      solid.map((g) => g.dfw),
+      Math.min
+    ),
+    rating: pick(
+      rated.map((g) => g.rating?.quality_rating),
+      Math.max
+    ),
+  };
+}
