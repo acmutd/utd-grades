@@ -158,12 +158,6 @@
   }
 }
 
-@keyframes widen {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 /* Going from the landing page to the results and back: the logo and search bar move to their new place, the rest fades. */
 ::view-transition-group(*) {
   animation-duration: 450ms;

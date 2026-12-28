@@ -16,7 +16,7 @@ export function MessagePage({ search = "", children }: { search?: string; childr
     <div className="flex min-h-dvh flex-col">
       <Header search={search} />
       <main className="flex-1">{children}</main>
-      <Footer />
+      <Footer partners />
     </div>
   );
 }

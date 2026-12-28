@@ -1,12 +1,16 @@
-const PARTNERS = [
-  { name: "Sage", text: "Get AI-powered UTD advising", href: "https://utdsage.com/", logo: "SAGE-Logo.svg" },
-  { name: "Nexus", text: "Connect with classmates", href: "https://utdnexus.com/", logo: "Nexus-Logo.svg" },
-];
+import { cn } from "@/lib/cn";
+import { PARTNERS, PartnerLogo } from "./PartnerLinks";
 
-export function Footer() {
+/** With `partners`, also links to ACM Dev's other projects, for pages that don't have room for their cards. */
+export function Footer({ partners = false }: { partners?: boolean }) {
   return (
     <footer className="border-t border-line text-sm text-muted">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-x-6 px-4 py-1.5 wide:justify-start wide:px-6">
+      <div
+        className={cn(
+          "mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-x-6 px-4 py-1.5 wide:px-6",
+          partners && "wide:justify-start"
+        )}
+      >
         <span>Built by ACM Dev</span>
         <a
           href="https://github.com/acmutd/utd-grades"
@@ -14,25 +18,25 @@ export function Footer() {
         >
           Source code on GitHub
         </a>
-        <ul aria-label="More from ACM Dev" className="flex flex-wrap justify-center gap-x-6 wide:ml-auto">
-          {PARTNERS.map(({ name, text, href, logo }) => (
-            <li key={name}>
-              <a
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex h-11 items-center gap-2 hover:text-fg"
-              >
-                <span className="grid size-6 shrink-0 place-items-center rounded-md bg-[#14233f]">
-                  <img src={`${import.meta.env.BASE_URL}${logo}`} alt="" className="h-3.5" />
-                </span>
-                <span>
-                  <b className="font-semibold text-fg group-hover:underline">{name}</b> {text}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {partners && (
+          <ul aria-label="More from ACM Dev" className="flex flex-wrap justify-center gap-x-6 wide:ml-auto">
+            {PARTNERS.map((partner) => (
+              <li key={partner.name}>
+                <a
+                  href={partner.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex h-11 items-center gap-2 hover:text-fg"
+                >
+                  <PartnerLogo partner={partner} small />
+                  <span>
+                    <b className="font-semibold text-fg group-hover:underline">{partner.name}</b> {partner.text}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </footer>
   );

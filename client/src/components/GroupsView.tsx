@@ -34,7 +34,7 @@ import { GroupHeader, GroupRow } from "./GroupRow";
 import { ComparePanel, DetailPanel } from "./Panels";
 import { SectionsList } from "./SectionsList";
 import { MoreAbout } from "./MoreAbout";
-import type { RelatedItem } from "./RelatedLinks";
+import type { CardItem } from "./CourseCard";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { OptionRow, Options, OptionSwitch } from "./ui/options";
 import { Pager, usePager } from "./ui/pager";
@@ -59,7 +59,7 @@ interface GroupsViewProps {
   /** The search, if it only matched some of the sections. */
   narrowedTo: string | null;
   query: ResultsQuery;
-  related: { heading: string; items: RelatedItem[] };
+  related: { heading: string; items: CardItem[] };
 }
 
 /** A course and its professors, or a professor and their courses. */
