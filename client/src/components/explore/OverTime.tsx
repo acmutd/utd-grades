@@ -33,7 +33,7 @@ import { OptionRow, Options, OptionSwitch } from "../ui/options";
 import { Pager, usePager } from "../ui/pager";
 import { Segmented } from "../ui/segmented";
 import { Select } from "../ui/select";
-import { Box } from "./Box";
+import { View } from "./View";
 import { Legend } from "./Legend";
 
 const METRIC_KEYS = Object.keys(METRICS) as MetricKey[];
@@ -56,7 +56,7 @@ export function OverTime({ sections, missing }: { sections: Grades[]; missing: M
   );
 
   return (
-    <Box
+    <View
       heading="Over time"
       controls={
         <>
@@ -108,7 +108,7 @@ export function OverTime({ sections, missing }: { sections: Grades[]; missing: M
           </div>
         </figure>
       )}
-    </Box>
+    </View>
   );
 }
 

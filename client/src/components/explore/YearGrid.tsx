@@ -6,7 +6,7 @@ import type { Grades } from "@utd-grades/db";
 import { useMemo } from "react";
 import { Pager, usePager } from "../ui/pager";
 import { Select } from "../ui/select";
-import { Box } from "./Box";
+import { View } from "./View";
 
 const PER_PAGE = 10;
 const CHOICES = ["gpa", "a", "dfw", "students"] as const satisfies MetricKey[];
@@ -59,7 +59,7 @@ export function YearGrid({ groups, everyone, noun, missing }: YearGridProps) {
         };
 
   return (
-    <Box
+    <View
       heading="By year"
       controls={
         <Select
@@ -102,6 +102,6 @@ export function YearGrid({ groups, everyone, noun, missing }: YearGridProps) {
         </tbody>
       </table>
       <Pager {...pager} />
-    </Box>
+    </View>
   );
 }

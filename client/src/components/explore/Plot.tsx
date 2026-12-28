@@ -3,7 +3,7 @@ import { formatGpa, pluralize } from "@/lib/stats";
 import { CartesianGrid, LabelList, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import { ChartArea, DRAW } from "../charts/ChartArea";
 import { ChartTooltip } from "../charts/ChartTooltip";
-import { Box } from "./Box";
+import { View } from "./View";
 
 /** With more dots than this, names would run into each other. */
 const MAX_NAMED = 10;
@@ -18,9 +18,9 @@ interface Dot {
   students: number;
 }
 
-/** Professors by their reviews and the grades they give: the top right has both. */
-export function Plot({ groups }: { groups: Group[] }) {
-  const dots = groups.flatMap(({ key, title, stats, rating }): Dot[] =>
+/** Everyone with both grades and reviews. It takes two to have something to compare. */
+export const plotDots = (groups: Group[]) =>
+  groups.flatMap(({ key, title, stats, rating }): Dot[] =>
     stats.mean !== null && rating?.quality_rating
       ? [
           {
@@ -34,7 +34,10 @@ export function Plot({ groups }: { groups: Group[] }) {
         ]
       : []
   );
-  if (dots.length < 2) return null;
+
+/** Professors by their reviews and the grades they give: the top right has both. */
+export function Plot({ groups }: { groups: Group[] }) {
+  const dots = plotDots(groups);
 
   const gpas = dots.map((d) => d.gpa);
   const low = Math.max(0, Math.floor(Math.min(...gpas) * 2 - 0.1) / 2);
@@ -43,7 +46,7 @@ export function Plot({ groups }: { groups: Group[] }) {
   const axis = { type: "number", tick: { fill: "var(--muted)", fontSize: 12 }, tickLine: false } as const;
 
   return (
-    <Box heading="Reviews and grades">
+    <View heading="Reviews and grades">
       <figure aria-label="Rate My Professors quality by mean GPA" className="relative">
         <p className="mb-2 text-sm text-muted">↑ RMP quality</p>
         <ChartArea className="h-80">
@@ -106,6 +109,6 @@ export function Plot({ groups }: { groups: Group[] }) {
           </table>
         </div>
       </figure>
-    </Box>
+    </View>
   );
 }

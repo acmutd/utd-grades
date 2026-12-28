@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { useMemo } from "react";
 import { Pager, usePager } from "../ui/pager";
 import { Segmented } from "../ui/segmented";
-import { Box } from "./Box";
+import { View } from "./View";
 import { Legend } from "./Legend";
 
 const PER_PAGE = 8;
@@ -46,7 +46,7 @@ export function Breakdown({ groups, everyone, noun }: BreakdownProps) {
   );
 
   return (
-    <Box
+    <View
       heading="Breakdown"
       controls={
         <Segmented
@@ -65,8 +65,12 @@ export function Breakdown({ groups, everyone, noun }: BreakdownProps) {
       <Legend />
       <ul>
         {[...pinned, ...visible].map(({ key, label, stats, shares }) => (
-          <li
+          <motion.li
             key={key}
+            // Each row starts its own bar, so that ones on a later page get drawn too.
+            initial="hidden"
+            whileInView="shown"
+            viewport={{ once: true }}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1.5 py-2 wide:grid-cols-[220px_minmax(0,1fr)_56px]"
           >
             <span className="min-w-0">
@@ -100,10 +104,10 @@ export function Breakdown({ groups, everyone, noun }: BreakdownProps) {
                 </span>
               ))}
             </motion.span>
-          </li>
+          </motion.li>
         ))}
       </ul>
       <Pager {...pager} />
-    </Box>
+    </View>
   );
 }
