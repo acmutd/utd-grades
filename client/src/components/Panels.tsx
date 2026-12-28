@@ -1,0 +1,262 @@
+import type { Group } from "@/lib/courses";
+import {
+  formatCount,
+  formatGpa,
+  formatPercent,
+  meanBySemester,
+  typicalClassSize,
+  type Stats,
+} from "@/lib/stats";
+import type { Grades, RMPInstructor } from "@utd-grades/db";
+import { Link } from "@tanstack/react-router";
+import { ExternalLink, X } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
+import { chartTop, GradeChart, useGradeChartOptions } from "./charts/GradeChart";
+import { TrendChart } from "./charts/TrendChart";
+import { StatRow, statItems, type StatItem } from "./StatRow";
+import { IconButton } from "./ui/icon-button";
+import { Explain } from "./ui/tooltip";
+
+interface PanelProps {
+  title: string;
+  /** For when the title is already on the page, right above. */
+  titleHidden?: boolean;
+  subtitle?: string;
+  /** Where to find everything about this professor or course. */
+  more?: { label: string; query: { search: string; who?: string } } | undefined;
+  /** Settings for what's inside. */
+  options?: ReactNode;
+  onClose?: (() => void) | undefined;
+  children: ReactNode;
+}
+
+function Panel({ title, titleHidden = false, subtitle, more, options, onClose, children }: PanelProps) {
+  return (
+    <section aria-label={title} className="rounded-2xl bg-card px-3.5 py-4.5 wide:p-6.5">
+      <div className={titleHidden ? "sr-only" : "mb-4.5 flex items-start justify-between gap-3"}>
+        <div key={title} className="min-w-0 animate-[fade-in_300ms]">
+          <h2 className="text-[22px] leading-tight font-bold wide:text-[27px]">{title}</h2>
+          {subtitle && <p className="text-muted">{subtitle}</p>}
+          {more && (
+            <Link
+              to="/results"
+              search={more.query}
+              className="inline-flex min-h-8 items-center text-[15px] text-link underline underline-offset-4"
+            >
+              {more.label}
+            </Link>
+          )}
+        </div>
+        <div className="flex gap-2">
+          {!titleHidden && options}
+          {onClose && (
+            <IconButton aria-label="Close details" onClick={onClose}>
+              <X className="size-4.5" aria-hidden />
+            </IconButton>
+          )}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+interface DetailPanelProps extends Omit<PanelProps, "children"> {
+  stats: Stats;
+  sections: Grades[];
+  rating: RMPInstructor | null;
+  courseRating?: number | null;
+  /** Replaces the usual stats. */
+  items?: StatItem[] | undefined;
+  elsewhere?: Stats | null;
+  /** Whether it's about one professor, so a missing rating is worth pointing out. */
+  ofProfessor?: boolean;
+  /** Left out for a whole course or professor, whose stats are already in the page header. */
+  showStats: boolean;
+}
+
+export function DetailPanel({
+  stats,
+  sections,
+  rating,
+  courseRating,
+  items = statItems(stats),
+  elsewhere,
+  ofProfessor,
+  showStats,
+  ...panel
+}: DetailPanelProps) {
+  const { options, button } = useGradeChartOptions((elsewhere ?? stats).other.length > 0);
+  // A whole course or professor has its trend further down the page, where there's more room.
+  const trend = useMemo(() => (showStats ? meanBySemester(sections) : []), [showStats, sections]);
+  return (
+    <Panel {...panel} options={stats.graded > 0 || elsewhere ? button : null}>
+      {!showStats && stats.graded > 0 && (
+        <div className="mb-5 flex items-start justify-between gap-3">
+          <StatRow items={overviewItems(stats, sections)} />
+          {button}
+        </div>
+      )}
+      {showStats && stats.students > 0 && (
+        <StatRow key={panel.title} items={items} className="mb-5 animate-[fade-in_300ms]" />
+      )}
+      {stats.graded > 0 ? (
+        <>
+          <GradeChart stats={stats} options={options} label={`Grades: ${panel.title}`} height={260} />
+        </>
+      ) : elsewhere ? (
+        <>
+          <h3 className="mb-2.5 text-[17px] font-semibold">In their other courses</h3>
+          <StatRow items={statItems(elsewhere)} className="mb-5" />
+          <GradeChart
+            stats={elsewhere}
+            options={options}
+            label={`Grades in other courses: ${panel.title}`}
+            height={260}
+          />
+        </>
+      ) : (
+        <p className="text-muted">
+          {stats.students > 0 ? "No letter grades were given." : "There are no grades to show yet."}
+        </p>
+      )}
+      {stats.other.length > 0 && (options.running || !options.others || stats.graded === 0) && (
+        <p className="mt-3 text-sm text-muted">
+          {stats.other.map((o) => `${formatCount(o.count)} ${o.label}`).join(", ")}
+        </p>
+      )}
+      {courseRating && (
+        <p className="mt-3 text-sm text-muted">
+          <Explain text="Based on this professor's average grade in this course.">Course rating</Explain>{" "}
+          <b className="text-fg">{courseRating}/5</b>
+        </p>
+      )}
+      {rating?.quality_rating ? (
+        <Rating key={panel.title} rating={rating} />
+      ) : (
+        ofProfessor && (
+          <>
+            <PanelHeading>Rate My Professors</PanelHeading>
+            <p className="text-muted">No ratings found.</p>
+          </>
+        )
+      )}
+      {trend.length >= 3 && (
+        <>
+          <PanelHeading>Mean GPA by semester</PanelHeading>
+          <TrendChart points={trend} />
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function overviewItems(stats: Stats, sections: Grades[]): StatItem[] {
+  const share = (from: number, to: number) =>
+    formatPercent(stats.counts.slice(from, to).reduce((sum, count) => sum + count, 0) / stats.graded);
+  return [
+    {
+      label: "Got an A",
+      value: share(0, 3),
+      explain: "A+, A or A-, out of everyone who got a letter grade.",
+    },
+    { label: "Got a B", value: share(3, 6), explain: "B+, B or B-, out of everyone who got a letter grade." },
+    { label: "Got a D or F", value: share(9, 13), explain: "Out of everyone who got a letter grade." },
+    {
+      label: "Class size",
+      value: formatCount(typicalClassSize(sections) ?? 0),
+      explain: "Students in a typical section: half are bigger, half are smaller.",
+    },
+  ];
+}
+
+function PanelHeading({ children }: { children: ReactNode }) {
+  return <h3 className="mt-6.5 mb-2.5 text-[17px] font-semibold">{children}</h3>;
+}
+
+// Same scale as the grades: green is good for the student, red is bad.
+const SCORE_COLORS = ["#d80a37", "#ff8a4d", "#ffe14d", "#6bd40f", "#2db33f"];
+
+/** A score out of 5, with a colored dot for how good it is. */
+function Score({ value, lowIsGood = false }: { value: number; lowIsGood?: boolean }) {
+  const goodness = lowIsGood ? 6 - value : value;
+  const level = goodness >= 4.5 ? 4 : goodness >= 3.75 ? 3 : goodness >= 3 ? 2 : goodness >= 2 ? 1 : 0;
+  return (
+    <span className="inline-flex items-center gap-2">
+      {value.toFixed(1)}
+      <i className="size-2.5 rounded-full" style={{ background: SCORE_COLORS[level] }} />
+    </span>
+  );
+}
+
+function Rating({ rating }: { rating: RMPInstructor }) {
+  const items: StatItem[] = [
+    { label: "Quality", value: rating.quality_rating ? <Score value={rating.quality_rating} /> : "—" },
+    {
+      label: "Difficulty",
+      value: rating.difficulty_rating ? <Score value={rating.difficulty_rating} lowIsGood /> : "—",
+    },
+    {
+      label: "Would take again",
+      // -1 means there aren't enough ratings to say
+      value: (rating.would_take_again ?? -1) >= 0 ? `${Math.round(rating.would_take_again!)}%` : "—",
+    },
+    { label: "Ratings", value: rating.ratings_count ? formatCount(rating.ratings_count) : "—" },
+  ];
+  const tags = (rating.tags ?? "")
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+
+  return (
+    <>
+      <PanelHeading>
+        {rating.url ? (
+          <a
+            href={rating.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 underline decoration-1 underline-offset-4 hover:text-link"
+          >
+            Rate My Professors
+            <ExternalLink className="size-4" aria-label="(opens in a new tab)" />
+          </a>
+        ) : (
+          "Rate My Professors"
+        )}
+      </PanelHeading>
+      <StatRow items={items} />
+      {tags.length > 0 && (
+        <ul className="mt-3.5 flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <li key={tag} className="rounded-lg bg-raised px-2.5 py-1 text-sm">
+              {tag}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export function ComparePanel({ groups, onClose }: { groups: Group[]; onClose: () => void }) {
+  const { options, button } = useGradeChartOptions(groups.some((g) => g.stats.other.length > 0));
+  const top = chartTop(options, ...groups.map((g) => g.stats));
+  const enough = groups.length > 1;
+  return (
+    <Panel title={enough ? "Compare" : "Pick one more"} options={button} onClose={onClose}>
+      {groups.map(({ key, title, stats }) => (
+        <div key={key} className="mt-4 animate-rise border-t border-line pt-4">
+          <div className="flex flex-wrap justify-between gap-x-3">
+            <h3 className="font-bold">{title}</h3>
+            <p className="text-sm text-muted">
+              {formatGpa(stats.mean)} mean · {stats.median ?? "—"} median · {formatCount(stats.students)}{" "}
+              students
+            </p>
+          </div>
+          <GradeChart stats={stats} options={options} label={`Grades: ${title}`} height={150} top={top} />
+        </div>
+      ))}
+    </Panel>
+  );
+}
