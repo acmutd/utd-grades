@@ -36,4 +36,17 @@ monorepo. Take a look at the scripts in the root [`package.json`](./package.json
 - `db` is packaged as `@utd-grades/db`
 - `client` is packaged as `@utd-grades/client` and depends on `@utd-grades/db`
 
-TODO: explain more here, walk through the flow of a search, for example
+## The flow of a search
+
+1. The app [starts downloading](./client/src/lib/db.ts) the database as soon as it opens, while the visitor types.
+2. The [search box](./client/src/components/SearchBox.tsx) suggests courses and professors from an
+   [index](./client/src/lib/suggest.ts) built from the database.
+3. Searching goes to `/results?search=...`. Everything about what's on screen (sorting, filters, what's selected or being
+   compared) is [kept in the URL](./client/src/lib/resultsQuery.ts), so any view can be shared as a link.
+4. [`resolveSearch`](./client/src/lib/resolveSearch.ts) works out whether the search means one course, one professor, or
+   several of either.
+5. For one course, its sections are [grouped by professor](./client/src/lib/people.ts). For one professor, they're grouped
+   by course. Both use the [same view](./client/src/components/GroupsView.tsx). Anything else is a list to pick from.
+   Professors are [ranked](./client/src/lib/rank.ts) by the priorities the student picks, and the
+   [charts below](./client/src/components/explore) follow the list: next semester's professors, or everyone.
+   Chart settings and priorities are remembered in the browser, not in the URL.

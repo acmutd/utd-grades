@@ -8,7 +8,7 @@ UTD Grades is an application for viewing grade distributions at UT Dallas.
 
 This monorepo consists of two sub-projects.
 
-- The [`client`](./client/README.md) project contains the application itself, built with React and Next.js.
+- The [`client`](./client/README.md) project contains the application itself, built with React, Vite and Tailwind CSS.
 - The [`db`](./db/README.md) project contains everything related to the SQLite database that powers the app.
 
 There is also a `raw_data` folder that contains all currently received grade data in CSV format.
@@ -18,15 +18,14 @@ together.
 
 ## Development
 
-> Due to some changes with the fetch API in Node v18 and [sql.js not handling those changes](https://github.com/sql-js/sql.js/issues/517), 
-> **please use Node v17**.  
+> **Please use Node v24** (see [`.nvmrc`](./.nvmrc)).  
 > Install and switch between multiple node versions with [nvm](https://nvm.sh).
 
 We make use of [NPM workspaces](https://docs.npmjs.com/cli/v8/using-npm/workspaces) to simplify development in the
 monorepo. To get started developing locally, simply clone this repository run the following commands...
 
 1. `npm install` - install dependencies
-2. `npm run dev` - create the SQLite database from the raw data and then launch the Next.js development server
+2. `npm run dev` - create the SQLite database from the raw data and then launch the Vite development server
 
 ## Deploying
 
@@ -35,8 +34,11 @@ The project builds to a completely static web bundle, making it deployable prett
 
 ### Testing deployment locally
 
-You can easily test the deployment locally using a package like `http-server`. After running `npm run build`, run
-`npx http-server out/client`.
+After running `npm run build`, run `npm run preview --workspace=client`.
+
+The app has two pages, `/` and `/results`, but only one HTML file. Whatever hosts it has to serve `index.html` for paths
+that don't match a file, or links straight to a results page won't work. [`vercel.json`](./vercel.json) does this with a
+rewrite.
 
 ### Deploy to GitHub Pages
 
