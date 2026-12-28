@@ -98,7 +98,7 @@ export function DetailPanel({
         </div>
       )}
       {showStats && stats.students > 0 && (
-        <StatRow key={panel.title} items={items} className="mb-5 animate-[fade-in_300ms]" />
+        <StatRow key={`stats ${panel.title}`} items={items} className="mb-5 animate-[fade-in_300ms]" />
       )}
       {stats.graded > 0 ? (
         <>
@@ -132,7 +132,7 @@ export function DetailPanel({
         </p>
       )}
       {rating?.quality_rating ? (
-        <Rating key={panel.title} rating={rating} />
+        <Rating key={`rating ${panel.title}`} rating={rating} />
       ) : (
         ofProfessor && (
           <>
