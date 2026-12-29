@@ -1,20 +1,16 @@
-import { Card, CARD_GRID, CardPlaceholder } from "@/components/CourseCard";
 import { Footer } from "@/components/Footer";
 import { Logo } from "@/components/Logo";
-import { PartnerLinks } from "@/components/PartnerLinks";
+import { MoreReasons } from "@/components/MoreReasons";
+import { Reasons } from "@/components/Reasons";
 import { SearchBox } from "@/components/SearchBox";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useDbIfReady } from "@/lib/db";
-import { aggregate } from "@/lib/stats";
-import { getSuggestionIndex } from "@/lib/suggest";
-import type { GradesDatabase } from "@utd-grades/db";
+import { getPitch } from "@/lib/pitch";
 import { useEffect, useMemo } from "react";
-
-const POPULAR = 12;
-const SHORTER_ON_PHONES = "max-sm:nth-[n+7]:hidden";
 
 export function Landing() {
   const db = useDbIfReady();
+  const pitch = useMemo(() => db && getPitch(db), [db]);
 
   useEffect(() => {
     document.title = "UTD Grades";
@@ -27,62 +23,36 @@ export function Landing() {
       <header className="flex justify-end px-4 py-3 wide:px-6 wide:py-4">
         <ThemeToggle />
       </header>
-      <main className="mx-auto w-full max-w-[1040px] flex-1 px-5 pb-16">
-        <div className="flex flex-col items-center pt-[9vh] pb-[11vh]">
-          <h1 className="mb-9 flex items-center gap-4 text-[34px] leading-none font-light tracking-[2px] wide:gap-5 wide:text-[52px] wide:tracking-[3px]">
-            <Logo className="w-13 wide:w-17 [view-transition-name:logo]" />
+      <main className="mx-auto w-full max-w-[1160px] flex-1 px-5">
+        <div className="pt-[2vh] pb-[9vh] text-center">
+          <p className="flex items-center justify-center gap-3.5 text-[26px] leading-none font-light tracking-[1.5px] wide:text-4xl wide:tracking-[2px]">
+            <Logo className="w-10 [view-transition-name:logo] wide:w-12.5" />
             <span className="[view-transition-name:name]">
               <b className="font-bold">UTD</b> GRADES
             </span>
+          </p>
+          <h1 className="mx-auto mt-9 mb-8 max-w-[14em] text-[38px] leading-[1.05] font-bold tracking-[-0.015em] text-balance wide:text-[68px]">
+            Know your professor before you register
           </h1>
-          <div className="w-full max-w-[620px]">
+          <div className="mx-auto max-w-[620px] text-left">
             <SearchBox size="large" />
           </div>
-          <p className="mt-5 max-w-[34rem] text-center text-lg text-balance text-muted">
-            See how students did in any given class at UT Dallas. It&apos;s free, forever.
-          </p>
+          <p className="mt-5 text-muted">Search by course, professor, section or semester. It&apos;s free.</p>
         </div>
 
-        <PopularCourses db={db} />
+        <Reasons pitch={pitch} upcoming={db?.upcomingSemester ?? null} />
+        <MoreReasons pitch={pitch} />
 
-        <section className="mt-14">
-          <h2 className="mb-4 text-2xl font-bold">More from ACM Dev</h2>
-          <PartnerLinks />
+        <section className="py-[11vh] text-center">
+          <h2 className="mb-7 text-[32px] leading-tight font-bold text-balance wide:text-[52px]">
+            Look up your next class
+          </h2>
+          <div className="mx-auto max-w-[620px] text-left">
+            <SearchBox size="large" repeated />
+          </div>
         </section>
       </main>
       <Footer />
     </div>
-  );
-}
-
-function PopularCourses({ db }: { db: GradesDatabase | null }) {
-  const courses = useMemo(() => {
-    if (!db) return null;
-    const titles = new Map(getSuggestionIndex(db).map((entry) => [entry.label, entry.detail]));
-    return db.getBiggestCourses(POPULAR).map((course) => {
-      const code = `${course.subject} ${course.catalogNumber}`;
-      return {
-        key: code,
-        title: code,
-        subtitle: titles.get(code) ?? "",
-        stats: aggregate([course]),
-        query: { search: code },
-      };
-    });
-  }, [db]);
-
-  return (
-    <section>
-      <h2 className="mb-4 text-2xl font-bold">Most taken courses</h2>
-      <ul className={CARD_GRID}>
-        {courses
-          ? courses.map((item) => (
-              <Card key={item.key} item={item} className={SHORTER_ON_PHONES} />
-            ))
-          : Array.from({ length: POPULAR }, (_, i) => (
-              <CardPlaceholder key={i} className={SHORTER_ON_PHONES} />
-            ))}
-      </ul>
-    </section>
   );
 }

@@ -11,6 +11,8 @@ import {
   split,
   type MetricKey,
 } from "./explore";
+import { groupByProfessor } from "./people";
+import { getPitch, POPULAR_SHOWN, TOTALS } from "./pitch";
 import { bestOf, FEW_STUDENTS, rankGroups, type Priority } from "./rank";
 import { resolveSearch } from "./resolveSearch";
 import {
@@ -29,7 +31,7 @@ import {
   semesterFromIndex,
   semesterIndex,
 } from "./stats";
-import { buildSuggestionIndex, suggest, type SuggestionIndex } from "./suggest";
+import { buildSuggestionIndex, SEARCH_EXAMPLES, suggest, type SuggestionIndex } from "./suggest";
 
 let db: GradesDatabase;
 let index: SuggestionIndex;
@@ -213,6 +215,12 @@ describe("suggest", () => {
     expect(suggest(index, "")).toEqual([]);
   });
 
+  test("every example finds something", () => {
+    const kinds = SEARCH_EXAMPLES.map(({ search }) => resolveSearch(db, search).kind);
+    expect(kinds).toEqual(["course", "list", "professor", "course", "course", "course"]);
+    expect(resolve("CS 1337.002 Fall 2021 Jason Smith", "course").sections).toHaveLength(1);
+  });
+
   test("the most popular courses come first", () => {
     const biggest = db.getBiggestCourses(4, "CS").map((c) => `CS ${c.catalogNumber}`);
     expect(suggest(index, "cs").slice(0, 4).map((s) => s.label)).toEqual(biggest);
@@ -341,5 +349,37 @@ describe("rankGroups", () => {
     const { mean, dfw } = bestOf(groups);
     expect(groups.find((g) => g.stats.mean === mean)!.stats.graded).toBeGreaterThanOrEqual(FEW_STUDENTS);
     expect(groups.filter((g) => g.stats.graded >= FEW_STUDENTS).every((g) => g.dfw! >= dfw!)).toBe(true);
+  });
+});
+
+describe("the landing page", () => {
+  test("its totals are true", () => {
+    const courses = db.getBiggestCourses(1_000_000);
+    expect(courses.reduce((sum, c) => sum + c.totalStudents, 0)).toBeGreaterThanOrEqual(TOTALS.grades);
+    expect(courses.length).toBeGreaterThanOrEqual(TOTALS.courses);
+    expect(groupByProfessor(db.getProfessorIndex(), (p) => p).size).toBeGreaterThanOrEqual(TOTALS.professors);
+    const years = db.getSectionsByCourse("CS", "1337").map((s) => s.semester.year);
+    expect(Math.min(...years)).toBe(TOTALS.since);
+  });
+
+  test("its years are in order and add up", () => {
+    const { years } = getPitch(db);
+    expect(years[0]!.year).toBe(TOTALS.since);
+    expect(years.map((y) => y.year)).toEqual(years.map((_, i) => TOTALS.since + i));
+    expect(years.every((y) => y.a > 0 && y.a < 1)).toBe(true);
+    const students = db.getSemesterTotals().reduce((sum, s) => sum + s.totalStudents, 0);
+    expect(students).toBeGreaterThanOrEqual(TOTALS.grades);
+  });
+
+  test("its numbers match the results page", () => {
+    const { example, popular } = getPitch(db);
+    const professors = (code: string) => groupProfessors(db, resolve(code, "course").sections);
+    const { sections } = resolve(example!.code, "course");
+    expect(example!.stats).toEqual(aggregate(sections));
+    expect(example!.a).toBe(measure("a", sections, new Set()));
+    expect(popular).toHaveLength(POPULAR_SHOWN);
+    for (const item of popular) {
+      expect(item.professors).toBe(professors(item.code).filter((g) => g.upcoming).length);
+    }
   });
 });

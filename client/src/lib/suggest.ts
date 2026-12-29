@@ -20,6 +20,16 @@ interface Entry extends Suggestion {
   students: number;
 }
 
+/** One of everything the search understands. */
+export const SEARCH_EXAMPLES = [
+  { search: "CS 1337", what: "Course" },
+  { search: "Computer Science I", what: "Course name" },
+  { search: "Jason Smith", what: "Professor" },
+  { search: "CS 1337.002", what: "Section" },
+  { search: "CS 1337 Fall 2021", what: "Semester" },
+  { search: "CS 1337.002 Fall 2021 Jason Smith", what: "All together" },
+];
+
 const MAX_COURSES = 5;
 const MAX_TOTAL = 7;
 
