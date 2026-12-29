@@ -24,15 +24,12 @@ export function Landing() {
         <ThemeToggle />
       </header>
       <main className="mx-auto w-full max-w-[1160px] flex-1 px-5">
-        <div className="pt-[2vh] pb-[9vh] text-center">
-          <p className="flex items-center justify-center gap-3.5 text-[26px] leading-none font-light tracking-[1.5px] wide:text-4xl wide:tracking-[2px]">
-            <Logo className="w-10 [view-transition-name:logo] wide:w-12.5" />
+        <div className="pt-[7vh] pb-[10vh] text-center">
+          <h1 className="mb-9 flex items-center justify-center gap-4 text-[34px] leading-none font-light tracking-[2px] wide:mb-11 wide:gap-6 wide:text-[64px] wide:tracking-[3.5px]">
+            <Logo className="w-13 [view-transition-name:logo] wide:w-21" />
             <span className="[view-transition-name:name]">
               <b className="font-bold">UTD</b> GRADES
             </span>
-          </p>
-          <h1 className="mx-auto mt-9 mb-8 max-w-[14em] text-[38px] leading-[1.05] font-bold tracking-[-0.015em] text-balance wide:text-[68px]">
-            Know your professor before you register
           </h1>
           <div className="mx-auto max-w-[620px] text-left">
             <SearchBox size="large" />
