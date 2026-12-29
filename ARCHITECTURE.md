@@ -5,7 +5,7 @@ decisions.
 
 ## No backend
 
-First, it is important to point out that this app _has no backend_. The entire thing builds to a completely static web
+First, it is important to point out that this app _has no backend_, apart from [link previews](#link-previews). The entire thing builds to a completely static web
 bundle. This is made possible by utilizing [SQLite](https://www.sqlite.org) and [sql.js](https://sql.js.org). The
 [raw data](./raw_data) is [bundled](./db/src/import/index.ts) into a single SQLite database file
 ([schema](./db/db_schema.sql)) which is pushed to the browser. This means that all data queries are done completely in
@@ -24,6 +24,23 @@ This approach has a number of advantages:
      This puts the total bundle size at aorund 5mb (before compression). This is _not_ insignificant and we have to be
      concious about adding more data.
   2. Inherently limits the scope of the project since we have to be careful abot how much data we add.
+
+## Link previews
+
+Pasting a link to a course or professor in a chat shows its title, GPA and grade chart. Links to a subject or core classes
+list the most popular courses. The apps that make these previews don't run JavaScript, so they can't get any of that from
+a static page.
+
+[`vercel.json`](./vercel.json) recognizes them by their user agent and sends them to a [function](./api/page.mjs), which
+returns the usual page with [different tags](./client/src/linkPreview/describe.ts). One of the tags links to
+[another function](./api/og.mjs) that [draws the picture](./client/src/linkPreview/Card.tsx). Both use the same database
+and [search](./client/src/lib/resolveSearch.ts) as the site. Everyone else gets the static page, so if the functions
+break, only the previews do.
+
+Everything else, like the landing page, uses the tags in [`index.html`](./client/index.html), and a picture with the logo.
+The address of that picture is written out there, so it has to change if the site's domain does.
+
+These only work on Vercel. To support another app, add its user agent to `vercel.json`.
 
 ## Monorepo
 

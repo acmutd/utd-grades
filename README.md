@@ -32,6 +32,8 @@ monorepo. To get started developing locally, simply clone this repository run th
 The project builds to a completely static web bundle, making it deployable pretty much anywhere. Simply run
 `npm run build`, and deploy the resulting `client/out` directory wherever you want.
 
+The one exception is [link previews](./ARCHITECTURE.md#link-previews), which only work on Vercel. The site works without them.
+
 ### Testing deployment locally
 
 After running `npm run build`, run `npm run preview --workspace=client`.

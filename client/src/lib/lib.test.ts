@@ -1,4 +1,5 @@
 import { GradesDatabase } from "@utd-grades/db";
+import { describeLink, replacePreviewTags } from "../linkPreview/describe";
 import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
@@ -371,6 +372,69 @@ describe("rankGroups", () => {
     const { mean, dfw } = bestOf(groups);
     expect(groups.find((g) => g.stats.mean === mean)!.stats.graded).toBeGreaterThanOrEqual(FEW_STUDENTS);
     expect(groups.filter((g) => g.stats.graded >= FEW_STUDENTS).every((g) => g.dfw! >= dfw!)).toBe(true);
+  });
+});
+
+describe("link previews", () => {
+  const readPage = () => readFile(new URL("../../index.html", import.meta.url), "utf8");
+  const preview = (search: string, area?: string) => describeLink(db, { search, ...(area && { area }) });
+  function picture<K extends string>(kind: K, search: string, area?: string) {
+    const found = preview(search, area)!.picture;
+    if (found.kind !== kind) throw new Error(`${search}: expected ${kind}, got ${found.kind}`);
+    return found as Extract<typeof found, { kind: K }>;
+  }
+
+  test("show the same numbers as the results page", () => {
+    const { sections } = resolve("CS 1337", "course");
+    expect(preview("cs1337")!.title).toBe("CS 1337: Computer Science I");
+    expect(picture("grades", "cs1337").stats).toEqual(aggregate(sections));
+    expect(preview("cs1337")!.description).toContain(`${groupProfessors(db, sections).length} professors`);
+    expect(preview("Jason Smith")!.title).toBe("Jason Smith");
+  });
+
+  test("say which sections they're about", () => {
+    expect(picture("grades", "CS 3345 Fall 2023").only).toBe("Fall 2023");
+    expect(picture("grades", "CS 1337.003 Spring 2026").only).toMatch(/^Section 003, Spring 2026, /);
+    expect(picture("grades", "CS 3345").only).toBeNull();
+  });
+
+  test("list a subject's biggest courses", () => {
+    expect(preview("cs")!.title).toBe("CS courses");
+    const { courses } = picture("courses", "cs");
+    expect(courses.map((c) => c.code)).toEqual(
+      db.getBiggestCourses(courses.length, "CS").map((c) => `CS ${c.catalogNumber}`)
+    );
+    for (const { code, stats } of courses) expect(stats).toEqual(aggregate(resolve(code, "course").sections));
+  });
+
+  test("list core classes, all of them or one area's", () => {
+    expect(preview("Core")!.title).toBe("Core classes");
+    expect(preview("Core", "050")!.title).toBe("Core classes: Creative Arts");
+    for (const area of CORE_AREAS) {
+      const { courses } = picture("courses", "Core", area.id);
+      const onPage = getCoreCourses(db, area).map((c) => c.code);
+      expect(courses.map((c) => c.code)).toEqual(onPage.slice(0, courses.length));
+    }
+  });
+
+  test("are the page's own for everything else", () => {
+    for (const search of ["", "zzzzqqq", "calculus", "Smith"]) expect(preview(search)).toBeNull();
+    expect(preview("UNIV 1010")).toMatchObject({ picture: { kind: "site" } });
+    expect(preview("UNIV 1010")!.title).toMatch(/^UNIV 1010: /);
+  });
+
+  test("replace the page's own tags, and escape everything", async () => {
+    const page = await readPage();
+    const own = page.match(/(property|name)="(og|twitter):[^"]+"/g)!;
+    expect(new Set(own).size).toBe(own.length);
+
+    const odd = { ...preview("CS 1337")!, title: `"$&<script>` };
+    const html = replacePreviewTags(page, odd, "https://example.com/api/og?search=a&who=b");
+    expect(html.match(/(property|name)="(og|twitter):[^"]+"/g)).toEqual(own);
+    expect(html.match(/<title>.*<\/title>/g)).toEqual(["<title>&quot;$&amp;&lt;script&gt; - UTD Grades</title>"]);
+    expect(html.match(/name="description"/g)).toHaveLength(1);
+    expect(html).toContain('property="og:image" content="https://example.com/api/og?search=a&amp;who=b"');
+    expect(html).toContain('<div id="root"></div>');
   });
 });
 
