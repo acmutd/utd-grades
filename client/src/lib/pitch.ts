@@ -2,6 +2,7 @@ import type { GradesDatabase } from "@utd-grades/db";
 import { commonTitle, isUpcoming } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupSectionsByProfessor } from "./people";
+import { getRecap, type Recap } from "./recap";
 import { aggregate, type Stats } from "./stats";
 
 /** Shown before the data has loaded, so they're written out here. The tests check that they're still true. */
@@ -46,11 +47,17 @@ export interface Pitch {
   example: Example | null;
   popular: PopularClass[];
   outOf100: OutOf100[];
+  recap: Recap | null;
 }
 
 /** The real data on the landing page. */
 export function getPitch(db: GradesDatabase): Pitch {
-  return { example: getExample(db), popular: getPopular(db), outOf100: TO_TRY.flatMap((code) => getOutOf100(db, code) ?? []) };
+  return {
+    example: getExample(db),
+    popular: getPopular(db),
+    outOf100: TO_TRY.flatMap((code) => getOutOf100(db, code) ?? []),
+    recap: getRecap(db),
+  };
 }
 
 function getExample(db: GradesDatabase): Example | null {

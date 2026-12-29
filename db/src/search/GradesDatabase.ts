@@ -24,6 +24,15 @@ export interface CourseTotals extends GradeCounts {
   catalogNumber: string;
 }
 
+/** One course in one semester. */
+export interface SemesterCourse extends CourseTotals {
+  professors: number;
+}
+
+export interface SemesterTotals extends GradeCounts {
+  semester: Semester;
+}
+
 const COUNT_COLUMNS = [
   "aPlus", "a", "aMinus", "bPlus", "b", "bMinus", "cPlus", "c", "cMinus", "dPlus", "d", "dMinus", "f",
   "cr", "nc", "p", "w", "i", "nf",
@@ -195,6 +204,56 @@ export class GradesDatabase {
     stmt.bind([subject ?? null, limit]);
     while (stmt.step()) {
       courses.push(stmt.getAsObject() as unknown as CourseTotals);
+    }
+    stmt.free();
+    return courses;
+  }
+
+  /** Everything students got in each semester that has letter grades, in no particular order. */
+  getSemesterTotals(): SemesterTotals[] {
+    const totals: SemesterTotals[] = [];
+    const stmt = this.db.prepare(`
+      SELECT
+        semester.string AS semester,
+        ${COUNT_COLUMNS.map((column) => `SUM(${column}) AS ${column}`).join(", ")},
+        SUM(${COUNT_COLUMNS.join(" + ")}) AS totalStudents
+      FROM grades
+      INNER JOIN strings semester ON semester.id = grades.semesterId
+      WHERE grades.instructor1Id IS NOT NULL
+        AND grades.classId = grades.id -- a class listed under several subjects is still one class
+      GROUP BY grades.semesterId
+      HAVING SUM(aPlus + a + aMinus + bPlus + b + bMinus + cPlus + c + cMinus + dPlus + d + dMinus + f) > 0
+    `);
+    while (stmt.step()) {
+      const row = stmt.getAsObject();
+      const [season, year] = parseSemester(row["semester"] as string);
+      totals.push({ ...(row as unknown as GradeCounts), semester: { season, year } });
+    }
+    stmt.free();
+    return totals;
+  }
+
+  /** Every course with students in one semester, in no particular order. */
+  getSemesterCourses({ season, year }: Semester): SemesterCourse[] {
+    const courses: SemesterCourse[] = [];
+    const stmt = this.db.prepare(`
+      SELECT
+        subject.string AS subject,
+        catalogNumber.string AS catalogNumber,
+        COUNT(DISTINCT COALESCE(grades.instructor1NetId, grades.instructor1Id)) AS professors,
+        ${COUNT_COLUMNS.map((column) => `SUM(${column}) AS ${column}`).join(", ")},
+        SUM(${COUNT_COLUMNS.join(" + ")}) AS totalStudents
+      FROM grades
+      INNER JOIN strings semester ON semester.id = grades.semesterId
+      INNER JOIN strings subject ON subject.id = grades.subjectId
+      INNER JOIN strings catalogNumber ON catalogNumber.id = grades.catalogNumberId
+      WHERE grades.instructor1Id IS NOT NULL AND semester.string = ?
+      GROUP BY grades.subjectId, grades.catalogNumberId
+      HAVING totalStudents > 0
+    `);
+    stmt.bind([`${season} ${year}`]);
+    while (stmt.step()) {
+      courses.push(stmt.getAsObject() as unknown as SemesterCourse);
     }
     stmt.free();
     return courses;

@@ -8,6 +8,7 @@ import { groupCourses, groupProfessors, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
+import { FACTS_SHOWN, getRecap } from "./recap";
 import { bestOf, FEW_STUDENTS, rankGroups, type Priority } from "./rank";
 import { resolveSearch } from "./resolveSearch";
 import {
@@ -435,6 +436,38 @@ describe("link previews", () => {
     expect(html.match(/name="description"/g)).toHaveLength(1);
     expect(html).toContain('property="og:image" content="https://example.com/api/og?search=a&amp;who=b"');
     expect(html).toContain('<div id="root"></div>');
+  });
+});
+
+describe("the semester recap", () => {
+  test("is about the latest fall or spring with grades", () => {
+    const { semester, summary, facts } = getRecap(db)!;
+    expect(semester).toEqual({ season: "Spring", year: 2026 });
+    // Worked out separately, straight from the database.
+    expect(summary).toBe("107,486 grades, with a mean GPA of 3.30, the same as Spring 2025.");
+    expect(facts).toHaveLength(FACTS_SHOWN);
+    expect(facts.map((f) => [f.label, f.value, f.course?.code])).toEqual([
+      ["Highest GPA", "3.96", "CHEM 2233"],
+      ["Lowest GPA", "1.86", "MATH 2413"],
+      ["Comeback", "+0.46", "ECON 2301"],
+      ["Most popular", "1,531", "GOVT 2306"],
+      ["Most dropped", "10%", "CHEM 1311"],
+      ["A+ grades", "1 in 6", undefined],
+    ]);
+  });
+
+  test("matches the pages it links to, and doesn't single out a professor", () => {
+    const { semester, facts } = getRecap(db)!;
+    for (const { label, value, course } of facts) {
+      if (!course) continue;
+      const { code, narrowed, sections } = resolve(course.search, "course");
+      expect({ code, narrowed }).toEqual({ code: course.code, narrowed: true });
+      expect(sections.every((s) => semesterIndex(s.semester) === semesterIndex(semester))).toBe(true);
+      expect(groupProfessors(db, sections).length).toBeGreaterThan(1);
+      const stats = aggregate(sections);
+      if (label.endsWith("GPA")) expect(stats.mean!.toFixed(2)).toBe(value);
+      if (label === "Most popular") expect(stats.students.toLocaleString("en-US")).toBe(value);
+    }
   });
 });
 

@@ -4,6 +4,7 @@ import { formatCount } from "@/lib/stats";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { CARD, Heading, useSeen } from "./Reasons";
+import { Recap } from "./Recap";
 import { SearchBox } from "./SearchBox";
 
 /** What to search for: core classes, then the biggest subjects, by students. */
@@ -73,6 +74,8 @@ export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
       {pitch?.outOf100.length !== 0 && <WholeClass classes={pitch?.outOf100 ?? null} />}
 
       {/* The rest isn't in cards, to set it apart from the reasons. */}
+      <Recap pitch={pitch} />
+
       <section className="px-1 pt-16 wide:col-span-12 wide:pt-28">
         <h2 className="text-[32px] leading-tight font-bold wide:text-[52px]">Questions</h2>
         <dl className="mt-8 grid gap-x-14 gap-y-8 wide:mt-12 wide:grid-cols-3 wide:gap-y-12">
