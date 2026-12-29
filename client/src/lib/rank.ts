@@ -1,5 +1,5 @@
 import type { Group } from "./courses";
-import { measure, type Missing } from "./explore";
+import { measure, type Missing } from "./grades";
 
 /** What a student can care about when choosing a professor. */
 export const PRIORITIES = [

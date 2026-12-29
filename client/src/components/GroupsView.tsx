@@ -11,7 +11,7 @@ import {
   type ResultsQuery,
 } from "@/lib/resultsQuery";
 import { useDb } from "@/lib/db";
-import { measure } from "@/lib/explore";
+import { measure } from "@/lib/grades";
 import { bestOf, PRIORITIES, rankGroups, type RankedGroup } from "@/lib/rank";
 import {
   aggregate,
@@ -33,8 +33,7 @@ import { useMemo, useState } from "react";
 import { GroupHeader, GroupRow } from "./GroupRow";
 import { ComparePanel, DetailPanel } from "./Panels";
 import { SectionsList } from "./SectionsList";
-import { MoreAbout } from "./MoreAbout";
-import type { RelatedItem } from "./RelatedLinks";
+import { RelatedLinks, type RelatedItem } from "./RelatedLinks";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { OptionRow, Options, OptionSwitch } from "./ui/options";
 import { Pager, usePager } from "./ui/pager";
@@ -211,10 +210,6 @@ export function GroupsView(props: GroupsViewProps) {
 
   const stats = useMemo(() => combinedStats(groups), [groups]);
   const best = useMemo(() => bestOf(shown), [shown]);
-  const focus = useMemo(
-    () => (upcomingOnly && !listsSections ? groups.filter((g) => g.upcoming) : null),
-    [groups, upcomingOnly, listsSections]
-  );
   // Kept between renders, or the charts would think there's something new to draw.
   const sectionPanel = useMemo(
     () => (section ? { sections: [section], stats: aggregate([section]) } : null),
@@ -459,7 +454,7 @@ export function GroupsView(props: GroupsViewProps) {
       </div>
 
       <motion.div layout="position">
-        <MoreAbout groups={groups} focus={focus} missing={missing} noun={noun} related={related} />
+        {related.items.length > 0 && <RelatedLinks {...related} />}
       </motion.div>
 
       {!wide && compared.length > 0 && (

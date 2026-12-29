@@ -1,6 +1,6 @@
 import type { GradesDatabase } from "@utd-grades/db";
 import { commonTitle, isUpcoming } from "./courses";
-import { gradeBars, measure } from "./explore";
+import { gradeBars, measure } from "./grades";
 import { groupSectionsByProfessor } from "./people";
 import { aggregate, type Stats } from "./stats";
 

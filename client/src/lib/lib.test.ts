@@ -3,15 +3,8 @@ import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
 import { groupCourses, groupProfessors } from "./courses";
-import {
-  gradeBars,
-  measure,
-  periods,
-  shareTicks,
-  split,
-  type MetricKey,
-} from "./explore";
-import { groupByProfessor } from "./people";
+import { gradeBars, measure } from "./grades";
+import { groupByProfessor, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
 import { bestOf, FEW_STUDENTS, rankGroups, type Priority } from "./rank";
 import { resolveSearch } from "./resolveSearch";
@@ -245,26 +238,9 @@ describe("suggest", () => {
   }
 });
 
-describe("explore", () => {
+describe("grades", () => {
   const none = new Set<number>();
   const load = () => groupProfessors(db, resolve("CS 1337", "course").sections);
-
-  test("every way of splitting a course covers all of its students", () => {
-    const groups = load();
-    const sections = groups.flatMap((g) => g.sections);
-    const total = aggregate(sections).graded;
-    const count = (parts: { sections: typeof sections }[]) =>
-      parts.reduce((sum, part) => sum + aggregate(part.sections).graded, 0);
-    for (const by of ["group", "season", "size"] as const) expect(count(split(groups, by))).toBe(total);
-    for (const kind of ["year", "semester"] as const) expect(count(periods(sections, kind))).toBe(total);
-  });
-
-  test("a school year runs from fall to summer", () => {
-    const sections = load().flatMap((g) => g.sections);
-    const year = periods(sections, "year").find((p) => p.label === "2023–24")!;
-    const semesters = new Set(year.sections.map((s) => `${s.semester.season} ${s.semester.year}`));
-    expect([...semesters].sort()).toEqual(["Fall 2023", "Spring 2024", "Summer 2024"]);
-  });
 
   test("bars add up, however they're condensed", () => {
     const stats = aggregate(load().flatMap((g) => g.sections));
@@ -274,12 +250,6 @@ describe("explore", () => {
     expect(total({ ...options, whole: true })).toBe(stats.graded);
     expect(total({ ...options, others: true })).toBe(stats.students);
     expect(gradeBars(stats, { ...options, running: true }).at(-1)).toMatchObject({ key: "F", share: 1 });
-  });
-
-  test("gridlines are evenly spaced and reach the top", () => {
-    expect(shareTicks(1)).toEqual([0, 0.25, 0.5, 0.75, 1]);
-    expect(shareTicks(0.6)).toEqual([0, 0.2, 0.4, 0.6]);
-    for (const top of [0.05, 0.13, 0.31, 0.47, 0.81]) expect(shareTicks(top).at(-1)).toBeGreaterThanOrEqual(top);
   });
 
   test("semesters without withdrawal data don't count as nobody withdrawing", () => {
@@ -293,19 +263,25 @@ describe("explore", () => {
     const missing = new Set(semesters.map(semesterIndex));
     const sections = load().flatMap((g) => g.sections);
     const spring2019 = sections.filter((s) => s.semester.season === "Spring" && s.semester.year === 2019);
-    expect(measure("w", spring2019, missing)).toBeNull();
     expect(measure("dfw", spring2019, missing)).toBeNull();
-    expect(measure("gpa", spring2019, missing)).not.toBeNull();
-    expect(measure("w", sections, missing)!).toBeGreaterThan(measure("w", sections, none)!);
+    expect(measure("a", spring2019, missing)).not.toBeNull();
+    expect(measure("dfw", sections, missing)!).toBeGreaterThan(measure("dfw", sections, none)!);
   });
 
-  test("measures agree with the stats they come from", () => {
-    const group = load().find((g) => g.rating?.quality_rating && g.stats.graded > 0)!;
-    const get = (key: MetricKey) => measure(key, group.sections, none);
-    expect(get("gpa")).toBe(group.stats.mean);
-    expect(get("students")).toBe(group.stats.students);
-    expect(get("size")! * group.sections.length).toBeCloseTo(group.stats.students);
-    expect(measure("gpa", [], none)).toBeNull();
+  test("there's nothing to measure without sections", () => {
+    expect(measure("a", [], none)).toBeNull();
+    expect(measure("dfw", [], none)).toBeNull();
+  });
+
+  test("tags are split up and tidied", () => {
+    const rating = load().find((g) => g.rating)!.rating!;
+    expect(ratingTags({ ...rating, tags: "Test heavy, Amazing lectures ,EXTRA CREDIT" })).toEqual([
+      "Test heavy",
+      "Amazing lectures",
+      "Extra credit",
+    ]);
+    expect(ratingTags({ ...rating, tags: null })).toEqual([]);
+    expect(ratingTags(null)).toEqual([]);
   });
 });
 

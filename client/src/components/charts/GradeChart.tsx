@@ -1,4 +1,4 @@
-import { gradeBars, type BarOptions, type GradeBar } from "@/lib/explore";
+import { gradeBars, type BarOptions, type GradeBar } from "@/lib/grades";
 import { formatCount, formatPercent, pluralize, type Stats } from "@/lib/stats";
 import { usePreference, useSwitch } from "@/lib/usePreference";
 import { memo, useMemo } from "react";

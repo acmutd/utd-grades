@@ -112,3 +112,12 @@ export function findRating(db: GradesDatabase, sections: Grades[]): RMPInstructo
     ) ?? null
   );
 }
+
+/** What students most often say about a professor on Rate My Professors. */
+export function ratingTags(rating: RMPInstructor | null): string[] {
+  return (rating?.tags ?? "")
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+    .map((tag) => (tag === "EXTRA CREDIT" ? "Extra credit" : tag));
+}
