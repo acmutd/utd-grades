@@ -165,7 +165,7 @@ function Groups({ db, resolution, query }: GroupsProps) {
       };
     }
     const rating = findRating(db, sections);
-    const groups = groupCourses(db, sections, rating);
+    const groups = groupCourses(db, sections);
     return {
       title: resolution.name,
       subtitle: pluralize(groups.length, "course"),

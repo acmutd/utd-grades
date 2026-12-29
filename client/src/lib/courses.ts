@@ -39,8 +39,6 @@ export interface Group {
   sections: Grades[];
   stats: Stats;
   rating: RMPInstructor | null;
-  /** The average grade this professor's students got in this course, out of 5. */
-  courseRating: number | null;
   /** Every section in the group, including ones without grades. */
   sectionIds: Set<number>;
 }
@@ -57,7 +55,7 @@ function makeGroup(
   key: string,
   all: Grades[],
   upcoming: Semester | null,
-  details: Pick<Group, "title" | "subtitle" | "rating" | "courseRating" | "elsewhere">
+  details: Pick<Group, "title" | "subtitle" | "rating" | "elsewhere">
 ): Group {
   const sections = all.filter((s) => s.totalStudents > 0).sort(compareRecency);
   return {
@@ -72,11 +70,6 @@ function makeGroup(
 
 const hasContent = (group: Group) => group.sections.length > 0 || group.upcoming;
 
-function courseRating(db: GradesDatabase, rating: RMPInstructor | null, section: Grades): number | null {
-  if (!rating) return null;
-  return db.getCourseRating(rating.instructor_id, `${section.subject}${section.catalogNumber}`);
-}
-
 /** Groups one course's sections by who taught them. */
 export function groupProfessors(db: GradesDatabase, sections: Grades[]): Group[] {
   return [...groupSectionsByProfessor(sections)]
@@ -90,18 +83,13 @@ export function groupProfessors(db: GradesDatabase, sections: Grades[]): Group[]
         elsewhere: elsewhere && elsewhere.graded > 0 ? elsewhere : null,
         subtitle: null,
         rating,
-        courseRating: courseRating(db, rating, own[0]!),
       });
     })
     .filter(hasContent);
 }
 
 /** Groups one professor's sections by course. */
-export function groupCourses(
-  db: GradesDatabase,
-  sections: Grades[],
-  rating: RMPInstructor | null
-): Group[] {
+export function groupCourses(db: GradesDatabase, sections: Grades[]): Group[] {
   return [...groupBy(sections, courseCode)]
     .map(([code, own]) =>
       makeGroup(code, own, db.upcomingSemester, {
@@ -109,7 +97,6 @@ export function groupCourses(
         subtitle: commonTitle(own),
         elsewhere: null,
         rating: null, // it's about the professor, not the course, so it's shown once for the page
-        courseRating: courseRating(db, rating, own[0]!),
       })
     )
     .filter(hasContent);

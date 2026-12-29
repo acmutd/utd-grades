@@ -1,6 +1,5 @@
 import { GPA_POINTS, LETTER_GRADES, SEASONS } from "@utd-grades/db";
-import type { GradeCounts, Grades, LetterGrade, Season, Semester } from "@utd-grades/db";
-import { groupBy } from "./groupBy";
+import type { GradeCounts, Grades, LetterGrade, Semester } from "@utd-grades/db";
 
 export const GRADE_COLORS: Record<LetterGrade, string> = {
   "A+": "#2db33f",
@@ -109,28 +108,6 @@ export function semesterLabel(semester: Semester): string {
 /** Position on a timeline with three evenly spaced semesters a year. */
 export function semesterIndex({ season, year }: Semester): number {
   return year * 3 + SEASONS[season];
-}
-
-const SEASON_NAMES = Object.keys(SEASONS) as Season[];
-
-export function semesterFromIndex(index: number): Semester {
-  return { season: SEASON_NAMES[index % 3]!, year: Math.floor(index / 3) };
-}
-
-export interface TrendPoint {
-  /** semesterIndex() of the semester. */
-  semester: number;
-  mean: number;
-  students: number;
-}
-
-/** Mean GPA per semester, oldest first. */
-export function meanBySemester(sections: Grades[]): TrendPoint[] {
-  return [...groupBy(sections, (s) => semesterIndex(s.semester))]
-    .map(([semester, group]) => ({ semester, stats: aggregate(group) }))
-    .filter(({ stats }) => stats.mean !== null)
-    .map(({ semester, stats }) => ({ semester, mean: stats.mean!, students: stats.graded }))
-    .sort((a, b) => a.semester - b.semester);
 }
 
 /** The middle section's number of students. */

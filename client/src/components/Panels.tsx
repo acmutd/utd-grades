@@ -4,19 +4,16 @@ import {
   formatCount,
   formatGpa,
   formatPercent,
-  meanBySemester,
   typicalClassSize,
   type Stats,
 } from "@/lib/stats";
 import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, X } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { chartTop, GradeChart, useGradeChartOptions } from "./charts/GradeChart";
-import { TrendChart } from "./charts/TrendChart";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { IconButton } from "./ui/icon-button";
-import { Explain } from "./ui/tooltip";
 
 interface PanelProps {
   title: string;
@@ -66,7 +63,6 @@ interface DetailPanelProps extends Omit<PanelProps, "children"> {
   stats: Stats;
   sections: Grades[];
   rating: RMPInstructor | null;
-  courseRating?: number | null;
   /** Replaces the usual stats. */
   items?: StatItem[] | undefined;
   elsewhere?: Stats | null;
@@ -80,7 +76,6 @@ export function DetailPanel({
   stats,
   sections,
   rating,
-  courseRating,
   items = statItems(stats),
   elsewhere,
   ofProfessor,
@@ -88,7 +83,6 @@ export function DetailPanel({
   ...panel
 }: DetailPanelProps) {
   const { options, button } = useGradeChartOptions((elsewhere ?? stats).other.length > 0);
-  const trend = useMemo(() => (showStats ? meanBySemester(sections) : []), [showStats, sections]);
   return (
     <Panel {...panel} options={stats.graded > 0 || elsewhere ? button : null}>
       {!showStats && stats.graded > 0 && (
@@ -125,12 +119,6 @@ export function DetailPanel({
           {stats.other.map((o) => `${formatCount(o.count)} ${o.label}`).join(", ")}
         </p>
       )}
-      {courseRating && (
-        <p className="mt-3 text-sm text-muted">
-          <Explain text="Based on this professor's average grade in this course.">Course rating</Explain>{" "}
-          <b className="text-fg">{courseRating}/5</b>
-        </p>
-      )}
       {rating?.quality_rating ? (
         <Rating key={`rating ${panel.title}`} rating={rating} />
       ) : (
@@ -140,12 +128,6 @@ export function DetailPanel({
             <p className="text-muted">No ratings found.</p>
           </>
         )
-      )}
-      {trend.length >= 3 && (
-        <>
-          <PanelHeading>Mean GPA by semester</PanelHeading>
-          <TrendChart points={trend} />
-        </>
       )}
     </Panel>
   );

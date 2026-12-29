@@ -259,7 +259,6 @@ export function GroupsView(props: GroupsViewProps) {
           subtitle={`${noun === "professor" ? picked.title : title}, ${semesterLabel(section.semester)}`}
           {...sectionPanel}
           rating={picked.rating}
-          courseRating={picked.courseRating}
           ofProfessor={noun === "professor"}
           more={more}
           showStats
@@ -274,7 +273,6 @@ export function GroupsView(props: GroupsViewProps) {
           elsewhere={picked.elsewhere}
           sections={picked.sections}
           rating={picked.rating}
-          courseRating={picked.courseRating}
           ofProfessor={noun === "professor"}
           more={more}
           showStats

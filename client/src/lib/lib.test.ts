@@ -20,8 +20,6 @@ import {
 } from "./resultsQuery";
 import {
   aggregate,
-  meanBySemester,
-  semesterFromIndex,
   semesterIndex,
 } from "./stats";
 import { buildSuggestionIndex, SEARCH_EXAMPLES, SEARCH_PLACEHOLDER, suggest, type SuggestionIndex } from "./suggest";
@@ -68,7 +66,7 @@ describe("resolveSearch", () => {
     const group = groupProfessors(db, resolve("CS 3345", "course").sections)[0]!;
     const professor = resolve(group.title, "professor", group.key);
     expect(professor.sections.length).toBeGreaterThanOrEqual(group.sections.length);
-    expect(groupCourses(db, professor.sections, null).map((g) => g.key)).toContain("CS 3345");
+    expect(groupCourses(db, professor.sections).map((g) => g.key)).toContain("CS 3345");
   });
 
   test("broad searches list what they match", () => {
@@ -126,12 +124,6 @@ describe("stats", () => {
       if (section.stats.mean !== null) expect(stats.mean).toBeCloseTo(section.stats.mean, 10);
     }
   });
-
-  test("semesters are in order", () => {
-    const trend = meanBySemester(resolve("CS 3345", "course").sections);
-    expect(trend.map((p) => p.semester)).toEqual(trend.map((p) => p.semester).toSorted((a, b) => a - b));
-    expect(semesterFromIndex(semesterIndex({ season: "Fall", year: 2024 }))).toEqual({ season: "Fall", year: 2024 });
-  });
 });
 
 describe("classes listed under several subjects", () => {
@@ -146,7 +138,7 @@ describe("classes listed under several subjects", () => {
   test("count once for their professor", () => {
     const { sections } = resolve("Sergey Bereg", "professor");
     expect(new Set(sections.map((s) => s.classId)).size).toBe(sections.length);
-    const courses = groupCourses(db, sections, null);
+    const courses = groupCourses(db, sections);
     expect(courses.map((c) => c.key)).toContain("CS 3345");
     expect(courses.map((c) => c.key)).not.toContain("SE 3345");
     expect(courses.find((c) => c.key === "CS 3345")!.stats.students).toBe(64);
