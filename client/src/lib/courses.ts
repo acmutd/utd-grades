@@ -27,8 +27,6 @@ export interface Group {
   subtitle: string | null;
   /** Whether it's on next semester's schedule. */
   upcoming: boolean;
-  /** Section numbers on next semester's schedule. */
-  upcomingSections: string[];
   /** For a professor who's new to the course: how they graded in their other courses. */
   elsewhere: Stats | null;
   /** Sections with students, newest first. */
@@ -56,11 +54,9 @@ function makeGroup(
   details: Pick<Group, "title" | "subtitle" | "rating" | "courseRating" | "elsewhere">
 ): Group {
   const sections = all.filter((s) => s.totalStudents > 0).sort(compareRecency);
-  const next = all.filter((s) => isUpcoming(s, upcoming));
   return {
     key,
-    upcoming: next.length > 0,
-    upcomingSections: next.map((s) => s.section).sort(),
+    upcoming: all.some((s) => isUpcoming(s, upcoming)),
     sections,
     stats: aggregate(sections),
     sectionIds: new Set(all.map((s) => s.id)),

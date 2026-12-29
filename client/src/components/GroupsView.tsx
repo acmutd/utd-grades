@@ -245,14 +245,7 @@ export function GroupsView(props: GroupsViewProps) {
   } else if (picked) {
     detailTitle = picked.title;
     const count = picked.sections.length;
-    const facts = [
-      picked.upcoming && upcoming
-        ? `${semesterLabel(upcoming)}: ${
-            picked.upcomingSections.length === 1 ? "section" : "sections"
-          } ${picked.upcomingSections.join(", ")}`
-        : null,
-      count > 0 ? `${count} past ${count === 1 ? "section" : "sections"}` : emptyText,
-    ].filter(Boolean);
+    const past = count > 0 ? `${count} past ${count === 1 ? "section" : "sections"}` : emptyText;
     const more =
       noun === "professor"
         ? { label: "All courses", query: { search: picked.title, who: picked.key } }
@@ -273,7 +266,7 @@ export function GroupsView(props: GroupsViewProps) {
       ) : (
         <DetailPanel
           title={picked.title}
-          subtitle={[picked.subtitle, ...facts].filter(Boolean).join(" · ")}
+          subtitle={[picked.subtitle, past].filter(Boolean).join(" · ")}
           stats={picked.stats}
           items={ranked ? itemsAgainst(picked, stats.mean, average) : undefined}
           elsewhere={picked.elsewhere}
