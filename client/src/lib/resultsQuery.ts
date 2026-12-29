@@ -1,5 +1,6 @@
 import { LETTER_GRADES } from "@utd-grades/db";
 import type { Grades, LetterGrade } from "@utd-grades/db";
+import { CORE_AREAS } from "./core";
 import type { Group } from "./courses";
 import { aggregate, semesterIndex } from "./stats";
 
@@ -24,6 +25,8 @@ export interface ResultsQuery {
   filterMinValue?: number;
   /** "1" shows only next semester's rows, "0" shows all. Left out, it depends on whether there are any. */
   nextSem?: "0" | "1";
+  /** Which part of the core curriculum to list, when searching for core classes. */
+  area?: string;
 }
 
 export function parseResultsQuery(query: Record<string, unknown>): ResultsQuery {
@@ -49,6 +52,7 @@ export function parseResultsQuery(query: Record<string, unknown>): ResultsQuery 
     result.filterMinValue = filterMinValue;
   }
   if (nextSem === "0" || nextSem === "1") result.nextSem = nextSem;
+  if (CORE_AREAS.some((area) => area.id === text("area"))) result.area = text("area")!;
   return result;
 }
 

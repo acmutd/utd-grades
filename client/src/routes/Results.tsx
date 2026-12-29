@@ -1,4 +1,5 @@
 import { Browse } from "@/components/Browse";
+import { CoreClasses } from "@/components/CoreClasses";
 import { GroupsView } from "@/components/GroupsView";
 import { Message, MessagePage } from "@/components/Message";
 import { commonTitle, courseCode, groupCourses, groupProfessors, sharedCourses } from "@/lib/courses";
@@ -90,6 +91,8 @@ function Content({ query }: { query: ResultsQuery }) {
           </p>
         </Message>
       );
+    case "core":
+      return <CoreClasses db={db} search={search} areaId={query.area} />;
     case "list":
       return <Browse resolution={resolution} search={search} />;
     default:

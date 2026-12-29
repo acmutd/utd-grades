@@ -1,4 +1,5 @@
 import { tokenizeSearch, type Grades, type GradesDatabase } from "@utd-grades/db";
+import { isCoreSearch } from "./core";
 import { courseCode } from "./courses";
 import {
   getProfessorSections,
@@ -12,6 +13,8 @@ import { groupBy } from "./groupBy";
 /** What a search turned out to be about, which decides what the results page shows. */
 export type Resolution =
   | { kind: "none" }
+  /** Core classes, by area. */
+  | { kind: "core" }
   | {
       kind: "course";
       code: string;
@@ -59,6 +62,8 @@ export function resolveSearch(db: GradesDatabase, search: string, who?: string):
       return { kind: "professor", key: who, name: newestName(sections), sections, narrowed: false };
     }
   }
+
+  if (isCoreSearch(search)) return { kind: "core" };
 
   const matches = db.getSectionsBySearch(search);
   if (matches.length === 0) return { kind: "none" };

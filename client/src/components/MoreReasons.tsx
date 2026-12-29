@@ -6,8 +6,9 @@ import { useRef, useState } from "react";
 import { CARD, Heading, useSeen } from "./Reasons";
 import { SearchBox } from "./SearchBox";
 
-/** The biggest subjects, by students. */
+/** What to search for: core classes, then the biggest subjects, by students. */
 const SUBJECTS = [
+  ["Core", "For every major"],
   ["CS", "Computer Science"],
   ["BIOL", "Biology"],
   ["CHEM", "Chemistry"],

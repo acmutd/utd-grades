@@ -2,6 +2,7 @@ import { GradesDatabase } from "@utd-grades/db";
 import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
+import { CORE_AREAS, getCoreCourses } from "./core";
 import { groupCourses, groupProfessors, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
@@ -96,6 +97,34 @@ describe("resolveSearch", () => {
     expect(resolveSearch(db, "").kind).toBe("none");
     expect(resolveSearch(db, "zzzzqqq").kind).toBe("none");
     expect(resolveSearch(db, "'; DROP TABLE grades").kind).toBe("none");
+  });
+});
+
+describe("core classes", () => {
+  test.each(["Core", " core ", "core classes", "Core Curriculum"])("%j lists them", (search) => {
+    expect(resolveSearch(db, search).kind).toBe("core");
+  });
+
+  test("other searches with the word still work", () => {
+    expect(resolveSearch(db, "comets to the core").kind).not.toBe("core");
+  });
+
+  test("nearly all of them have grades, biggest first", () => {
+    // Fails if the catalog's list is updated with typos, or subjects are renamed in the data.
+    const missing = CORE_AREAS.flatMap((area) => {
+      const found = getCoreCourses(db, area);
+      const students = found.map(({ sections }) => aggregate(sections).students);
+      expect(students).toEqual(students.toSorted((a, b) => b - a));
+      return area.courses.filter((code) => !found.some((course) => course.code === code));
+    });
+    expect(missing).toEqual(["SPAU 2301", "LIT 1331"]);
+    const all = CORE_AREAS.flatMap((area) => area.courses);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  test("the area is kept in the URL", () => {
+    expect(parseResultsQuery({ search: "Core", area: "050" })).toEqual({ search: "Core", area: "050" });
+    expect(parseResultsQuery({ search: "Core", area: "051" })).toEqual({ search: "Core" });
   });
 });
 

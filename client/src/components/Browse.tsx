@@ -8,12 +8,16 @@ import { Pager, usePager } from "./ui/pager";
 
 const PER_PAGE = 10;
 
-interface Item {
+export interface Item {
   key: string;
   title: string;
   subtitle: string | null;
   sections: Grades[];
   query: { search: string; who?: string };
+}
+
+export function courseItem({ code, sections }: { code: string; sections: Grades[] }): Item {
+  return { key: code, title: code, subtitle: commonTitle(sections), sections, query: { search: code } };
 }
 
 interface BrowseProps {
@@ -32,15 +36,7 @@ export function Browse({ resolution, search }: BrowseProps) {
       query: { search: name, who: key },
     })
   );
-  const courses = resolution.courses.map(
-    ({ code, sections }): Item => ({
-      key: code,
-      title: code,
-      subtitle: commonTitle(sections),
-      sections,
-      query: { search: code },
-    })
-  );
+  const courses = resolution.courses.map(courseItem);
 
   // Whoever searched for a subject is after its courses.
   const lists = [
@@ -56,15 +52,19 @@ export function Browse({ resolution, search }: BrowseProps) {
   );
 }
 
-function Items({ heading, items }: { heading: string; items: Item[] }) {
+/** A list of courses or professors to pick from. */
+export function Items({ heading, note, items }: { heading: string; note?: string; items: Item[] }) {
   const { visible, pager } = usePager(items, PER_PAGE, (item) => item.key);
   if (items.length === 0) return null;
 
   return (
     <section className="mt-8">
-      <h2 className="mb-2.5 text-[17px] font-semibold">
-        {heading} <span className="font-normal text-muted">({items.length})</span>
-      </h2>
+      <div className="mb-2.5">
+        <h2 className="text-[17px] font-semibold">
+          {heading} <span className="font-normal text-muted">({items.length})</span>
+        </h2>
+        {note && <p className="text-sm text-muted">{note}</p>}
+      </div>
       <ul className="border-b border-line">
         {visible.map((item) => (
           <BrowseRow key={item.key} item={item} />
