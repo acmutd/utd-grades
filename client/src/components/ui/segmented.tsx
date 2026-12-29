@@ -28,7 +28,7 @@ export function Segmented({ value, onValueChange, options, small = false, ...pro
       // Pressing the active option reports "", but one always has to be on.
       onValueChange={(next) => next && onValueChange(next)}
       onPointerLeave={() => setHovered(null)}
-      className={cn("flex rounded-full p-[3px]", small ? "bg-raised text-sm" : "bg-card")}
+      className={cn("flex rounded-full p-[3px]", small ? "bg-raised text-sm" : "bg-card max-wide:w-full")}
       {...props}
     >
       {options.map((option) => (
@@ -39,7 +39,7 @@ export function Segmented({ value, onValueChange, options, small = false, ...pro
           onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(option.value)}
           className={cn(
             "relative rounded-full whitespace-nowrap transition-colors duration-200 data-[state=on]:font-semibold data-[state=on]:text-bg",
-            small ? "h-7.5 px-3" : "h-10 px-2.5 sm:px-3 wide:px-4"
+            small ? "h-7.5 px-3" : "h-10 px-1 max-wide:flex-auto max-wide:text-[15px] wide:px-4"
           )}
         >
           {hovered === option.value && (

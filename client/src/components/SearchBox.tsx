@@ -1,10 +1,11 @@
 import { cn } from "@/lib/cn";
+import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import { useDbIfReady } from "@/lib/db";
 import { getSuggestionIndex, SEARCH_EXAMPLES, SEARCH_PLACEHOLDER, suggest } from "@/lib/suggest";
 import type { ResultsQuery } from "@/lib/resultsQuery";
 import { useNavigate } from "@tanstack/react-router";
-import { Search } from "lucide-react";
-import { useDeferredValue, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowLeft, Search, X } from "lucide-react";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
 export const SEARCH_BAR_ID = "search-bar";
 
@@ -59,6 +60,25 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
         who,
       }));
   const showList = open && options.length > 0;
+  // On phones it fills the screen, since the keyboard would cover a list in the middle of the page.
+  const wide = useMediaQuery(WIDE_QUERY);
+  const full = open && !wide;
+
+  useEffect(() => {
+    if (!full) return;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [full]);
+
+  function cancel() {
+    setOpen(false);
+    setActive(-1);
+    setTyped(false);
+    setValue(initialValue);
+    inputRef.current?.blur();
+  }
 
   function go(search: string, who?: string) {
     if (!search.trim()) return;
@@ -94,105 +114,165 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
       const stops = options.length + 1;
       setActive((current) => ((current + 1 + step + stops) % stops) - 1);
     } else if (event.key === "Escape") {
+      if (full) return cancel();
       setOpen(false);
       setActive(-1);
     }
   }
 
+  const large = size === "large";
+
   return (
-    <form
-      role="search"
-      aria-label={repeated ? "Search again" : undefined}
-      // Its own layer, for moving between pages, has to stay above the page for the suggestions.
-      className={cn("relative z-30", !repeated && "[view-transition-name:search]")}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const option = showList ? options[active] : undefined;
-        if (option) pick(option);
-        else go(value);
-      }}
-    >
-      <input
-        ref={inputRef}
-        // On the landing page, searching is what they came for. On touch screens it would open the keyboard.
-        autoFocus={size === "large" && !repeated && matchMedia("(hover: hover) and (pointer: fine)").matches}
-        id={repeated ? undefined : SEARCH_BAR_ID}
-        type="text"
-        role="combobox"
-        aria-label="Search for a course or professor"
-        aria-expanded={showList}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        enterKeyHint="search"
-        placeholder={`ex. ${SEARCH_PLACEHOLDER}`}
-        value={value}
-        onChange={(event) => {
-          setValue(event.target.value);
-          setTyped(true);
-          setOpen(true);
-          setActive(-1);
+    // Holds its place in the page while the search fills the screen.
+    <div className={large ? "h-15" : "h-11.5"}>
+      <form
+        role="search"
+        aria-label={repeated ? "Search again" : undefined}
+        // Its own layer, for moving between pages, has to stay above the page for the suggestions.
+        className={cn(
+          full
+            ? "fixed inset-0 z-50 flex flex-col bg-bg pt-[max(0.5rem,env(safe-area-inset-top))]"
+            : "relative z-30",
+          !repeated && !full && "[view-transition-name:search]"
+        )}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const option = showList ? options[active] : undefined;
+          if (option) pick(option);
+          else go(value);
         }}
-        onFocus={(event) => event.target.select()}
-        onClick={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={handleKeyDown}
-        className={cn(
-          "w-full rounded-full border-[1.5px] border-field bg-bg text-ellipsis placeholder:text-muted max-wide:placeholder:tracking-tight focus:border-fg focus:outline-none",
-          size === "large" ? "h-15 pr-15 pl-5 text-base wide:pr-16 wide:pl-6.5 wide:text-lg" : "h-11.5 pr-13 pl-5 text-base"
-        )}
-      />
-      <button
-        type="submit"
-        aria-label="Search"
-        className={cn(
-          "absolute grid size-11 place-items-center rounded-full transition",
-          size === "large" ? "top-2 right-2 bg-fg text-bg hover:opacity-85" : "top-px right-1 hover:bg-raised"
-        )}
       >
-        <Search className={size === "large" ? "size-5.5" : "size-5"} aria-hidden />
-      </button>
-      <div
-        hidden={!showList}
-        // mousedown would blur the input, closing the list before the click lands
-        onMouseDown={(event) => event.preventDefault()}
-        className="absolute inset-x-0 top-full mt-2 origin-top animate-pop-in rounded-3xl border border-line bg-card p-2 shadow-2xl"
-      >
-        {showsExamples && (
-          <p id={`${listId}-title`} className="px-3.5 pt-2 pb-1 text-sm text-muted">
-            You can search for
-          </p>
-        )}
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label={showsExamples ? undefined : "Suggestions"}
-          aria-labelledby={showsExamples ? `${listId}-title` : undefined}
-        >
-          {options.map((option, i) => (
-            <li
-              key={option.key}
-              id={`${listId}-${i}`}
-              role="option"
-              aria-selected={i === active}
-              onMouseEnter={() => setActive(i)}
-              onClick={() => pick(option)}
+        <div className={cn("relative", full && "flex items-center gap-1 border-b border-line px-2 pb-2")}>
+          {full && (
+            <button
+              type="button"
+              aria-label="Close search"
+              onClick={cancel}
+              className="grid size-11 shrink-0 place-items-center rounded-full active:bg-raised"
+            >
+              <ArrowLeft className="size-5.5" aria-hidden />
+            </button>
+          )}
+          <input
+            ref={inputRef}
+            // On the landing page, searching is what they came for. On touch screens it would open the keyboard.
+            autoFocus={large && !repeated && matchMedia("(hover: hover) and (pointer: fine)").matches}
+            id={repeated ? undefined : SEARCH_BAR_ID}
+            type="text"
+            role="combobox"
+            aria-label="Search for a course or professor"
+            aria-expanded={showList}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            placeholder={full ? "Course or professor" : `ex. ${SEARCH_PLACEHOLDER}`}
+            value={value}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setTyped(true);
+              setOpen(true);
+              setActive(-1);
+            }}
+            onFocus={(event) => event.target.select()}
+            onClick={() => setOpen(true)}
+            // Hiding the keyboard to see more of the list shouldn't close it.
+            onBlur={() => wide && setOpen(false)}
+            onKeyDown={handleKeyDown}
+            className={cn(
+              "w-full rounded-full border-[1.5px] border-field bg-bg text-ellipsis placeholder:text-muted max-wide:placeholder:tracking-tight focus:border-fg focus:outline-none",
+              full
+                ? "h-11.5 min-w-0 flex-1 border-transparent pr-12 pl-1 text-lg focus:border-transparent"
+                : large
+                ? "h-15 pr-15 pl-5 text-base wide:pr-16 wide:pl-6.5 wide:text-lg"
+                : "h-11.5 pr-13 pl-5 text-base"
+            )}
+          />
+          {full ? (
+            value && (
+              <button
+                type="button"
+                aria-label="Clear"
+                // Keeps the keyboard open.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setValue("");
+                  setTyped(true);
+                  inputRef.current?.focus();
+                }}
+                className="absolute top-0 right-2 grid size-11 place-items-center rounded-full text-muted active:bg-raised"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
+            )
+          ) : (
+            <button
+              type="submit"
+              aria-label="Search"
               className={cn(
-                "flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5 transition-colors duration-150",
-                i === active && "bg-raised"
+                "absolute grid size-11 place-items-center rounded-full transition",
+                large ? "top-2 right-2 bg-fg text-bg hover:opacity-85" : "top-px right-1 hover:bg-raised"
               )}
             >
-              <span className={showsExamples ? "py-1.5" : "truncate"}>
-                <b>{option.label}</b> {option.detail}
-              </span>
-              <span className="shrink-0 text-sm text-muted">{option.what}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </form>
+              <Search className={large ? "size-5.5" : "size-5"} aria-hidden />
+            </button>
+          )}
+        </div>
+        <div
+          hidden={!showList}
+          // mousedown would blur the input, closing the list before the click lands
+          onMouseDown={(event) => event.preventDefault()}
+          className={
+            full
+              ? "min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
+              : "absolute inset-x-0 top-full mt-2 origin-top animate-pop-in rounded-3xl border border-line bg-card p-2 shadow-2xl"
+          }
+        >
+          {showsExamples && (
+            <p id={`${listId}-title`} className="px-3.5 pt-2 pb-1 text-sm text-muted">
+              You can search for
+            </p>
+          )}
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={showsExamples ? undefined : "Suggestions"}
+            aria-labelledby={showsExamples ? `${listId}-title` : undefined}
+          >
+            {options.map((option, i) => (
+              <li
+                key={option.key}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(option)}
+                className={cn(
+                  "flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5 transition-colors duration-150",
+                  full && "min-h-14 active:bg-card",
+                  i === active && "bg-raised"
+                )}
+              >
+                {/* On phones, a course's title goes below its code, where there's room for more of it. */}
+                <span className={showsExamples ? "py-1.5" : "min-w-0 truncate"}>
+                  <b>{option.label}</b>{" "}
+                  <span className={cn(full && "block truncate text-sm text-muted")}>{option.detail}</span>
+                </span>
+                <span className="shrink-0 text-sm text-muted">{option.what}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {full && !showList && value.trim() !== "" && index && (
+          <p role="status" className="px-5.5 py-5 text-muted">
+            Nothing starts with “{value.trim()}”.
+          </p>
+        )}
+      </form>
+    </div>
   );
 }

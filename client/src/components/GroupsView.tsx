@@ -1,3 +1,4 @@
+import { cn } from "@/lib/cn";
 import type { Group } from "@/lib/courses";
 import {
   combinedStats,
@@ -29,9 +30,12 @@ import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import type { RMPInstructor, Semester } from "@utd-grades/db";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
+import { ArrowLeftRight, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { GroupHeader, GroupRow } from "./GroupRow";
-import { ComparePanel, DetailPanel } from "./Panels";
+import { OverviewCard } from "./OverviewCard";
+import { ComparePanel, DetailPanel, PanelHeading } from "./Panels";
+import { SectionRows } from "./SectionRows";
 import { SectionsList } from "./SectionsList";
 import { RelatedLinks, type RelatedItem } from "./RelatedLinks";
 import { StatRow, statItems, type StatItem } from "./StatRow";
@@ -39,6 +43,7 @@ import { OptionRow, Options, OptionSwitch } from "./ui/options";
 import { Pager, usePager } from "./ui/pager";
 import { Segmented } from "./ui/segmented";
 import { Select } from "./ui/select";
+import { IconButton } from "./ui/icon-button";
 import { Sheet } from "./ui/sheet";
 
 const MAX_COMPARED = 3;
@@ -128,6 +133,10 @@ export function GroupsView(props: GroupsViewProps) {
   // Sections of a row that was linked to or picked from start out visible.
   const [expanded, setExpanded] = useState<string | null>(section ? picked!.key : null);
   const [compareOpen, setCompareOpen] = useState(false);
+  // On phones, ticking professors to compare is a mode, so that rows only do one thing at a time.
+  const [startedPicking, setPicking] = useState(false);
+  const picking = !wide && !listsSections && (startedPicking || compared.length > 0);
+  const [overviewOpen, setOverviewOpen] = useState(false);
 
   function update(changes: Partial<ResultsQuery>, replace = false) {
     void navigate({
@@ -157,6 +166,7 @@ export function GroupsView(props: GroupsViewProps) {
     });
   const close = () => {
     setCompareOpen(false);
+    setPicking(false);
     select({ pick: defaultPick ? "none" : undefined });
   };
 
@@ -164,6 +174,8 @@ export function GroupsView(props: GroupsViewProps) {
     const keys = compared.map((g) => g.key).filter((k) => k !== key);
     // Ticking a fourth replaces the first.
     const next = add ? [...keys.slice(1 - MAX_COMPARED), key] : keys;
+    // Stays on when the last one is unticked.
+    setPicking(true);
     update(
       {
         compare: next.join(",") || undefined,
@@ -230,6 +242,22 @@ export function GroupsView(props: GroupsViewProps) {
       showStats={false}
     />
   );
+  // Next to the list, the title would only repeat what's right above it.
+  const overviewSheet = (
+    <DetailPanel
+      title={title}
+      subtitle={subtitle}
+      stats={stats}
+      sections={allSections}
+      rating={rating}
+      showStats={false}
+      onClose={() => setOverviewOpen(false)}
+    >
+      {sharedWith.length > 0 && (
+        <p className="mt-3 text-sm text-muted">Includes classes shared with {sharedWith.join(", ")}.</p>
+      )}
+    </DetailPanel>
+  );
 
   const average = useMemo(
     () => ({ a: measure("a", allSections, missing), dfw: measure("dfw", allSections, missing) }),
@@ -243,7 +271,9 @@ export function GroupsView(props: GroupsViewProps) {
   let detailTitle = "";
   if (compared.length > 0) {
     detailTitle = "Compare";
-    detail = <ComparePanel groups={compared} onClose={close} />;
+    detail = (
+      <ComparePanel groups={compared} wide={wide} onClose={wide ? close : () => setCompareOpen(false)} />
+    );
   } else if (picked) {
     detailTitle = picked.title;
     const count = picked.sections.length;
@@ -262,6 +292,7 @@ export function GroupsView(props: GroupsViewProps) {
           ofProfessor={noun === "professor"}
           more={more}
           showStats
+          back={{ label: picked.title, onClick: () => select({ pick: picked.key }) }}
           onClose={close}
         />
       ) : (
@@ -277,7 +308,24 @@ export function GroupsView(props: GroupsViewProps) {
           more={more}
           showStats
           onClose={close}
-        />
+        >
+          {!wide && picked.stats.graded > 0 && (
+            <div className="mt-6">
+              {groups.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => toggleCompare(picked.key, true)}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-field font-semibold active:bg-raised"
+                >
+                  <ArrowLeftRight className="size-4.5" aria-hidden />
+                  Compare with others
+                </button>
+              )}
+              <PanelHeading>Past sections</PanelHeading>
+              <SectionRows sections={picked.sections} onSelect={(id) => select({ sectionId: id })} />
+            </div>
+          )}
+        </DetailPanel>
       );
   }
 
@@ -285,12 +333,18 @@ export function GroupsView(props: GroupsViewProps) {
   const hasRatings = groups.some((g) => g.rating?.quality_rating);
 
   return (
-    <div className="mx-auto max-w-[1240px] animate-rise px-4 py-7 wide:px-6 wide:py-10">
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 wide:mb-9">
+    <div className="mx-auto max-w-[1240px] animate-rise px-4 pt-4 pb-7 wide:px-6 wide:py-10">
+      <div className="mb-3.5 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 wide:mb-9">
         <div>
-          <h1 className="text-[34px] leading-tight font-bold wide:text-[44px]">{title}</h1>
-          <p className="text-lg text-muted">{subtitle}</p>
-          {sharedWith.length > 0 && (
+          <h1 className="text-[30px] leading-tight font-bold wide:text-[44px]">{title}</h1>
+          <p className="text-muted wide:text-lg">
+            {subtitle}
+            {/* Wide screens have it with the other stats. */}
+            {!wide && stats.students > 0 && (
+              <span className="whitespace-nowrap"> · {pluralize(stats.students, "student")}</span>
+            )}
+          </p>
+          {wide && sharedWith.length > 0 && (
             <p className="text-sm text-muted">Includes classes shared with {sharedWith.join(", ")}</p>
           )}
           {narrowedTo && (
@@ -306,8 +360,13 @@ export function GroupsView(props: GroupsViewProps) {
             </p>
           )}
         </div>
-        <StatRow items={statItems(stats)} />
+        {wide && <StatRow items={statItems(stats)} />}
       </div>
+      {!wide && stats.graded > 0 && (
+        <div className="mb-5">
+          <OverviewCard stats={stats} rating={rating} onOpen={() => setOverviewOpen(true)} />
+        </div>
+      )}
 
       <div className="grid items-start gap-7 wide:grid-cols-2 wide:gap-10">
         <section aria-label={`${noun}s`} className="min-w-0">
@@ -336,13 +395,28 @@ export function GroupsView(props: GroupsViewProps) {
                 { value: "sections", label: `Sections (${allRows.length})` },
               ]}
             />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2 max-wide:w-full">
               <Select
                 aria-label="Sort by"
                 value={sort}
                 onValueChange={(value) => update(sortQuery(value, query, ranked), true)}
                 options={sortOptions(query, hasRatings, ranked)}
               />
+              {!wide && !listsSections && shown.filter((g) => g.stats.graded > 0).length > 1 && (
+                <button
+                  type="button"
+                  aria-pressed={picking}
+                  onClick={() => (picking ? close() : setPicking(true))}
+                  className={cn(
+                    "relative mr-auto flex h-11 items-center gap-2 rounded-full border px-4",
+                    picking ? "border-fg bg-fg font-semibold text-bg" : "border-line"
+                  )}
+                >
+                  <ArrowLeftRight className="size-4" aria-hidden />
+                  {/* The smallest phones only have room for the icon. */}
+                  <span className="max-[359px]:sr-only">Compare</span>
+                </button>
+              )}
               <Options aria-label="List options" active={shownCount < total}>
                 <OptionRow label="Median">
                   <Select
@@ -422,6 +496,7 @@ export function GroupsView(props: GroupsViewProps) {
                     selectedSectionId={section?.id}
                     compared={compared.includes(group)}
                     expanded={expanded === group.key}
+                    picking={picking}
                     onSelect={() => (group === picked && !section ? close() : select({ pick: group.key }))}
                     onSelectSection={(id) => select({ sectionId: id })}
                     onCompare={(add) => toggleCompare(group.key, add)}
@@ -440,12 +515,11 @@ export function GroupsView(props: GroupsViewProps) {
 
         <motion.div
           ref={panelRef}
-          // On phones it's below the list. Next to it, it stays put.
-          layout={wide ? false : "position"}
+          // On phones, all of this opens in a sheet instead.
           style={{ top: panelTop }}
-          className="min-w-0 wide:sticky"
+          className="sticky min-w-0 max-wide:hidden"
         >
-          {(wide && detail) || overview}
+          {wide && (detail || overview)}
         </motion.div>
       </div>
 
@@ -453,25 +527,40 @@ export function GroupsView(props: GroupsViewProps) {
         {related.items.length > 0 && <RelatedLinks {...related} />}
       </motion.div>
 
-      {!wide && compared.length > 0 && (
-        <div className="sticky bottom-4 z-20 mt-6 flex justify-center">
-          <button
-            type="button"
-            disabled={compared.length < 2}
-            onClick={() => setCompareOpen(true)}
-            className="h-12 animate-rise rounded-full bg-fg px-6 font-semibold text-bg shadow-xl"
-          >
-            {compared.length < 2 ? "Tick another to compare" : `Compare ${compared.length}`}
-          </button>
-        </div>
+      {picking && (
+        <>
+          <div aria-hidden className="h-20" />
+          <div className="fixed inset-x-0 bottom-0 z-20 flex animate-rise items-center gap-3 border-t border-line bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <IconButton aria-label="Stop comparing" onClick={close}>
+              <X className="size-4.5" aria-hidden />
+            </IconButton>
+            <p role="status" className="min-w-0 flex-1 text-sm text-muted">
+              {compared.length === 0
+                ? `Pick up to ${MAX_COMPARED} ${noun}s`
+                : compared.length === 1
+                ? `Pick another ${noun}`
+                : compared.map((g) => g.title).join(", ")}
+            </p>
+            <button
+              type="button"
+              disabled={compared.length < 2}
+              onClick={() => setCompareOpen(true)}
+              className="h-11 shrink-0 rounded-full bg-fg px-5 font-semibold text-bg disabled:opacity-40"
+            >
+              Compare{compared.length > 1 && ` ${compared.length}`}
+            </button>
+          </div>
+        </>
       )}
       {!wide && (
         <Sheet
-          open={compared.length > 0 ? compareOpen : picked !== undefined}
-          onClose={() => (compared.length > 0 ? setCompareOpen(false) : close())}
-          title={detailTitle}
+          open={overviewOpen || (compared.length > 0 ? compareOpen : picked !== undefined)}
+          onClose={() =>
+            overviewOpen ? setOverviewOpen(false) : compared.length > 0 ? setCompareOpen(false) : close()
+          }
+          title={overviewOpen ? title : section ? `${detailTitle}, ${section.section}` : detailTitle}
         >
-          {detail}
+          {overviewOpen ? overviewSheet : detail}
         </Sheet>
       )}
     </div>

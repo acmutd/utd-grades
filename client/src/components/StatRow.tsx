@@ -13,10 +13,17 @@ export interface StatItem {
 
 export function StatRow({ items, className }: { items: StatItem[]; className?: string }) {
   return (
-    <dl className={cn("flex flex-wrap items-start gap-x-6 gap-y-3 wide:gap-x-8.5", className)}>
+    <dl
+      className={cn(
+        // Lined up in columns on phones, where they'd wrap unevenly.
+        "grid items-start gap-x-3 gap-y-3.5 wide:flex wide:flex-wrap wide:gap-x-8.5 wide:gap-y-3",
+        items.length === 4 ? "grid-cols-4" : "grid-cols-3",
+        className
+      )}
+    >
       {items.map(({ label, value, note, explain }) => (
         <div key={label} className="flex flex-col-reverse justify-end">
-          <dt className="text-sm text-muted">
+          <dt className="text-sm text-muted max-wide:text-[13px] max-wide:leading-tight">
             {explain ? <Explain text={explain}>{label}</Explain> : label}
             {note && <span className="block text-xs">{note}</span>}
           </dt>

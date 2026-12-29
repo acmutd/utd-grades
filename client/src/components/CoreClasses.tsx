@@ -32,9 +32,14 @@ export function CoreClasses({ db, search, areaId }: CoreClassesProps) {
         , so check yours if you started in another year.
       </p>
       <nav aria-label="Core areas" className="mt-6">
-        <ul className="flex flex-wrap gap-2">
+        <ul className="no-scrollbar flex gap-2 max-wide:-mx-4 max-wide:overflow-x-auto max-wide:px-4 wide:flex-wrap">
           {CORE_AREAS.map(({ id, name }) => (
-            <li key={id}>
+            <li
+              key={id}
+              // Picked from a link, it could be out of view.
+              ref={id === area.id ? (item) => item?.scrollIntoView({ block: "nearest", inline: "center" }) : undefined}
+              className="shrink-0"
+            >
               <Link
                 to="/results"
                 search={{ search, area: id }}

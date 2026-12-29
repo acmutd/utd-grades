@@ -19,9 +19,9 @@ export function Hero() {
   return (
     <section
       ref={section}
-      className="relative flex min-h-dvh flex-col items-center justify-center py-24 text-center"
+      className="relative flex min-h-svh flex-col items-center justify-center py-24 text-center"
     >
-      <h1 className="flex items-center gap-[0.35em] text-[34px] leading-none font-light tracking-[0.055em] uppercase wide:text-[68px]">
+      <h1 className="flex items-center gap-[0.35em] text-[min(34px,9.4vw)] leading-none whitespace-nowrap font-light tracking-[0.055em] uppercase wide:text-[68px]">
         <Logo className="w-[1.35em] [view-transition-name:logo]" />
         <span className="flex flex-col items-end gap-2.5 wide:gap-3.5">
           <span className="[view-transition-name:name]">

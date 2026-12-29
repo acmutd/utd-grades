@@ -135,7 +135,10 @@ function PopularRow({ item }: { item: PopularClass }) {
           <span className="block truncate text-sm text-muted">{item.title}</span>
         </span>
         <span className="flex shrink-0 gap-3 text-right wide:gap-7">
-          <Figure value={item.students} label={item.students === 1 ? "student" : "students"} />
+          {/* Phones don't have room for both and the title. */}
+          <span className="max-wide:hidden">
+            <Figure value={item.students} label={item.students === 1 ? "student" : "students"} />
+          </span>
           <Figure value={item.professors} label={item.professors === 1 ? "professor" : "professors"} />
         </span>
       </Link>

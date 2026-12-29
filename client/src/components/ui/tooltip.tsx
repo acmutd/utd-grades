@@ -15,7 +15,7 @@ export function Explain({ text, children }: { text: string; children: ReactNode 
             event.preventDefault();
             setOpen(true);
           }}
-          className="cursor-help rounded underline decoration-dotted decoration-1 underline-offset-4"
+          className="relative cursor-help rounded underline after:absolute after:-inset-x-1.5 after:-inset-y-3 wide:after:hidden decoration-dotted decoration-1 underline-offset-4"
         >
           {children}
         </Primitive.Trigger>

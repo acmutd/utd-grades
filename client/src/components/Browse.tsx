@@ -88,7 +88,7 @@ function BrowseRow({ item }: { item: Item }) {
           <span className="block truncate text-[17px] font-semibold group-hover:text-link">
             {item.title}
           </span>
-          {item.subtitle && <span className="block truncate text-sm">{item.subtitle}</span>}
+          {item.subtitle && <span className="line-clamp-2 text-sm wide:line-clamp-1">{item.subtitle}</span>}
           <span className="block text-sm text-muted">
             {stats.students > 0 ? pluralize(stats.students, "student") : "No past grades"}
           </span>

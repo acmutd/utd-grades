@@ -1,14 +1,12 @@
 import { cn } from "@/lib/cn";
 import { FEW_STUDENTS, type Best, type RankedGroup } from "@/lib/rank";
-import { formatCount, formatGpa, formatPercent, pluralize, semesterLabel } from "@/lib/stats";
-import { ChevronDown } from "lucide-react";
+import { formatGpa, formatPercent, pluralize } from "@/lib/stats";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useId } from "react";
 import { Checkbox } from "./ui/checkbox";
-import { Pager, usePager } from "./ui/pager";
+import { SectionRows } from "./SectionRows";
 import { Explain } from "./ui/tooltip";
-
-const SECTIONS_PER_PAGE = 6;
 
 interface GroupRowProps {
   group: RankedGroup;
@@ -23,6 +21,8 @@ interface GroupRowProps {
   selectedSectionId: number | undefined;
   compared: boolean;
   expanded: boolean;
+  /** Phones only: tapping the row ticks it, instead of opening it. */
+  picking: boolean;
   onSelect: () => void;
   onSelectSection: (id: number) => void;
   onCompare: (compare: boolean) => void;
@@ -62,7 +62,7 @@ function Cell({ label, value, text, best, shaky = false }: CellProps) {
       <span className="text-xs text-muted wide:sr-only">{label} </span>
       <span
         className={cn(
-          "rounded-md font-semibold tabular-nums wide:text-[17px]",
+          "rounded-md text-[17px] font-semibold tabular-nums",
           shaky && "font-normal text-muted",
           isBest && "bg-[#6bd40f] px-1.5 text-[#111]"
         )}
@@ -84,6 +84,7 @@ export function GroupRow({
   selectedSectionId,
   compared,
   expanded,
+  picking,
   onSelect,
   onSelectSection,
   onCompare,
@@ -91,7 +92,6 @@ export function GroupRow({
 }: GroupRowProps) {
   const sectionsId = useId();
   const { title, subtitle, sections, stats, rating } = group;
-  const { visible, pager } = usePager(sections, SECTIONS_PER_PAGE, (s) => s.id, selectedSectionId);
   const { graded, students, mean } = stats;
   // The same count decides what can be marked as the best, so a dimmed number never is.
   const few = graded < FEW_STUDENTS;
@@ -104,6 +104,7 @@ export function GroupRow({
       ? `${emptyText} · ${formatGpa(group.elsewhere.mean)} GPA in others`
       : emptyText;
   const quality = rating?.quality_rating || null;
+  const comparable = graded > 0;
 
   return (
     <motion.li
@@ -112,31 +113,42 @@ export function GroupRow({
       animate={{ opacity: 1 }}
       className={cn("border-t border-line transition-colors", (selected || compared) && "bg-card")}
     >
-      <div className="grid grid-cols-[38px_minmax(0,1fr)_38px] items-center wide:grid-cols-[44px_minmax(0,1fr)_44px]">
-        {stats.graded > 0 ? (
+      <div
+        className={cn(
+          "grid items-center wide:grid-cols-[44px_minmax(0,1fr)_44px]",
+          picking ? "grid-cols-[44px_minmax(0,1fr)]" : "grid-cols-1"
+        )}
+      >
+        {comparable ? (
           <Checkbox
-            className="w-full"
+            className={cn("w-full", !picking && "max-wide:hidden")}
             aria-label={`Compare ${title}`}
             checked={compared}
             onCheckedChange={(checked) => onCompare(checked === true)}
           />
         ) : (
-          <span />
+          <span className={cn(!picking && "max-wide:hidden")} />
         )}
         <button
           type="button"
-          aria-pressed={selected}
-          onClick={onSelect}
-          className={cn("group grid gap-x-2 gap-y-2 py-3 text-left wide:items-center", COLUMNS)}
+          aria-pressed={picking ? compared : selected}
+          disabled={picking && !comparable}
+          onClick={picking ? () => onCompare(!compared) : onSelect}
+          className={cn(
+            "group grid gap-x-2 gap-y-2 py-3.5 text-left wide:items-center wide:py-3",
+            picking && !comparable && "opacity-50",
+            COLUMNS
+          )}
         >
           <span className="col-span-full min-w-0 wide:col-span-1">
             <span className="flex items-center gap-2">
-              <span className="truncate font-semibold group-hover:text-link wide:text-[17px]">{title}</span>
+              <span className="truncate text-[17px] font-semibold group-hover:text-link">{title}</span>
               {top && (
                 <span className="shrink-0 rounded-md bg-fg px-1.5 py-0.5 text-xs font-semibold text-bg">
                   Top match
                 </span>
               )}
+              {!picking && <ChevronRight className="ml-auto size-5 shrink-0 text-muted wide:hidden" aria-hidden />}
             </span>
             {subtitle && <span className="block truncate text-sm">{subtitle}</span>}
             <span className="block text-sm text-muted">{fact}</span>
@@ -171,7 +183,7 @@ export function GroupRow({
             aria-expanded={expanded}
             aria-controls={sectionsId}
             onClick={onExpand}
-            className="grid h-11 place-items-center rounded-lg"
+            className="grid h-11 place-items-center rounded-lg max-wide:hidden"
           >
             <ChevronDown
               className={cn("size-4.5 transition-transform", expanded && "rotate-180")}
@@ -188,32 +200,10 @@ export function GroupRow({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
+            className="overflow-hidden max-wide:hidden"
           >
-            <div className="px-[38px] pb-3 wide:px-11">
-              <ul>
-                {visible.map((section) => (
-                  <li key={section.id} className="border-t border-line">
-                    <button
-                      type="button"
-                      aria-pressed={section.id === selectedSectionId}
-                      onClick={() => onSelectSection(section.id)}
-                      className={cn(
-                        "grid min-h-11 w-full grid-cols-[minmax(0,1fr)_34px_38px_24px] items-center gap-2 text-left text-[15px] hover:text-link wide:grid-cols-[minmax(0,1fr)_60px_52px_34px] wide:gap-3.5",
-                        section.id === selectedSectionId && "font-semibold text-link"
-                      )}
-                    >
-                      <span>
-                        {semesterLabel(section.semester)} · {section.section}
-                      </span>
-                      <span className="text-muted tabular-nums">{formatCount(section.totalStudents)}</span>
-                      <span className="tabular-nums">{formatGpa(section.stats.mean)}</span>
-                      <span>{section.stats.median ?? "—"}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <Pager {...pager} />
+            <div className="px-11 pb-3">
+              <SectionRows sections={sections} selectedId={selectedSectionId} onSelect={onSelectSection} />
             </div>
           </motion.div>
         )}

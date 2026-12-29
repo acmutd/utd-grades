@@ -1,7 +1,9 @@
 import { cn } from "@/lib/cn";
+import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import { TO_TRY_SHOWN, type OutOf100, type Pitch } from "@/lib/pitch";
 import { formatCount } from "@/lib/stats";
 import { Link } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { CARD, Heading, useSeen } from "./Reasons";
 import { Recap } from "./Recap";
@@ -78,14 +80,7 @@ export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
 
       <section className="px-1 pt-16 wide:col-span-12 wide:pt-28">
         <h2 className="text-center text-[32px] leading-tight font-bold wide:text-[52px]">Questions</h2>
-        <dl className="mt-8 grid gap-x-14 gap-y-8 wide:mt-12 wide:grid-cols-3 wide:gap-y-12">
-          {QUESTIONS.map(({ question, answer }) => (
-            <div key={question}>
-              <dt className="text-lg leading-snug font-bold text-balance">{question}</dt>
-              <dd className="mt-2 text-pretty text-muted">{answer}</dd>
-            </div>
-          ))}
-        </dl>
+        <Questions />
       </section>
 
       <section className="py-20 text-center wide:col-span-12 wide:py-32">
@@ -115,6 +110,36 @@ export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
   );
 }
 
+/** All of them at once where there's room. On phones, only the questions, until one is tapped. */
+function Questions() {
+  const wide = useMediaQuery(WIDE_QUERY);
+  if (wide) {
+    return (
+      <dl className="mt-12 grid grid-cols-3 gap-x-14 gap-y-12">
+        {QUESTIONS.map(({ question, answer }) => (
+          <div key={question}>
+            <dt className="text-lg leading-snug font-bold text-balance">{question}</dt>
+            <dd className="mt-2 text-pretty text-muted">{answer}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+  return (
+    <div className="mt-5 border-b border-line">
+      {QUESTIONS.map(({ question, answer }) => (
+        <details key={question} className="group border-t border-line">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+            {question}
+            <Plus className="size-5 shrink-0 text-muted transition-transform group-open:rotate-45" aria-hidden />
+          </summary>
+          <p className="pb-5 text-pretty text-muted">{answer}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 /** Pick a class to see how it went for 100 of its students. */
 function WholeClass({ classes }: { classes: OutOf100[] | null }) {
   const [picked, setPicked] = useState(0);
@@ -132,7 +157,7 @@ function WholeClass({ classes }: { classes: OutOf100[] | null }) {
         <Heading title="Don't just ask one friend">
           They can tell you how it went for them. Pick a class to see how it went for everyone.
         </Heading>
-        <div role="group" aria-label="Class" className="mt-auto grid grid-cols-2 gap-2 pt-6">
+        <div role="group" aria-label="Class" className="no-scrollbar mt-auto flex gap-2 pt-5 max-wide:-mx-6 max-wide:overflow-x-auto max-wide:px-6 wide:grid wide:grid-cols-2 wide:pt-6">
           {classes
             ? classes.map(({ code, title }, i) => (
                 <button
@@ -141,16 +166,16 @@ function WholeClass({ classes }: { classes: OutOf100[] | null }) {
                   aria-pressed={i === picked}
                   onClick={() => setPicked(i)}
                   className={cn(
-                    "min-w-0 rounded-2xl px-4 py-3 text-left transition duration-200",
+                    "relative min-w-0 rounded-full px-4 text-left whitespace-nowrap transition duration-200 max-wide:h-11 max-wide:shrink-0 wide:rounded-2xl wide:py-3",
                     i === picked ? "bg-fg text-bg" : "bg-bg hover:bg-raised"
                   )}
                 >
                   <b className="block font-bold">{code}</b>
-                  <span className={cn("block truncate text-sm", i !== picked && "text-muted")}>{title}</span>
+                  <span className={cn("block truncate text-sm max-wide:sr-only", i !== picked && "text-muted")}>{title}</span>
                 </button>
               ))
             : Array.from({ length: TO_TRY_SHOWN }, (_, i) => (
-                <div key={i} aria-hidden className="h-17 animate-pulse rounded-2xl bg-bg" />
+                <div key={i} aria-hidden className="h-11 animate-pulse rounded-full bg-bg max-wide:w-24 max-wide:shrink-0 wide:h-17 wide:rounded-2xl" />
               ))}
         </div>
       </div>

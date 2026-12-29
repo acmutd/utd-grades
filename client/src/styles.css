@@ -107,6 +107,14 @@
   }
 }
 
+/* For rows that scroll sideways, where part of the next item shows that there's more. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @keyframes sheet-in {
   from {
     transform: translateY(100%);

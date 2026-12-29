@@ -4,7 +4,7 @@ import { FACTS_SHOWN, type Fact } from "@/lib/recap";
 import { semesterLabel } from "@/lib/stats";
 import { Link } from "@tanstack/react-router";
 
-const TILE = "flex h-full flex-col rounded-2xl bg-card px-3 py-4 wide:p-6";
+const TILE = "flex h-full flex-col rounded-2xl bg-card p-5 wide:p-6";
 
 /** Fun facts about the latest semester. */
 export function Recap({ pitch }: { pitch: Pitch | null }) {
@@ -18,15 +18,16 @@ export function Recap({ pitch }: { pitch: Pitch | null }) {
       <p className="mt-2 text-center text-balance text-muted wide:text-lg">
         {recap?.summary ?? "Adding up the grades."}
       </p>
-      <ul className="mt-8 grid grid-cols-2 gap-2 wide:mt-10 wide:grid-cols-3 wide:gap-4">
+      {/* Swiped through on phones. */}
+      <ul className="no-scrollbar mt-7 flex gap-2.5 max-wide:-mx-6 max-wide:snap-x max-wide:snap-mandatory max-wide:scroll-px-6 max-wide:overflow-x-auto max-wide:px-6 wide:mt-10 wide:grid wide:grid-cols-3 wide:gap-4">
         {recap
           ? recap.facts.map((fact) => (
-              <li key={fact.label}>
+              <li key={fact.label} className="max-wide:w-[62%] max-wide:shrink-0 max-wide:snap-start">
                 <FactTile fact={fact} />
               </li>
             ))
           : Array.from({ length: FACTS_SHOWN }, (_, i) => (
-              <li key={i} aria-hidden className="h-44 animate-pulse rounded-2xl bg-card wide:h-48" />
+              <li key={i} aria-hidden className="h-52 animate-pulse rounded-2xl bg-card max-wide:w-[62%] max-wide:shrink-0 wide:h-48" />
             ))}
       </ul>
     </section>
@@ -40,7 +41,7 @@ function FactTile({ fact: { label, value, detail, color, course } }: { fact: Fac
         <i aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: color }} />
         {label}
       </span>
-      <b className="mt-2 block text-[32px] leading-none font-bold tracking-tight tabular-nums wide:mt-3 wide:text-[52px]">
+      <b className="mt-2 block text-[46px] leading-none font-bold tracking-tight tabular-nums wide:mt-3 wide:text-[52px]">
         {value}
       </b>
       <span className="mt-1.5 block text-sm text-pretty text-muted">{detail}</span>

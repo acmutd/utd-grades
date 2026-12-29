@@ -1,4 +1,4 @@
-import type { Group } from "@/lib/courses";
+import type { RankedGroup } from "@/lib/rank";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
   formatCount,
@@ -9,8 +9,9 @@ import {
 } from "@/lib/stats";
 import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
-import { ExternalLink, X } from "lucide-react";
+import { ChevronLeft, ExternalLink, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { CompareTable } from "./CompareTable";
 import { chartTop, GradeChart, useGradeChartOptions } from "./charts/GradeChart";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { IconButton } from "./ui/icon-button";
@@ -25,14 +26,33 @@ interface PanelProps {
   /** Settings for what's inside. */
   options?: ReactNode;
   onClose?: (() => void) | undefined;
+  /** What to go back to, on phones. On wide screens it's still there, in the list. */
+  back?: { label: string; onClick: () => void } | undefined;
   children: ReactNode;
 }
 
-function Panel({ title, titleHidden = false, subtitle, more, options, onClose, children }: PanelProps) {
+/** On phones, panels are only used inside a sheet, where the title and close button stay in view. */
+function Panel({ title, titleHidden = false, subtitle, more, options, onClose, back, children }: PanelProps) {
   return (
-    <section aria-label={title} className="rounded-2xl bg-card px-3.5 py-4.5 wide:p-6.5">
-      <div className={titleHidden ? "sr-only" : "mb-4.5 flex items-start justify-between gap-3"}>
+    <section aria-label={title} className="rounded-2xl bg-card px-4 pt-5 wide:p-6.5">
+      <div
+        className={
+          titleHidden
+            ? "sr-only"
+            : "top-0 z-10 mb-2 flex items-start justify-between gap-3 bg-card max-wide:sticky max-wide:-mx-4 max-wide:-mt-5 max-wide:px-4 max-wide:pt-5 max-wide:pb-2 wide:mb-4.5"
+        }
+      >
         <div key={title} className="min-w-0 animate-[fade-in_300ms]">
+          {back && (
+            <button
+              type="button"
+              onClick={back.onClick}
+              className="-mt-1 -ml-1.5 flex min-h-9 items-center gap-0.5 text-[15px] text-link wide:hidden"
+            >
+              <ChevronLeft className="size-5" aria-hidden />
+              {back.label}
+            </button>
+          )}
           <h2 className="text-[22px] leading-tight font-bold wide:text-[27px]">{title}</h2>
           {subtitle && <p className="text-muted">{subtitle}</p>}
           {more && (
@@ -70,6 +90,8 @@ interface DetailPanelProps extends Omit<PanelProps, "children"> {
   ofProfessor?: boolean;
   /** Left out for a whole course or professor, whose stats are already in the page header. */
   showStats: boolean;
+  /** Below everything else. */
+  children?: ReactNode;
 }
 
 export function DetailPanel({
@@ -80,6 +102,7 @@ export function DetailPanel({
   elsewhere,
   ofProfessor,
   showStats,
+  children,
   ...panel
 }: DetailPanelProps) {
   const { options, button } = useGradeChartOptions((elsewhere ?? stats).other.length > 0);
@@ -87,8 +110,8 @@ export function DetailPanel({
     <Panel {...panel} options={stats.graded > 0 || elsewhere ? button : null}>
       {!showStats && stats.graded > 0 && (
         <div className="mb-5 flex items-start justify-between gap-3">
-          <StatRow items={overviewItems(stats, sections)} />
-          {button}
+          <StatRow items={overviewItems(stats, sections)} className="max-wide:flex-1" />
+          {panel.titleHidden && button}
         </div>
       )}
       {showStats && stats.students > 0 && (
@@ -129,6 +152,7 @@ export function DetailPanel({
           </>
         )
       )}
+      {children}
     </Panel>
   );
 }
@@ -152,7 +176,7 @@ function overviewItems(stats: Stats, sections: Grades[]): StatItem[] {
   ];
 }
 
-function PanelHeading({ children }: { children: ReactNode }) {
+export function PanelHeading({ children }: { children: ReactNode }) {
   return <h3 className="mt-6.5 mb-2.5 text-[17px] font-semibold">{children}</h3>;
 }
 
@@ -227,13 +251,28 @@ function Rating({ rating }: { rating: RMPInstructor }) {
   );
 }
 
-export function ComparePanel({ groups, onClose }: { groups: Group[]; onClose: () => void }) {
+interface ComparePanelProps {
+  groups: RankedGroup[];
+  /** Whether there's room for whole charts. */
+  wide: boolean;
+  onClose: () => void;
+}
+
+export function ComparePanel({ groups, wide, onClose }: ComparePanelProps) {
   const { options, button } = useGradeChartOptions(groups.some((g) => g.stats.other.length > 0));
   const top = chartTop(options, ...groups.map((g) => g.stats));
   const enough = groups.length > 1;
   // Courses don't have ratings, only professors do.
   const ratings = groups.flatMap((g) => (g.rating?.quality_rating ? [g.rating] : []));
   const date = ratings[0] && ratingDate(ratings[0]);
+  if (!wide) {
+    return (
+      <Panel title="Compare" onClose={onClose}>
+        <CompareTable groups={groups} />
+        {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}
+      </Panel>
+    );
+  }
   return (
     <Panel title={enough ? "Compare" : "Pick one more"} options={button} onClose={onClose}>
       {groups.map(({ key, title, stats, rating }) => (
