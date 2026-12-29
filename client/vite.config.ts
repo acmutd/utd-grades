@@ -1,11 +1,23 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+
+/** Vercel previews show their own link preview picture, since the live site may not have it yet. */
+function previewPicture(): Plugin {
+  const { VERCEL_ENV, VERCEL_BRANCH_URL, VERCEL_URL } = process.env;
+  const host = VERCEL_ENV === "preview" ? VERCEL_BRANCH_URL || VERCEL_URL : undefined;
+  return {
+    name: "preview-picture",
+    transformIndexHtml: (html) =>
+      host ? html.replace("https://www.utdgrades.com/api/og", `https://${host}/api/og`) : html,
+  };
+}
 
 export default defineConfig({
   base: process.env["BASE_PATH"] || "/",
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), previewPicture()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
