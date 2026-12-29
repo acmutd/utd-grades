@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
 import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
+import { usePanel } from "@/lib/usePanel";
 import { useDbIfReady } from "@/lib/db";
 import { getSuggestionIndex, SEARCH_EXAMPLES, SEARCH_PLACEHOLDER, suggest } from "@/lib/suggest";
 import type { ResultsQuery } from "@/lib/resultsQuery";
@@ -29,7 +30,14 @@ interface SearchBoxProps {
 export function SearchBox({ initialValue = "", size = "regular", repeated = false }: SearchBoxProps) {
   const [value, setValue] = useState(initialValue);
   const [shownFor, setShownFor] = useState(initialValue);
-  const [open, setOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  // On phones it fills the screen, since the keyboard would cover a list in the middle of the page.
+  const wide = useMediaQuery(WIDE_QUERY);
+  const [screenOpen, setScreenOpen] = usePanel(repeated ? "search again" : "search");
+  const full = screenOpen && !wide;
+  const [wasFull, setWasFull] = useState(full);
+  const open = wide ? listOpen : full;
+  const setOpen = wide ? setListOpen : setScreenOpen;
   const [active, setActive] = useState(-1);
   // Until they type, the list shows what can be searched for.
   const [typed, setTyped] = useState(false);
@@ -42,6 +50,16 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
     setShownFor(initialValue);
     setValue(initialValue);
     setTyped(false);
+  }
+
+  // However it was closed, what was typed but not searched for goes away.
+  if (full !== wasFull) {
+    setWasFull(full);
+    if (!full) {
+      setValue(initialValue);
+      setTyped(false);
+      setActive(-1);
+    }
   }
 
   const db = useDbIfReady();
@@ -60,35 +78,29 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
         who,
       }));
   const showList = open && options.length > 0;
-  // On phones it fills the screen, since the keyboard would cover a list in the middle of the page.
-  const wide = useMediaQuery(WIDE_QUERY);
-  const full = open && !wide;
 
   useEffect(() => {
     if (!full) return;
+    const input = inputRef.current;
     document.documentElement.style.overflow = "hidden";
     return () => {
       document.documentElement.style.overflow = "";
+      input?.blur();
     };
   }, [full]);
 
-  function cancel() {
-    setOpen(false);
-    setActive(-1);
-    setTyped(false);
-    setValue(initialValue);
-    inputRef.current?.blur();
-  }
 
   function go(search: string, who?: string) {
     if (!search.trim()) return;
-    setOpen(false);
+    setListOpen(false);
     setActive(-1);
     setTyped(false);
     setValue(search);
     inputRef.current?.blur();
     void navigate({
       to: "/results",
+      // Going back from the results shouldn't open the search again.
+      replace: full,
       // How the list is shown carries over to the next search. What was selected in it doesn't.
       search: (current: Partial<ResultsQuery>) => ({
         search: search.trim(),
@@ -114,7 +126,6 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
       const stops = options.length + 1;
       setActive((current) => ((current + 1 + step + stops) % stops) - 1);
     } else if (event.key === "Escape") {
-      if (full) return cancel();
       setOpen(false);
       setActive(-1);
     }
@@ -147,7 +158,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
             <button
               type="button"
               aria-label="Close search"
-              onClick={cancel}
+              onClick={() => setOpen(false)}
               className="grid size-11 shrink-0 place-items-center rounded-full active:bg-raised"
             >
               <ArrowLeft className="size-5.5" aria-hidden />
@@ -181,7 +192,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
             onFocus={(event) => event.target.select()}
             onClick={() => setOpen(true)}
             // Hiding the keyboard to see more of the list shouldn't close it.
-            onBlur={() => wide && setOpen(false)}
+            onBlur={() => setListOpen(false)}
             onKeyDown={handleKeyDown}
             className={cn(
               "w-full rounded-full border-[1.5px] border-field bg-bg text-ellipsis placeholder:text-muted max-wide:placeholder:tracking-tight focus:border-fg focus:outline-none",

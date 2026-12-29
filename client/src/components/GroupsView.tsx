@@ -23,6 +23,7 @@ import {
   semesterIndex,
   semesterLabel,
 } from "@/lib/stats";
+import { usePanel } from "@/lib/usePanel";
 import { usePriorities } from "@/lib/usePriorities";
 import { useArrowKeys } from "@/lib/useArrowKeys";
 import { useStickyTop } from "@/lib/useStickyTop";
@@ -132,11 +133,11 @@ export function GroupsView(props: GroupsViewProps) {
 
   // Sections of a row that was linked to or picked from start out visible.
   const [expanded, setExpanded] = useState<string | null>(section ? picked!.key : null);
-  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = usePanel("compare");
   // On phones, ticking professors to compare is a mode, so that rows only do one thing at a time.
   const [startedPicking, setPicking] = useState(false);
   const picking = !wide && !listsSections && (startedPicking || compared.length > 0);
-  const [overviewOpen, setOverviewOpen] = useState(false);
+  const [overviewOpen, setOverviewOpen] = usePanel("overview");
 
   function update(changes: Partial<ResultsQuery>, replace = false) {
     void navigate({
@@ -165,7 +166,6 @@ export function GroupsView(props: GroupsViewProps) {
       ...changes,
     });
   const close = () => {
-    setCompareOpen(false);
     setPicking(false);
     select({ pick: defaultPick ? "none" : undefined });
   };
