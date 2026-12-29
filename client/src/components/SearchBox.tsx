@@ -1,8 +1,14 @@
 import { cn } from "@/lib/cn";
 import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import { usePanel } from "@/lib/usePanel";
-import { useDbIfReady } from "@/lib/db";
-import { getSuggestionIndex, SEARCH_EXAMPLES, SEARCH_PLACEHOLDER, suggest } from "@/lib/suggest";
+import { useDbStatus } from "@/lib/db";
+import {
+  getSuggestionIndex,
+  SEARCH_EXAMPLES,
+  SEARCH_PLACEHOLDER,
+  suggest,
+  suggestClosest,
+} from "@/lib/suggest";
 import type { ResultsQuery } from "@/lib/resultsQuery";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Search, X } from "lucide-react";
@@ -62,10 +68,15 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
     }
   }
 
-  const db = useDbIfReady();
-  const index = useMemo(() => (db ? getSuggestionIndex(db) : null), [db]);
+  const db = useDbStatus();
+  const index = useMemo(() => (typeof db === "string" ? null : getSuggestionIndex(db)), [db]);
   const deferredValue = useDeferredValue(value);
-  const suggestions = useMemo(() => (index ? suggest(index, deferredValue) : []), [index, deferredValue]);
+  const matches = useMemo(() => (index ? suggest(index, deferredValue) : []), [index, deferredValue]);
+  const closest = useMemo(
+    () => (index && matches.length === 0 ? suggestClosest(index, deferredValue) : []),
+    [index, matches, deferredValue]
+  );
+  const suggestions = matches.length > 0 ? matches : closest;
   const showsExamples = !typed || value.trim() === "";
   const options: Option[] = showsExamples
     ? SEARCH_EXAMPLES.map(({ search, what }) => ({ key: search, label: search, what, search }))
@@ -78,6 +89,14 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
         who,
       }));
   const showList = open && options.length > 0;
+  const heading = showsExamples ? "You can search for" : closest.length > 0 ? "Did you mean" : null;
+  // Searching works while they load too, so this is only about the suggestions.
+  const notice =
+    !open || showsExamples || index
+      ? null
+      : db === "failed"
+        ? "The grades didn't load. Check your connection, then reload the page."
+        : "Loading grades…";
 
   useEffect(() => {
     if (!full) return;
@@ -234,7 +253,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
           )}
         </div>
         <div
-          hidden={!showList}
+          hidden={!showList && !notice}
           // mousedown would blur the input, closing the list before the click lands
           onMouseDown={(event) => event.preventDefault()}
           className={
@@ -243,16 +262,21 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
               : "absolute inset-x-0 top-full mt-2 origin-top animate-pop-in rounded-3xl border border-line bg-card p-2 shadow-2xl"
           }
         >
-          {showsExamples && (
+          {notice && (
+            <p role="status" className="px-3.5 py-3 text-muted">
+              {notice}
+            </p>
+          )}
+          {heading && (
             <p id={`${listId}-title`} className="px-3.5 pt-2 pb-1 text-sm text-muted">
-              You can search for
+              {heading}
             </p>
           )}
           <ul
             id={listId}
             role="listbox"
-            aria-label={showsExamples ? undefined : "Suggestions"}
-            aria-labelledby={showsExamples ? `${listId}-title` : undefined}
+            aria-label={heading ? undefined : "Suggestions"}
+            aria-labelledby={heading ? `${listId}-title` : undefined}
           >
             {options.map((option, i) => (
               <li

@@ -25,7 +25,14 @@ import {
   aggregate,
   semesterIndex,
 } from "./stats";
-import { buildSuggestionIndex, SEARCH_EXAMPLES, SEARCH_PLACEHOLDER, suggest, type SuggestionIndex } from "./suggest";
+import {
+  buildSuggestionIndex,
+  SEARCH_EXAMPLES,
+  SEARCH_PLACEHOLDER,
+  suggest,
+  suggestClosest,
+  type SuggestionIndex,
+} from "./suggest";
 
 let db: GradesDatabase;
 let index: SuggestionIndex;
@@ -99,6 +106,67 @@ describe("resolveSearch", () => {
     expect(resolveSearch(db, "").kind).toBe("none");
     expect(resolveSearch(db, "zzzzqqq").kind).toBe("none");
     expect(resolveSearch(db, "'; DROP TABLE grades").kind).toBe("none");
+  });
+});
+
+describe("searching the way students do", () => {
+  test.each(["CS-1337", "cs-1337", "CS 1337"])("%j is a course", (search) => {
+    expect(resolve(search, "course")).toMatchObject({ code: "CS 1337", narrowed: false });
+  });
+
+  test("a dash works before the section too", () => {
+    expect(resolve("CS 1337-003", "course").sections).toEqual(resolve("CS 1337.003", "course").sections);
+  });
+
+  test.each(["cole, john", "Cole,John"])("%j is a professor", (search) => {
+    expect(resolve(search, "professor").name).toBe("John Cole");
+  });
+
+  test("apostrophes can be curly", () => {
+    expect(resolve("O’Brien", "professor")).toEqual(resolve("O'Brien", "professor"));
+  });
+
+  test.each([
+    ["ochem", "CHEM 2323"],
+    ["orgo 2", "CHEM 2325"],
+    ["comp sci", "CS 1337"],
+    ["computer science 2", "CS 2336"],
+    ["diffeq", "MATH 2420"],
+    ["calc", "MATH 2413"],
+    ["calc 2", "MATH 2414"],
+    ["Calculus III", "MATH 2415"],
+    ["physics 1", "PHYS 2325"],
+    ["physics ii", "PHYS 2326"],
+    ["chem 2", "CHEM 1312"],
+    ["psych", "PSY 2301"],
+    ["intro to psych", "PSY 2301"],
+    ["math 2", "MATH 2413"],
+  ])("%j has %s first", (search, code) => {
+    expect(resolve(search, "list").courses[0]!.code).toBe(code);
+    expect(suggest(index, search)[0]!.label).toBe(code);
+  });
+
+  test("every course in a list has sections", () => {
+    for (const { sections } of resolve("calculus iii", "list").courses) {
+      expect(sections.length).toBeGreaterThan(0);
+    }
+  });
+
+  test.each([
+    ["goverment", "GOVT 2306"],
+    ["jon cole", "John Cole"],
+    ["data strctures", "CS 3345"],
+    ["machien learning", "CS 4375"],
+    ["obrien", "Daniel M O'Brien"],
+  ])("%j finds nothing, but %s is close", (search, label) => {
+    expect(resolveSearch(db, search).kind).toBe("none");
+    expect(suggestClosest(index, search)[0]!.label).toBe(label);
+  });
+
+  test("doesn't guess course numbers, or when nothing is close", () => {
+    for (const search of ["", "CS 9999", "asdfgh", "zzzzqqq", "CS 1337 Fall 2025"]) {
+      expect(suggestClosest(index, search)).toEqual([]);
+    }
   });
 });
 

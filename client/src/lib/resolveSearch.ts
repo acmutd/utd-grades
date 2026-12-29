@@ -9,6 +9,7 @@ import {
   uniqueClasses,
 } from "./people";
 import { groupBy } from "./groupBy";
+import { findSeries, rankCourse, readSearch } from "./searchTerms";
 
 /** What a search turned out to be about, which decides what the results page shows. */
 export type Resolution =
@@ -53,7 +54,8 @@ function tokenMatchesName(token: string, s: Grades): boolean {
  * @param who picks one professor when several share the searched name (a key from groupByProfessor)
  */
 export function resolveSearch(db: GradesDatabase, search: string, who?: string): Resolution {
-  const tokens = tokenizeSearch(search.toLowerCase());
+  const read = readSearch(search);
+  const tokens = tokenizeSearch(read);
   if (tokens.length === 0) return { kind: "none" };
 
   if (who) {
@@ -65,11 +67,12 @@ export function resolveSearch(db: GradesDatabase, search: string, who?: string):
 
   if (isCoreSearch(search)) return { kind: "core" };
 
-  const matches = db.getSectionsBySearch(search);
-  if (matches.length === 0) return { kind: "none" };
+  const matches = db.getSectionsBySearch(read);
+  const series = findSeries(read);
+  if (matches.length === 0 && series.length === 0) return { kind: "none" };
 
   const courses = groupBy(matches, courseCode);
-  const compact = search.replace(/\s/g, "").toLowerCase();
+  const compact = read.replace(/\s/g, "");
   const exactCode = [...courses.keys()].find((c) => c.replace(" ", "").toLowerCase() === compact);
   if (exactCode) return wholeCourse(db, matches.find((s) => courseCode(s) === exactCode)!, null);
 
@@ -78,7 +81,7 @@ export function resolveSearch(db: GradesDatabase, search: string, who?: string):
     tokens.every((token) => sections.some((s) => tokenMatchesName(token, s)))
   );
 
-  if (courses.size === 1) {
+  if (courses.size === 1 && series.length === 0) {
     const sample = matches[0]!;
     const [professorKey] = professors.size === 1 ? [...professors.keys()] : [];
     const needsName = tokens.some((t) => !matches.some((s) => tokenMatchesCourse(t, s)));
@@ -122,8 +125,17 @@ export function resolveSearch(db: GradesDatabase, search: string, who?: string):
 
   const subject = matches.find((s) => s.subject.toLowerCase() === compact)?.subject ?? null;
   const students = (sections: Grades[]) => sections.reduce((sum, s) => sum + s.totalStudents, 0);
-  const rank = (course: { sections: Grades[] }) =>
-    course.sections[0]!.subject === subject ? -1 : rankCourse(course, search);
+  const startsWith = matches.find((s) => s.subject.toLowerCase() === tokens[0])?.subject ?? null;
+  const rank = (code: string, sections: Grades[]) =>
+    subject && sections[0]!.subject === subject
+      ? -1
+      : rankCourse(code, [...new Set(sections.map((s) => s.courseName ?? ""))], read, startsWith);
+  const listed = groupBy(matches.filter((s) => s.subject === subject || !namedIds.has(s.id)), courseCode);
+  for (const code of series) {
+    const [courseSubject, catalogNumber] = code.split(" ") as [string, string];
+    const sections = db.getSectionsByCourse(courseSubject, catalogNumber);
+    if (sections.length > 0) listed.set(code, sections);
+  }
 
   return {
     kind: "list",
@@ -131,8 +143,8 @@ export function resolveSearch(db: GradesDatabase, search: string, who?: string):
     professors: named
       .map(([key, sections]) => ({ key, name: newestName(sections), sections: uniqueClasses(sections) }))
       .sort((a, b) => b.sections.length - a.sections.length),
-    courses: [...groupBy(matches.filter((s) => s.subject === subject || !namedIds.has(s.id)), courseCode)]
-      .map(([code, sections]) => ({ code, sections, rank: rank({ sections }), students: students(sections) }))
+    courses: [...listed]
+      .map(([code, sections]) => ({ code, sections, rank: rank(code, sections), students: students(sections) }))
       .sort((a, b) => a.rank - b.rank || b.students - a.students)
       .map(({ code, sections }) => ({ code, sections })),
   };
@@ -146,18 +158,4 @@ function wholeCourse(db: GradesDatabase, sample: Grades, professor: string | nul
     narrowed: false,
     professor,
   };
-}
-
-/** Exact titles first, then titles starting with the search, then titles containing it. */
-function rankCourse({ sections }: { sections: Grades[] }, search: string): number {
-  const query = search.trim().toLowerCase();
-  return Math.min(
-    ...sections.map(({ courseName }) => {
-      const title = (courseName ?? "").toLowerCase();
-      if (title === query) return 0;
-      if (title.startsWith(query)) return 1;
-      if (title.includes(query)) return 2;
-      return 3;
-    })
-  );
 }

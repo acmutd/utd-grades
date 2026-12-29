@@ -26,11 +26,17 @@ export function useDb(): GradesDatabase {
   return use(dbPromise);
 }
 
-/** The grades database, or null while it's still loading. For UI that's useful without it. */
-export function useDbIfReady(): GradesDatabase | null {
-  const [db, setDb] = useState<GradesDatabase | null>(null);
+/** The grades database, or how loading it is going. For UI that's useful without it. */
+export function useDbStatus(): GradesDatabase | "loading" | "failed" {
+  const [status, setStatus] = useState<GradesDatabase | "loading" | "failed">("loading");
   useEffect(() => {
-    dbPromise.then(setDb, () => {});
+    dbPromise.then(setStatus, () => setStatus("failed"));
   }, []);
-  return db;
+  return status;
+}
+
+/** The grades database, or null while it's still loading. */
+export function useDbIfReady(): GradesDatabase | null {
+  const status = useDbStatus();
+  return typeof status === "string" ? null : status;
 }

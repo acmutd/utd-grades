@@ -5,14 +5,14 @@ import { Message, MessagePage } from "@/components/Message";
 import { commonTitle, courseCode, groupCourses, groupProfessors, sharedCourses } from "@/lib/courses";
 import { useDb } from "@/lib/db";
 import { findRating, groupSectionsByProfessor, newestName } from "@/lib/people";
-import { getSuggestionIndex } from "@/lib/suggest";
+import { getSuggestionIndex, suggestClosest } from "@/lib/suggest";
 import { groupBy } from "@/lib/groupBy";
 import type { RelatedItem } from "@/components/RelatedLinks";
 import { resolveSearch, type Resolution } from "@/lib/resolveSearch";
 import type { ResultsQuery } from "@/lib/resultsQuery";
 import { aggregate, pluralize } from "@/lib/stats";
 import type { Grades, GradesDatabase } from "@utd-grades/db";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
 
@@ -41,8 +41,10 @@ export function Results() {
 function Loading() {
   return (
     <div role="status" className="mx-auto max-w-[1240px] px-4 py-7 wide:px-6 wide:py-10">
-      <span className="sr-only">Loading grades</span>
-      <div className="h-11 w-48 animate-pulse rounded-xl bg-card" />
+      {/* Only shows up if it takes a while. */}
+      <p className="flex h-11 animate-[fade-in_300ms_600ms_backwards] items-center text-lg text-muted">
+        Loading grades…
+      </p>
       <div className="mt-10 grid gap-7 wide:grid-cols-2 wide:gap-10">
         <div className="h-105 animate-pulse rounded-2xl bg-card wide:order-2" />
         <div className="h-105 animate-pulse rounded-2xl bg-card" />
@@ -84,6 +86,7 @@ function Content({ query }: { query: ResultsQuery }) {
     case "none":
       return (
         <Message title={search.trim() ? "We couldn't find that" : "Search for a course or professor"}>
+          <Closest db={db} search={search} />
           <p>Try a course like CS 3345, or a professor&apos;s name.</p>
           <p className="mt-3">
             Classes with only a few students are left out, because privacy rules (FERPA) keep their
@@ -99,6 +102,32 @@ function Content({ query }: { query: ResultsQuery }) {
       // A fresh view per search, so nothing expanded or scrolled carries over.
       return <Groups key={`${search}|${who ?? ""}`} db={db} resolution={resolution} query={query} />;
   }
+}
+
+/** What they may have meant, if it looks like there's a typo. */
+function Closest({ db, search }: { db: GradesDatabase; search: string }) {
+  const closest = useMemo(() => suggestClosest(getSuggestionIndex(db), search), [db, search]);
+  if (closest.length === 0) return null;
+  return (
+    <section aria-labelledby="closest" className="mt-5 mb-8">
+      <h2 id="closest" className="pb-2">
+        Did you mean
+      </h2>
+      <ul className="rounded-3xl border border-line bg-card p-2 text-left">
+        {closest.map(({ label, kind, detail, search, who }) => (
+          <li key={`${kind}:${who ?? label}`}>
+            <Link
+              to="/results"
+              search={{ search, who }}
+              className="flex min-h-12 items-center gap-2 rounded-2xl px-3.5 transition-colors hover:bg-raised"
+            >
+              <b className="shrink-0 text-fg">{label}</b> <span className="truncate">{detail}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 const RELATED = 6;
