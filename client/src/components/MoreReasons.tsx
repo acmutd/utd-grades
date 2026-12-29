@@ -2,7 +2,6 @@ import { cn } from "@/lib/cn";
 import { TO_TRY_SHOWN, type OutOf100, type Pitch } from "@/lib/pitch";
 import { formatCount } from "@/lib/stats";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
 import { useRef, useState } from "react";
 import { CARD, Heading, useSeen } from "./Reasons";
 import { SearchBox } from "./SearchBox";
@@ -25,18 +24,44 @@ const SUBJECTS = [
 
 const QUESTIONS = [
   {
+    question: "Where do the grades come from?",
+    answer: "From UT Dallas. For each section, they show how many students got each grade.",
+  },
+  {
+    question: "When are new grades added?",
+    answer: "Once we receive them, which is usually a few months after the semester ends.",
+  },
+  {
     question: "Why can't I find my class?",
     answer:
       "Classes with only a few students are left out, because privacy rules (FERPA) keep their grades from being shared.",
   },
   {
+    question: "Can I see who's teaching next semester?",
+    answer:
+      "Yes, once the schedule is out. They're listed first when you look up a class, but they can still change.",
+  },
+  {
     question: "How does Best match work?",
     answer:
-      "It scores each professor on the things you picked, and each one counts the same. Professors with only a few grades or reviews are pulled toward the average, so one unusual class can't put them on top.",
+      "It ranks professors by the things you pick, like grades or reviews. Ones with only a few grades or reviews are pulled toward the average.",
+  },
+  {
+    question: "Where do the professor ratings come from?",
+    answer:
+      "From Rate My Professors. We match professors by name, so a rating can be missing if the names don't line up.",
+  },
+  {
+    question: "Do withdrawals count toward the mean GPA?",
+    answer: "No, only letter grades do. Withdrawals are shown separately.",
   },
   {
     question: "Does it cost anything?",
     answer: "No. It's free, and you don't need an account.",
+  },
+  {
+    question: "What if I find a mistake?",
+    answer: "Let us know by opening an issue on GitHub. The link is at the bottom of the page.",
   },
 ];
 
@@ -46,40 +71,37 @@ export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
     <div className="mt-4 grid grid-cols-1 gap-4 wide:grid-cols-12">
       {pitch?.outOf100.length !== 0 && <WholeClass classes={pitch?.outOf100 ?? null} />}
 
-      <section className="px-1 py-12 wide:col-span-8 wide:py-16 wide:col-start-3">
-        <h2 className="mb-4 text-[26px] leading-tight font-bold wide:text-4xl">Questions</h2>
-        {QUESTIONS.map(({ question, answer }) => (
-          <details key={question} className="group border-t border-line last:border-b">
-            <summary className="flex min-h-15 cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-              {question}
-              <ChevronDown
-                aria-hidden
-                className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180"
-              />
-            </summary>
-            <p className="max-w-[60ch] animate-[fade-in_250ms] pb-5 text-pretty text-muted">{answer}</p>
-          </details>
-        ))}
+      {/* The rest isn't in cards, to set it apart from the reasons. */}
+      <section className="px-1 pt-16 wide:col-span-12 wide:pt-28">
+        <h2 className="text-[32px] leading-tight font-bold wide:text-[52px]">Questions</h2>
+        <dl className="mt-8 grid gap-x-14 gap-y-8 wide:mt-12 wide:grid-cols-3 wide:gap-y-12">
+          {QUESTIONS.map(({ question, answer }) => (
+            <div key={question}>
+              <dt className="text-lg leading-snug font-bold text-balance">{question}</dt>
+              <dd className="mt-2 text-pretty text-muted">{answer}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section className={cn(CARD, "bg-card wide:col-span-12")}>
-        <div className="mx-auto max-w-[620px]">
-          <h2 className="mb-6 text-center text-[26px] leading-tight font-bold text-balance wide:text-4xl">
-            Look up your next class
-          </h2>
+      <section className="py-20 text-center wide:col-span-12 wide:py-32">
+        <h2 className="mb-7 text-[32px] leading-tight font-bold text-balance wide:text-[52px]">
+          Look up your next class
+        </h2>
+        <div className="mx-auto max-w-[680px] text-left">
           <SearchBox size="large" repeated />
         </div>
-        <h3 className="mt-8 mb-4 text-center text-muted">Or browse by subject</h3>
-        <ul className="grid grid-cols-2 gap-2 wide:grid-cols-4">
+        <h3 className="mt-9 mb-4 text-muted">Or browse by subject</h3>
+        <ul className="mx-auto flex max-w-[860px] flex-wrap justify-center gap-2">
           {SUBJECTS.map(([code, name]) => (
             <li key={code}>
               <Link
                 to="/results"
                 search={{ search: code }}
-                className="block h-full rounded-2xl bg-bg px-4 py-3.5 transition duration-200 hover:-translate-y-0.5 hover:bg-raised"
+                className="flex h-11 items-center gap-2 rounded-full bg-card px-4.5 text-sm transition-colors duration-200 hover:bg-raised"
               >
-                <b className="block text-lg leading-tight font-bold">{code}</b>
-                <span className="block text-sm text-muted">{name}</span>
+                <b className="font-bold">{code}</b>
+                <span className="text-muted max-wide:sr-only">{name}</span>
               </Link>
             </li>
           ))}

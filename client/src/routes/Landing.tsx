@@ -22,7 +22,7 @@ export function Landing() {
       <header className="absolute top-0 right-0 z-10 px-4 py-3 wide:px-6 wide:py-4">
         <ThemeToggle />
       </header>
-      <main className="mx-auto w-full max-w-[1160px] flex-1 px-5 pb-16">
+      <main className="mx-auto w-full max-w-[1160px] flex-1 px-5">
         <Hero />
         <Reasons pitch={pitch} upcoming={db?.upcomingSemester ?? null} />
         <MoreReasons pitch={pitch} />

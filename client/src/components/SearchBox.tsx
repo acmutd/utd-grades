@@ -141,8 +141,8 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "w-full rounded-full border-[1.5px] border-field bg-bg placeholder:text-muted max-wide:placeholder:tracking-tight focus:border-fg focus:outline-none",
-          size === "large" ? "h-15 pr-16 pl-6.5 text-lg" : "h-11.5 pr-13 pl-5 text-base"
+          "w-full rounded-full border-[1.5px] border-field bg-bg text-ellipsis placeholder:text-muted max-wide:placeholder:tracking-tight focus:border-fg focus:outline-none",
+          size === "large" ? "h-15 pr-15 pl-5 text-base wide:pr-16 wide:pl-6.5 wide:text-lg" : "h-11.5 pr-13 pl-5 text-base"
         )}
       />
       <button
