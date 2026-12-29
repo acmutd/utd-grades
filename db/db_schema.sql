@@ -65,7 +65,10 @@ CREATE TABLE grades
     instructor4Id   INTEGER REFERENCES strings (id),
     instructor5Id   INTEGER REFERENCES strings (id),
     instructor6Id   INTEGER REFERENCES strings (id),
-    instructor1NetId TEXT
+    instructor1NetId TEXT,
+    -- see sharedClasses.ts
+    classId         INTEGER                           NOT NULL,
+    sharedWith      TEXT
 );
 
 CREATE VIEW grades_populated AS
@@ -95,7 +98,9 @@ SELECT grades.id AS gradesId,
     courseName.string AS courseName,
        section.string AS section,
        instructor1.string AS instructor1,
-       grades.instructor1NetId
+       grades.instructor1NetId,
+       grades.classId,
+       grades.sharedWith
 FROM grades
          INNER JOIN strings semester ON semester.id = grades.semesterId
          INNER JOIN strings subject ON subject.id = grades.subjectId

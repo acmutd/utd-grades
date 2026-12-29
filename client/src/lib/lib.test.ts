@@ -2,7 +2,7 @@ import { GradesDatabase } from "@utd-grades/db";
 import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
-import { groupCourses, groupProfessors } from "./courses";
+import { groupCourses, groupProfessors, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
@@ -102,9 +102,9 @@ describe("resolveSearch", () => {
 });
 
 describe("stats", () => {
-  // Worked out separately from the raw CSVs.
+  // Worked out separately from the raw CSVs, with classes listed under several subjects combined.
   test.each([
-    { code: "CS 3345", mean: 3.22, median: "B+", students: 9251, sections: 179, professors: 23, upcoming: 7 },
+    { code: "CS 3345", mean: 3.2, median: "B+", students: 9991, sections: 179, professors: 23, upcoming: 7 },
     { code: "MATH 2413", mean: 2.33, median: "B-", students: 13400, sections: 324, professors: 36, upcoming: 5 },
   ])("$code matches the raw data", (expected) => {
     const groups = groupProfessors(db, resolve(expected.code, "course").sections);
@@ -131,6 +131,25 @@ describe("stats", () => {
     const trend = meanBySemester(resolve("CS 3345", "course").sections);
     expect(trend.map((p) => p.semester)).toEqual(trend.map((p) => p.semester).toSorted((a, b) => a - b));
     expect(semesterFromIndex(semesterIndex({ season: "Fall", year: 2024 }))).toEqual({ season: "Fall", year: 2024 });
+  });
+});
+
+describe("classes listed under several subjects", () => {
+  test("count for both courses", () => {
+    const { sections } = resolve("SE 3345", "course");
+    expect(sharedCourses(sections)[0]).toBe("CS 3345");
+    expect(sharedCourses(resolve("GOVT 2306", "course").sections)).toEqual([]);
+    const bereg = groupProfessors(db, resolve("CS 3345", "course").sections).find((g) => g.title === "Sergey Bereg")!;
+    expect(bereg.stats.students).toBe(64);
+  });
+
+  test("count once for their professor", () => {
+    const { sections } = resolve("Sergey Bereg", "professor");
+    expect(new Set(sections.map((s) => s.classId)).size).toBe(sections.length);
+    const courses = groupCourses(db, sections, null);
+    expect(courses.map((c) => c.key)).toContain("CS 3345");
+    expect(courses.map((c) => c.key)).not.toContain("SE 3345");
+    expect(courses.find((c) => c.key === "CS 3345")!.stats.students).toBe(64);
   });
 });
 
@@ -335,7 +354,9 @@ describe("rankGroups", () => {
 describe("the landing page", () => {
   test("its totals are true", () => {
     const courses = db.getBiggestCourses(1_000_000);
-    expect(courses.reduce((sum, c) => sum + c.totalStudents, 0)).toBeGreaterThanOrEqual(TOTALS.grades);
+    // Counted by professor, since a class can be listed under several courses.
+    const grades = db.getProfessorIndex().reduce((sum, p) => sum + p.students, 0);
+    expect(grades).toBeGreaterThanOrEqual(TOTALS.grades);
     expect(courses.length).toBeGreaterThanOrEqual(TOTALS.courses);
     expect(groupByProfessor(db.getProfessorIndex(), (p) => p).size).toBeGreaterThanOrEqual(TOTALS.professors);
     const years = db.getSectionsByCourse("CS", "1337").map((s) => s.semester.year);

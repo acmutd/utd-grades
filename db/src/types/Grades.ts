@@ -69,6 +69,8 @@ export type Grades = Modify<
     instructor4: Instructor | null;
     instructor5: Instructor | null;
     instructor6: Instructor | null;
+    /** The other subjects the class is listed under. Their students are already counted in. */
+    sharedWith: string[];
     totalStudents: number;
     average: number;
     stats: SectionStats;

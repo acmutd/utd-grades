@@ -47,6 +47,8 @@ const PER_PAGE = 10;
 interface GroupsViewProps {
   title: string;
   subtitle: string;
+  /** Other courses that share some of its classes. */
+  sharedWith: string[];
   /** Shown for the whole page: set when the page is about one professor. */
   rating: RMPInstructor | null;
   groups: Group[];
@@ -63,7 +65,7 @@ interface GroupsViewProps {
 
 /** A course and its professors, or a professor and their courses. */
 export function GroupsView(props: GroupsViewProps) {
-  const { title, subtitle, rating, noun, defaultPick, upcoming, narrowedTo, query, related } = props;
+  const { title, subtitle, sharedWith, rating, noun, defaultPick, upcoming, narrowedTo, query, related } = props;
   const { ref: panelRef, top: panelTop } = useStickyTop<HTMLDivElement>();
   const db = useDb();
   const missing = useMemo(() => new Set(db.getSemestersWithoutWithdrawals().map(semesterIndex)), [db]);
@@ -290,6 +292,9 @@ export function GroupsView(props: GroupsViewProps) {
         <div>
           <h1 className="text-[34px] leading-tight font-bold wide:text-[44px]">{title}</h1>
           <p className="text-lg text-muted">{subtitle}</p>
+          {sharedWith.length > 0 && (
+            <p className="text-sm text-muted">Includes classes shared with {sharedWith.join(", ")}</p>
+          )}
           {narrowedTo && (
             <p className="mt-1 text-sm">
               Only sections matching “{narrowedTo}”.{" "}

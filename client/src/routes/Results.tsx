@@ -1,7 +1,7 @@
 import { Browse } from "@/components/Browse";
 import { GroupsView } from "@/components/GroupsView";
 import { Message, MessagePage } from "@/components/Message";
-import { commonTitle, courseCode, groupCourses, groupProfessors } from "@/lib/courses";
+import { commonTitle, courseCode, groupCourses, groupProfessors, sharedCourses } from "@/lib/courses";
 import { useDb } from "@/lib/db";
 import { findRating, groupSectionsByProfessor, newestName } from "@/lib/people";
 import { getSuggestionIndex } from "@/lib/suggest";
@@ -156,6 +156,7 @@ function Groups({ db, resolution, query }: GroupsProps) {
       return {
         title: resolution.code,
         subtitle: commonTitle(sections) ?? "",
+        sharedWith: sharedCourses(sections),
         rating: null,
         groups: groupProfessors(db, sections),
         defaultPick: resolution.professor,
@@ -168,6 +169,7 @@ function Groups({ db, resolution, query }: GroupsProps) {
     return {
       title: resolution.name,
       subtitle: pluralize(groups.length, "course"),
+      sharedWith: [],
       rating,
       groups,
       defaultPick: null,

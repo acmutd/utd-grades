@@ -62,6 +62,13 @@ export function newestName(sections: Grades[]): string {
   );
 }
 
+/** Counts a class once if it's there under several subjects. Those listings all have the whole class's grades. */
+export function uniqueClasses(sections: Grades[]): Grades[] {
+  return [...groupBy(sections, (s) => s.classId).values()].map(
+    (listings) => listings.find((s) => s.id === s.classId) ?? listings[0]!
+  );
+}
+
 /** Everything a professor has taught, including older sections recorded without their NetID. */
 export function getProfessorSections(db: GradesDatabase, key: string, name: string): Grades[] {
   const words = name.trim().split(/\s+/);
@@ -69,7 +76,7 @@ export function getProfessorSections(db: GradesDatabase, key: string, name: stri
     words.length > 1 ? `${words[0]} ${words[words.length - 1]}` : name
   );
   const byId = new Map([...sameName, ...db.getSectionsByNetId(key)].map((s) => [s.id, s]));
-  return groupSectionsByProfessor([...byId.values()]).get(key) ?? [];
+  return uniqueClasses(groupSectionsByProfessor([...byId.values()]).get(key) ?? []);
 }
 
 // normalize name with RMP standard (from Evan's Python script)

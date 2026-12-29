@@ -137,6 +137,9 @@ export function rowToGrades(row: ParamsObject): Grades | null {
     instructor5: null,
     instructor6: null,
 
+    classId: row["classId"] as number,
+    sharedWith: (row["sharedWith"] as string | null)?.split(",") ?? [],
+
     totalStudents: getTotalStudents(row),
     average: getAverage(row),
     stats: {

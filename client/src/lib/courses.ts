@@ -18,6 +18,12 @@ export function commonTitle(sections: Grades[]): string | null {
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
+/** Codes of the courses that some of these classes are also listed as, the most common one first. */
+export function sharedCourses(sections: Grades[]): string[] {
+  const codes = sections.flatMap((s) => s.sharedWith.map((subject) => `${subject} ${s.catalogNumber}`));
+  return [...groupBy(codes, (code) => code)].sort((a, b) => b[1].length - a[1].length).map(([code]) => code);
+}
+
 /**
  * A row on the results page: one professor of a course, or one course of a professor.
  */

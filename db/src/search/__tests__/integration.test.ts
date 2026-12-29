@@ -325,6 +325,40 @@ describe("Direct lookups", () => {
     expect(professors.some((p) => p.name.endsWith("O'Brien"))).toBe(true);
 
     const total = (entries: { sections: number }[]) => entries.reduce((sum, e) => sum + e.sections, 0);
-    expect(total(courses)).toBe(total(professors));
+    // Courses count every listing of a class, professors count the class once.
+    expect(total(professors)).toBeGreaterThan(0.9 * total(courses));
+    expect(total(professors)).toBeLessThan(total(courses));
+  });
+});
+
+describe("Classes listed under several subjects", () => {
+  const find = (subject: string, catalogNumber: string, section: string, semester: string) =>
+    db
+      .getSectionsByCourse(subject, catalogNumber)
+      .find((s) => s.section === section && `${s.semester.season} ${s.semester.year}` === semester)!;
+
+  test("Should give every listing the grades of the whole class", () => {
+    // 54 students are listed under CS and 10 under SE.
+    const cs = find("CS", "3345", "004", "Spring 2024");
+    const se = find("SE", "3345", "004", "Spring 2024");
+    expect(cs.totalStudents).toBe(64);
+    expect(se.totalStudents).toBe(64);
+    expect(se.stats).toEqual(cs.stats);
+    expect(cs.sharedWith).toEqual(["SE"]);
+    expect(se.sharedWith).toEqual(["CS"]);
+  });
+
+  test("Should have one main listing, in the bigger course", () => {
+    const cs = find("CS", "3345", "004", "Spring 2024");
+    expect(cs.classId).toBe(cs.id);
+    expect(find("SE", "3345", "004", "Spring 2024").classId).toBe(cs.id);
+  });
+
+  test("Should leave other classes alone", () => {
+    for (const section of db.getSectionsByCourse("CS", "1337").filter((s) => s.sharedWith.length === 0)) {
+      expect(section.classId).toBe(section.id);
+    }
+    // Same number, section, semester and professor, but they aren't the same class.
+    expect(db.getSectionsByCourse("SOC", "1301").every((s) => !s.sharedWith.includes("CRIM"))).toBe(true);
   });
 });

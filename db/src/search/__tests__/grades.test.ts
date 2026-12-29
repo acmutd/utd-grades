@@ -33,6 +33,8 @@ function buildRow(overrides: Partial<ParamsObject> = {}): ParamsObject {
     w: 0,
     i: 0,
     nf: 0,
+    classId: 1,
+    sharedWith: null,
     ...overrides,
   };
 }

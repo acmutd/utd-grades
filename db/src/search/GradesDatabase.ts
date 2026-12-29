@@ -207,6 +207,7 @@ export class GradesDatabase {
       SELECT instructor1.string, grades.instructor1NetId, COUNT(*), SUM(${COUNT_COLUMNS.join(" + ")})
       FROM grades
       INNER JOIN strings instructor1 ON instructor1.id = grades.instructor1Id
+      WHERE grades.classId = grades.id -- a class listed under several subjects is still one class
       GROUP BY grades.instructor1Id, grades.instructor1NetId
     `);
     while (stmt.step()) {

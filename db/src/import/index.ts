@@ -3,6 +3,7 @@ import * as fs from "fs/promises";
 import * as path from "path";
 import initSqlJs, { Database } from "sql.js";
 import type { GradesRow } from "../types/GradesRow";
+import { combineSharedClasses } from "./sharedClasses.js";
 import type { RMPCourseRating, RMPInstructor } from "../types/RMPInstructors";
 
 function reorderName(name: string): string {
@@ -94,6 +95,8 @@ function gradesRow(
     instructor5: parseProf(csvRow["Instructor 5"]),
     instructor6: parseProf(csvRow["Instructor 6"]),
     instructor1NetId: csvRow["instructor_id"]?.trim() || null,
+    classId: id,
+    sharedWith: null,
   };
 }
 
@@ -182,7 +185,8 @@ async function parseDataDir(dataDir: string): Promise<[Map<string, number>, Grad
     }
   }
 
-  return [strings, grades];
+  const byId = new Map([...strings].map(([string, id]) => [id, string]));
+  return [strings, combineSharedClasses(grades, (id) => byId.get(id)!)];
 }
 
 function insertStrings(db: Database, strings: Map<string, number>) {
@@ -299,8 +303,8 @@ async function createDb(): Promise<Uint8Array> {
 
   // insert instructors
   const stmt = db.prepare(`
-    INSERT INTO grades(id, aPlus, a, aMinus, bPlus, b, bMinus, cPlus, c, cMinus, dPlus, d, dMinus, f, cr, nc, p, w, i, nf, semesterId, subjectId, catalogNumberId, courseNameId, sectionId, instructor1Id, instructor2Id, instructor3Id, instructor4Id, instructor5Id, instructor6Id, instructor1NetId)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    INSERT INTO grades(id, aPlus, a, aMinus, bPlus, b, bMinus, cPlus, c, cMinus, dPlus, d, dMinus, f, cr, nc, p, w, i, nf, semesterId, subjectId, catalogNumberId, courseNameId, sectionId, instructor1Id, instructor2Id, instructor3Id, instructor4Id, instructor5Id, instructor6Id, instructor1NetId, classId, sharedWith)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
 
   for (const grades of allGrades) {
     stmt.getAsObject([
@@ -336,6 +340,8 @@ async function createDb(): Promise<Uint8Array> {
       grades.instructor5,
       grades.instructor6,
       grades.instructor1NetId,
+      grades.classId,
+      grades.sharedWith,
     ]);
   }
 

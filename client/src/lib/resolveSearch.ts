@@ -5,6 +5,7 @@ import {
   groupSectionsByProfessor,
   instructorName,
   newestName,
+  uniqueClasses,
 } from "./people";
 import { groupBy } from "./groupBy";
 
@@ -110,7 +111,7 @@ export function resolveSearch(db: GradesDatabase, search: string, who?: string):
   if (professors.size === 1 && named.length === 0) {
     const [[key, own]] = [...professors] as [[string, Grades[]]];
     if (tokens.some((t) => own.some((s) => tokenMatchesName(t, s)))) {
-      return { kind: "professor", key, name: newestName(own), sections: own, narrowed: true };
+      return { kind: "professor", key, name: newestName(own), sections: uniqueClasses(own), narrowed: true };
     }
   }
 
@@ -123,7 +124,7 @@ export function resolveSearch(db: GradesDatabase, search: string, who?: string):
     kind: "list",
     subject,
     professors: named
-      .map(([key, sections]) => ({ key, name: newestName(sections), sections }))
+      .map(([key, sections]) => ({ key, name: newestName(sections), sections: uniqueClasses(sections) }))
       .sort((a, b) => b.sections.length - a.sections.length),
     courses: [...groupBy(matches.filter((s) => s.subject === subject || !namedIds.has(s.id)), courseCode)]
       .map(([code, sections]) => ({ code, sections, rank: rank({ sections }), students: students(sections) }))
