@@ -182,3 +182,22 @@
 ::view-transition-new(search) {
   height: 100%;
 }
+
+/* Changing the theme (see lib/theme.ts). The whole page changes as one picture, instead of in parts. */
+[data-theme-change] * {
+  view-transition-name: none !important;
+  /* Colors that change slowly would still be the old ones when the picture is taken. */
+  transition: none !important;
+}
+
+[data-theme-change="fade"]::view-transition-old(root),
+[data-theme-change="fade"]::view-transition-new(root) {
+  animation-duration: 300ms;
+}
+
+/* The new theme is drawn over the old one, in a circle that grows. */
+[data-theme-change="spread"]::view-transition-old(root),
+[data-theme-change="spread"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

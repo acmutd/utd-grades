@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeMenu } from "./ThemeMenu";
 
 export function Header({ search }: { search: string }) {
   return (
@@ -16,7 +16,7 @@ export function Header({ search }: { search: string }) {
         <SearchBox initialValue={search} />
       </div>
       <div className="justify-self-end wide:col-start-3">
-        <ThemeToggle />
+        <ThemeMenu />
       </div>
     </header>
   );
