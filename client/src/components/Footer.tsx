@@ -1,34 +1,37 @@
 const PARTNERS = [
-  { name: "Sage", text: "Get AI-powered UTD advising", href: "https://utdsage.com/", logo: "SAGE-Logo.svg" },
-  { name: "Nexus", text: "Connect with classmates", href: "https://utdnexus.com/", logo: "Nexus-Logo.svg" },
+  { name: "Sage", href: "https://utdsage.com/", logo: "SAGE-Logo.svg" },
+  { name: "Nexus", href: "https://utdnexus.com/", logo: "Nexus-Logo.svg" },
 ];
 
 export function Footer() {
   return (
     <footer className="border-t border-line text-sm text-muted">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-x-6 px-4 py-1.5 wide:justify-start wide:px-6">
-        <span>Built by ACM Dev</span>
-        <a
-          href="https://github.com/acmutd/utd-grades"
-          className="grid h-11 place-items-center hover:text-fg hover:underline"
+      <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-x-6 px-4 py-2 wide:flex-row wide:px-6">
+        <div className="flex items-center gap-6">
+          <span>Built by ACM Development</span>
+          <a
+            href="https://github.com/acmutd/utd-grades"
+            className="grid h-11 place-items-center hover:text-fg hover:underline"
+          >
+            GitHub
+          </a>
+        </div>
+        <ul
+          aria-label="More from ACM Development"
+          className="flex gap-6 wide:ml-auto"
         >
-          Source code on GitHub
-        </a>
-        <ul aria-label="More from ACM Dev" className="flex flex-wrap justify-center gap-x-6 wide:ml-auto">
-          {PARTNERS.map(({ name, text, href, logo }) => (
+          {PARTNERS.map(({ name, href, logo }) => (
             <li key={name}>
               <a
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex h-11 items-center gap-2 hover:text-fg"
+                className="flex h-11 items-center gap-2 font-semibold text-fg hover:underline"
               >
-                <span className="grid size-6 shrink-0 place-items-center rounded-md bg-[#14233f]">
-                  <img src={`${import.meta.env.BASE_URL}${logo}`} alt="" className="h-3.5" />
+                <span className="grid size-7 place-items-center rounded-lg bg-[#14233f]">
+                  <img src={`${import.meta.env.BASE_URL}${logo}`} alt="" className="h-4" />
                 </span>
-                <span>
-                  <b className="font-semibold text-fg group-hover:underline">{name}</b> {text}
-                </span>
+                {name}
               </a>
             </li>
           ))}
