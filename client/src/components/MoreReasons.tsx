@@ -73,11 +73,11 @@ export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
     <div className="mt-4 grid grid-cols-1 gap-4 wide:grid-cols-12">
       {pitch?.outOf100.length !== 0 && <WholeClass classes={pitch?.outOf100 ?? null} />}
 
-      {/* The rest isn't in cards, to set it apart from the reasons. */}
+      {/* The rest isn't in cards, and has centered headings, to set it apart from the reasons. */}
       <Recap pitch={pitch} />
 
       <section className="px-1 pt-16 wide:col-span-12 wide:pt-28">
-        <h2 className="text-[32px] leading-tight font-bold wide:text-[52px]">Questions</h2>
+        <h2 className="text-center text-[32px] leading-tight font-bold wide:text-[52px]">Questions</h2>
         <dl className="mt-8 grid gap-x-14 gap-y-8 wide:mt-12 wide:grid-cols-3 wide:gap-y-12">
           {QUESTIONS.map(({ question, answer }) => (
             <div key={question}>

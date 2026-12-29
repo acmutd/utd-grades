@@ -12,10 +12,12 @@ export function Recap({ pitch }: { pitch: Pitch | null }) {
   const recap = pitch?.recap;
   return (
     <section className="px-1 pt-16 wide:col-span-12 wide:pt-28">
-      <h2 className="text-[32px] leading-tight font-bold wide:text-[52px]">
+      <h2 className="text-center text-[32px] leading-tight font-bold wide:text-[52px]">
         {recap ? `${semesterLabel(recap.semester)} recap` : "Semester recap"}
       </h2>
-      <p className="mt-2 text-pretty text-muted wide:text-lg">{recap?.summary ?? "Adding up the grades."}</p>
+      <p className="mt-2 text-center text-balance text-muted wide:text-lg">
+        {recap?.summary ?? "Adding up the grades."}
+      </p>
       <ul className="mt-8 grid grid-cols-2 gap-2 wide:mt-10 wide:grid-cols-3 wide:gap-4">
         {recap
           ? recap.facts.map((fact) => (
