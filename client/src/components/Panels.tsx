@@ -1,4 +1,5 @@
 import type { Group } from "@/lib/courses";
+import { ratingTags } from "@/lib/people";
 import {
   formatCount,
   formatGpa,
@@ -87,7 +88,6 @@ export function DetailPanel({
   ...panel
 }: DetailPanelProps) {
   const { options, button } = useGradeChartOptions((elsewhere ?? stats).other.length > 0);
-  // A whole course or professor has its trend further down the page, where there's more room.
   const trend = useMemo(() => (showStats ? meanBySemester(sections) : []), [showStats, sections]);
   return (
     <Panel {...panel} options={stats.graded > 0 || elsewhere ? button : null}>
@@ -189,8 +189,8 @@ function Score({ value, lowIsGood = false }: { value: number; lowIsGood?: boolea
   );
 }
 
-function Rating({ rating }: { rating: RMPInstructor }) {
-  const items: StatItem[] = [
+function ratingItems(rating: RMPInstructor): StatItem[] {
+  return [
     { label: "Quality", value: rating.quality_rating ? <Score value={rating.quality_rating} /> : "—" },
     {
       label: "Difficulty",
@@ -203,11 +203,23 @@ function Rating({ rating }: { rating: RMPInstructor }) {
     },
     { label: "Ratings", value: rating.ratings_count ? formatCount(rating.ratings_count) : "—" },
   ];
-  const tags = (rating.tags ?? "")
-    .split(",")
-    .map((tag) => tag.trim())
-    .filter(Boolean);
+}
 
+function Tags({ rating }: { rating: RMPInstructor }) {
+  const tags = ratingTags(rating);
+  if (tags.length === 0) return null;
+  return (
+    <ul aria-label="Tags" className="mt-3.5 flex flex-wrap gap-1.5">
+      {tags.map((tag) => (
+        <li key={tag} className="rounded-lg bg-raised px-2.5 py-1 text-sm">
+          {tag}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Rating({ rating }: { rating: RMPInstructor }) {
   return (
     <>
       <PanelHeading>
@@ -225,16 +237,8 @@ function Rating({ rating }: { rating: RMPInstructor }) {
           "Rate My Professors"
         )}
       </PanelHeading>
-      <StatRow items={items} />
-      {tags.length > 0 && (
-        <ul className="mt-3.5 flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <li key={tag} className="rounded-lg bg-raised px-2.5 py-1 text-sm">
-              {tag}
-            </li>
-          ))}
-        </ul>
-      )}
+      <StatRow items={ratingItems(rating)} />
+      <Tags rating={rating} />
     </>
   );
 }
@@ -243,9 +247,11 @@ export function ComparePanel({ groups, onClose }: { groups: Group[]; onClose: ()
   const { options, button } = useGradeChartOptions(groups.some((g) => g.stats.other.length > 0));
   const top = chartTop(options, ...groups.map((g) => g.stats));
   const enough = groups.length > 1;
+  // Courses don't have ratings, only professors do.
+  const rated = groups.some((g) => g.rating?.quality_rating);
   return (
     <Panel title={enough ? "Compare" : "Pick one more"} options={button} onClose={onClose}>
-      {groups.map(({ key, title, stats }) => (
+      {groups.map(({ key, title, stats, rating }) => (
         <div key={key} className="mt-4 animate-rise border-t border-line pt-4">
           <div className="flex flex-wrap justify-between gap-x-3">
             <h3 className="font-bold">{title}</h3>
@@ -255,6 +261,23 @@ export function ComparePanel({ groups, onClose }: { groups: Group[]; onClose: ()
             </p>
           </div>
           <GradeChart stats={stats} options={options} label={`Grades: ${title}`} height={150} top={top} />
+          {rating?.quality_rating ? (
+            <>
+              <h4 className="sr-only">Rate My Professors</h4>
+              {/* A grid, so that the same numbers line up from one professor to the next. */}
+              <dl className="mt-3 grid grid-cols-[1fr_1fr_1.7fr_1fr] gap-x-2">
+                {ratingItems(rating).map(({ label, value }) => (
+                  <div key={label} className="flex flex-col-reverse justify-end">
+                    <dt className="text-[13px] leading-tight text-muted">{label}</dt>
+                    <dd className="text-lg font-bold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Tags rating={rating} />
+            </>
+          ) : (
+            rated && <p className="mt-3 text-sm text-muted">No Rate My Professors ratings found.</p>
+          )}
         </div>
       ))}
     </Panel>
