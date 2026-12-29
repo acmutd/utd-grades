@@ -8,7 +8,12 @@ export function Footer() {
     <footer className="border-t border-line text-sm text-muted">
       <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-x-6 px-4 py-2 wide:flex-row wide:px-6">
         <div className="flex items-center gap-6">
-          <span>Built by ACM Development</span>
+          <a
+            href="https://acmutd.co/development"
+            className="grid h-11 place-items-center hover:text-fg hover:underline"
+          >
+            Built by ACM Development
+          </a>
           <a
             href="https://github.com/acmutd/utd-grades"
             className="grid h-11 place-items-center hover:text-fg hover:underline"
