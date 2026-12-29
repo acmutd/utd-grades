@@ -23,6 +23,8 @@ export type Resolution =
   | { kind: "professor"; key: string; name: string; sections: Grades[]; narrowed: boolean }
   | {
       kind: "list";
+      /** Set when the search is a subject, like CS. Its own courses then come first. */
+      subject: string | null;
       professors: { key: string; name: string; sections: Grades[] }[];
       courses: { code: string; sections: Grades[] }[];
     };
@@ -112,14 +114,21 @@ export function resolveSearch(db: GradesDatabase, search: string, who?: string):
     }
   }
 
+  const subject = matches.find((s) => s.subject.toLowerCase() === compact)?.subject ?? null;
+  const students = (sections: Grades[]) => sections.reduce((sum, s) => sum + s.totalStudents, 0);
+  const rank = (course: { sections: Grades[] }) =>
+    course.sections[0]!.subject === subject ? -1 : rankCourse(course, search);
+
   return {
     kind: "list",
+    subject,
     professors: named
       .map(([key, sections]) => ({ key, name: newestName(sections), sections }))
       .sort((a, b) => b.sections.length - a.sections.length),
-    courses: [...groupBy(otherMatches, courseCode)]
-      .map(([code, sections]) => ({ code, sections }))
-      .sort((a, b) => rankCourse(a, search) - rankCourse(b, search) || b.sections.length - a.sections.length),
+    courses: [...groupBy(matches.filter((s) => s.subject === subject || !namedIds.has(s.id)), courseCode)]
+      .map(([code, sections]) => ({ code, sections, rank: rank({ sections }), students: students(sections) }))
+      .sort((a, b) => a.rank - b.rank || b.students - a.students)
+      .map(({ code, sections }) => ({ code, sections })),
   };
 }
 

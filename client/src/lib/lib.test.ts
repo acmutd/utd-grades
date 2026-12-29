@@ -81,6 +81,24 @@ describe("resolveSearch", () => {
     expect(resolve("calculus", "list").courses.length).toBeGreaterThan(1);
   });
 
+  test("a subject lists its own courses first, biggest first", () => {
+    for (const search of ["CS", "math", "EE"]) {
+      const { subject, courses } = resolve(search, "list");
+      expect(subject).toBe(search.toUpperCase());
+      const own = courses.filter((c) => c.code.startsWith(`${subject} `));
+      expect(own.length).toBeGreaterThan(20);
+      expect(courses.slice(0, own.length)).toEqual(own);
+      const students = own.map((c) => aggregate(c.sections).students);
+      expect(students).toEqual(students.toSorted((a, b) => b - a));
+      const [, number] = own[0]!.code.split(" ");
+      expect(own[0]!.sections).toHaveLength(db.getSectionsByCourse(subject!, number!).length);
+      expect(own[0]!.code).toBe(
+        `${subject} ${db.getBiggestCourses(1, subject!)[0]!.catalogNumber}`
+      );
+    }
+    expect(resolve("calculus", "list").subject).toBeNull();
+  });
+
   test("nothing", () => {
     expect(resolveSearch(db, "").kind).toBe("none");
     expect(resolveSearch(db, "zzzzqqq").kind).toBe("none");
@@ -193,6 +211,11 @@ describe("suggest", () => {
     expect(suggest(index, "o'brien").some((s) => s.kind === "professor")).toBe(true);
     expect(suggest(index, "smith").length).toBeLessThanOrEqual(7);
     expect(suggest(index, "")).toEqual([]);
+  });
+
+  test("the most popular courses come first", () => {
+    const biggest = db.getBiggestCourses(4, "CS").map((c) => `CS ${c.catalogNumber}`);
+    expect(suggest(index, "cs").slice(0, 4).map((s) => s.label)).toEqual(biggest);
   });
 
   test("every suggested professor leads to their page", () => {

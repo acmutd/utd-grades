@@ -17,7 +17,7 @@ interface Entry extends Suggestion {
   words: string[];
   /** Matches when the search starts with it, ignoring spaces. */
   code: string;
-  sections: number;
+  students: number;
 }
 
 const MAX_COURSES = 5;
@@ -37,7 +37,7 @@ export function buildSuggestionIndex(db: GradesDatabase): SuggestionIndex {
       search: code,
       words: [code, ...titles.map((t) => t.courseName ?? "")].join(" ").toLowerCase().split(/\s+/),
       code: code.replace(" ", "").toLowerCase(),
-      sections: titles.reduce((sum, t) => sum + t.sections, 0),
+      students: titles.reduce((sum, t) => sum + t.students, 0),
     };
   });
 
@@ -52,11 +52,11 @@ export function buildSuggestionIndex(db: GradesDatabase): SuggestionIndex {
       who: key,
       words: names.flatMap((n) => n.name.toLowerCase().split(/\s+/)),
       code: name.replace(/\s/g, "").toLowerCase(),
-      sections: names.reduce((sum, n) => sum + n.sections, 0),
+      students: names.reduce((sum, n) => sum + n.students, 0),
     };
   });
 
-  return [...courses, ...professors].sort((a, b) => b.sections - a.sections);
+  return [...courses, ...professors].sort((a, b) => b.students - a.students);
 }
 
 const indexes = new WeakMap<GradesDatabase, SuggestionIndex>();

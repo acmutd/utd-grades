@@ -42,11 +42,16 @@ export function Browse({ resolution, search }: BrowseProps) {
     })
   );
 
+  // Whoever searched for a subject is after its courses.
+  const lists = [
+    <Items key={`p:${search}`} heading="Professors" items={professors} />,
+    <Items key={`c:${search}`} heading="Courses" items={courses} />,
+  ];
+
   return (
     <div className="mx-auto max-w-[820px] animate-rise px-4 py-7 wide:px-6 wide:py-10">
       <h1 className="text-[28px] leading-tight font-bold wide:text-4xl">Results for “{search}”</h1>
-      <Items key={`p:${search}`} heading="Professors" items={professors} />
-      <Items key={`c:${search}`} heading="Courses" items={courses} />
+      {resolution.subject ? lists.reverse() : lists}
     </div>
   );
 }

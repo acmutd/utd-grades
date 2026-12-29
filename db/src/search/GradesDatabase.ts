@@ -8,6 +8,7 @@ export interface CourseIndexEntry {
   catalogNumber: string;
   courseName: string | null;
   sections: number;
+  students: number;
 }
 
 /** Students per outcome, added up over many sections. */
@@ -32,6 +33,7 @@ export interface ProfessorIndexEntry {
   name: string;
   netId: string | null;
   sections: number;
+  students: number;
 }
 
 export class GradesDatabase {
@@ -151,7 +153,7 @@ export class GradesDatabase {
   getCourseIndex(): CourseIndexEntry[] {
     const entries: CourseIndexEntry[] = [];
     const stmt = this.db.prepare(`
-      SELECT subject.string, catalogNumber.string, courseName.string, COUNT(*)
+      SELECT subject.string, catalogNumber.string, courseName.string, COUNT(*), SUM(${COUNT_COLUMNS.join(" + ")})
       FROM grades
       INNER JOIN strings subject ON subject.id = grades.subjectId
       INNER JOIN strings catalogNumber ON catalogNumber.id = grades.catalogNumberId
@@ -160,12 +162,13 @@ export class GradesDatabase {
       GROUP BY grades.subjectId, grades.catalogNumberId, grades.courseNameId
     `);
     while (stmt.step()) {
-      const [subject, catalogNumber, courseName, sections] = stmt.get();
+      const [subject, catalogNumber, courseName, sections, students] = stmt.get();
       entries.push({
         subject: subject as string,
         catalogNumber: catalogNumber as string,
         courseName: courseName as string | null,
         sections: sections as number,
+        students: students as number,
       });
     }
     stmt.free();
@@ -201,17 +204,18 @@ export class GradesDatabase {
   getProfessorIndex(): ProfessorIndexEntry[] {
     const entries: ProfessorIndexEntry[] = [];
     const stmt = this.db.prepare(`
-      SELECT instructor1.string, grades.instructor1NetId, COUNT(*)
+      SELECT instructor1.string, grades.instructor1NetId, COUNT(*), SUM(${COUNT_COLUMNS.join(" + ")})
       FROM grades
       INNER JOIN strings instructor1 ON instructor1.id = grades.instructor1Id
       GROUP BY grades.instructor1Id, grades.instructor1NetId
     `);
     while (stmt.step()) {
-      const [name, netId, sections] = stmt.get();
+      const [name, netId, sections, students] = stmt.get();
       entries.push({
         name: name as string,
         netId: netId as string | null,
         sections: sections as number,
+        students: students as number,
       });
     }
     stmt.free();
