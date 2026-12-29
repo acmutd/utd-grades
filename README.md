@@ -50,3 +50,8 @@ We have a [workflow](./.github/workflows/deploy.yml) that automatically deploys 
 
 Just add the data in CSV format to the `raw_data` directory (be sure to remove any lines before the header) and
 rebuild/redeploy.
+
+### Semester recap
+
+The homepage has a recap of the latest fall or spring with grades, which updates when you add a new one. To make pictures of
+it for Instagram and LinkedIn, run `npm run recapPosts`. They're saved in `recap-posts`.

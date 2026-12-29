@@ -1,50 +1,10 @@
-import { GradesDatabase } from "@utd-grades/db";
 import { ImageResponse } from "@vercel/og";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import initSqlJs from "sql.js";
 import { parseResultsQuery, parseSearchString, stringifySearch } from "../lib/resultsQuery";
 import { Card } from "./Card";
 import { describeLink, IMAGE_SIZE, replacePreviewTags, type Picture } from "./describe";
-
-/** Files from the repository. vercel.json lists them, so that they're there on the server too. */
-const read = (path: string) => readFile(join(process.cwd(), path));
-
-/** Loads something once, but tries again if it failed. */
-function once<T>(load: () => Promise<T>): () => Promise<T> {
-  let promise: Promise<T> | null = null;
-  return () =>
-    (promise ??= load().catch((error: unknown) => {
-      promise = null;
-      throw error;
-    }));
-}
-
-const getDb = once(async () => {
-  const [wasm, data] = await Promise.all([
-    read("node_modules/sql.js/dist/sql-wasm.wasm"),
-    read("db/utdgrades.sqlite3"),
-  ]);
-  const SQL = await initSqlJs({ wasmBinary: new Uint8Array(wasm).buffer });
-  return new GradesDatabase(new SQL.Database(data));
-});
+import { getArt, getDb, once, read } from "./load";
 
 const getPage = once(() => read("client/out/index.html").then(String));
-
-const getArt = once(async () => {
-  const [logo, regular, bold] = await Promise.all([
-    read("client/public/ACMDev-logo-white.svg"),
-    read("client/public/fonts/Gilroy-Regular.ttf"),
-    read("client/public/fonts/Gilroy-Bold.ttf"),
-  ]);
-  return {
-    logo: `data:image/svg+xml;base64,${logo.toString("base64")}`,
-    fonts: [
-      { name: "Gilroy", data: regular, weight: 400 as const },
-      { name: "Gilroy", data: bold, weight: 700 as const },
-    ],
-  };
-});
 
 /** The parts of a results page's address that decide its preview. */
 function getQuery(url: URL) {
