@@ -23,7 +23,7 @@ export function Landing() {
       <header className="flex justify-end px-4 py-3 wide:px-6 wide:py-4">
         <ThemeToggle />
       </header>
-      <main className="mx-auto w-full max-w-[1160px] flex-1 px-5">
+      <main className="mx-auto w-full max-w-[1160px] flex-1 px-5 pb-16">
         <div className="pt-[7vh] pb-[10vh] text-center">
           <h1 className="mb-9 flex items-center justify-center gap-4 text-[34px] leading-none font-light tracking-[2px] wide:mb-11 wide:gap-6 wide:text-[64px] wide:tracking-[3.5px]">
             <Logo className="w-13 [view-transition-name:logo] wide:w-21" />
@@ -39,15 +39,6 @@ export function Landing() {
 
         <Reasons pitch={pitch} upcoming={db?.upcomingSemester ?? null} />
         <MoreReasons pitch={pitch} />
-
-        <section className="py-[11vh] text-center">
-          <h2 className="mb-7 text-[32px] leading-tight font-bold text-balance wide:text-[52px]">
-            Look up your next class
-          </h2>
-          <div className="mx-auto max-w-[620px] text-left">
-            <SearchBox size="large" repeated />
-          </div>
-        </section>
       </main>
       <Footer />
     </div>

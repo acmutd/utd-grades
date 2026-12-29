@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, ChevronDown, Plus } from "lucide-react";
 import { useRef } from "react";
 import { CARD, Heading, useSeen } from "./Reasons";
+import { SearchBox } from "./SearchBox";
 
 /** The biggest subjects, by students. */
 const SUBJECTS = [
@@ -48,25 +49,7 @@ export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
       <WhatMatters />
       <OverTheYears years={pitch?.years ?? null} />
 
-      <section className={cn(CARD, "bg-card wide:col-span-12")}>
-        <Heading title="Browse by subject">Don&apos;t have a class in mind? Start here.</Heading>
-        <ul className="mt-6 grid grid-cols-2 gap-2 wide:grid-cols-4">
-          {SUBJECTS.map(([code, name]) => (
-            <li key={code}>
-              <Link
-                to="/results"
-                search={{ search: code }}
-                className="block h-full rounded-2xl bg-bg px-4 py-3.5 transition duration-200 hover:-translate-y-0.5 hover:bg-raised"
-              >
-                <b className="block text-lg leading-tight font-bold">{code}</b>
-                <span className="block text-sm text-muted">{name}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="px-1 pt-10 wide:col-span-8 wide:col-start-3">
+      <section className="px-1 py-12 wide:col-span-8 wide:py-16 wide:col-start-3">
         <h2 className="mb-4 text-[26px] leading-tight font-bold wide:text-4xl">Questions</h2>
         {QUESTIONS.map(({ question, answer }) => (
           <details key={question} className="group border-t border-line last:border-b">
@@ -80,6 +63,30 @@ export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
             <p className="max-w-[60ch] animate-[fade-in_250ms] pb-5 text-pretty text-muted">{answer}</p>
           </details>
         ))}
+      </section>
+
+      <section className={cn(CARD, "bg-card wide:col-span-12")}>
+        <div className="mx-auto max-w-[620px]">
+          <h2 className="mb-6 text-center text-[26px] leading-tight font-bold text-balance wide:text-4xl">
+            Look up your next class
+          </h2>
+          <SearchBox size="large" repeated />
+        </div>
+        <h3 className="mt-8 mb-4 text-center text-muted">Or browse by subject</h3>
+        <ul className="grid grid-cols-2 gap-2 wide:grid-cols-4">
+          {SUBJECTS.map(([code, name]) => (
+            <li key={code}>
+              <Link
+                to="/results"
+                search={{ search: code }}
+                className="block h-full rounded-2xl bg-bg px-4 py-3.5 transition duration-200 hover:-translate-y-0.5 hover:bg-raised"
+              >
+                <b className="block text-lg leading-tight font-bold">{code}</b>
+                <span className="block text-sm text-muted">{name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

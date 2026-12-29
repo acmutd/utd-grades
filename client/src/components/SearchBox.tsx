@@ -157,11 +157,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
         hidden={!showList}
         // mousedown would blur the input, closing the list before the click lands
         onMouseDown={(event) => event.preventDefault()}
-        className={cn(
-          "absolute inset-x-0 animate-pop-in rounded-3xl border border-line bg-card p-2 shadow-2xl",
-          // The second one is at the bottom of the page, with no room below it.
-          repeated ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"
-        )}
+        className="absolute inset-x-0 top-full mt-2 origin-top animate-pop-in rounded-3xl border border-line bg-card p-2 shadow-2xl"
       >
         {showsExamples && (
           <p id={`${listId}-title`} className="px-3.5 pt-2 pb-1 text-sm text-muted">
