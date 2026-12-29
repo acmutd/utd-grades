@@ -92,16 +92,17 @@ export function GroupRow({
   const sectionsId = useId();
   const { title, subtitle, sections, stats, rating } = group;
   const { visible, pager } = usePager(sections, SECTIONS_PER_PAGE, (s) => s.id, selectedSectionId);
-  const { students, mean } = stats;
+  const { graded, students, mean } = stats;
+  // The same count decides what can be marked as the best, so a dimmed number never is.
+  const few = graded < FEW_STUDENTS;
   const fact =
-    students >= FEW_STUDENTS
-      ? pluralize(students, "student")
+    graded > 0
+      ? `${few ? "Only " : ""}${pluralize(graded, "grade")}`
       : students > 0
-      ? `Only ${pluralize(students, "student")}`
+      ? "No letter grades"
       : group.elsewhere
       ? `${emptyText} · ${formatGpa(group.elsewhere.mean)} GPA in others`
       : emptyText;
-  const few = students < FEW_STUDENTS;
   const quality = rating?.quality_rating || null;
 
   return (
