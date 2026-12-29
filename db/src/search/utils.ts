@@ -164,6 +164,7 @@ export function rowToInstructor(row: ParamsObject): RMPInstructor | null {
     course_ratings: row["course_ratings"] as string,
     overall_grade_rating: row["overall_grade_rating"] as number,
     total_grade_count: row["total_grade_count"] as number,
+    last_updated: row["last_updated"] as string | null,
   };
 }
 

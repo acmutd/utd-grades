@@ -11,6 +11,8 @@ export interface RMPInstructor {
   course_ratings: string | null;
   overall_grade_rating: number | null;
   total_grade_count: number | null;
+  /** When the rating was collected, as an ISO date. */
+  last_updated: string | null;
 }
 
 export interface RMPCourseRating {

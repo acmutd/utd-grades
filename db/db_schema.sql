@@ -17,7 +17,8 @@ CREATE TABLE instructors
     ratings_count INTEGER,
     tags TEXT,
     overall_grade_rating FLOAT,
-    total_grade_count INTEGER
+    total_grade_count INTEGER,
+    last_updated TEXT
 );
 
 

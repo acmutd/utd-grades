@@ -1,5 +1,5 @@
 import type { Group } from "@/lib/courses";
-import { ratingTags } from "@/lib/people";
+import { ratingDate, ratingTags } from "@/lib/people";
 import {
   formatCount,
   formatGpa,
@@ -220,6 +220,7 @@ function Tags({ rating }: { rating: RMPInstructor }) {
 }
 
 function Rating({ rating }: { rating: RMPInstructor }) {
+  const date = ratingDate(rating);
   return (
     <>
       <PanelHeading>
@@ -236,6 +237,7 @@ function Rating({ rating }: { rating: RMPInstructor }) {
         ) : (
           "Rate My Professors"
         )}
+        {date && <span className="ml-2 text-sm font-normal text-muted">as of {date}</span>}
       </PanelHeading>
       <StatRow items={ratingItems(rating)} />
       <Tags rating={rating} />
@@ -248,7 +250,8 @@ export function ComparePanel({ groups, onClose }: { groups: Group[]; onClose: ()
   const top = chartTop(options, ...groups.map((g) => g.stats));
   const enough = groups.length > 1;
   // Courses don't have ratings, only professors do.
-  const rated = groups.some((g) => g.rating?.quality_rating);
+  const ratings = groups.flatMap((g) => (g.rating?.quality_rating ? [g.rating] : []));
+  const date = ratings[0] && ratingDate(ratings[0]);
   return (
     <Panel title={enough ? "Compare" : "Pick one more"} options={button} onClose={onClose}>
       {groups.map(({ key, title, stats, rating }) => (
@@ -276,10 +279,13 @@ export function ComparePanel({ groups, onClose }: { groups: Group[]; onClose: ()
               <Tags rating={rating} />
             </>
           ) : (
-            rated && <p className="mt-3 text-sm text-muted">No Rate My Professors ratings found.</p>
+            ratings.length > 0 && <p className="mt-3 text-sm text-muted">No Rate My Professors ratings found.</p>
           )}
         </div>
       ))}
+      {date && (
+        <p className="mt-4 border-t border-line pt-4 text-sm text-muted">Rate My Professors as of {date}.</p>
+      )}
     </Panel>
   );
 }

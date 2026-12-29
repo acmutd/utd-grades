@@ -225,13 +225,14 @@ async function insertInstructors(db: Database, jsonFilePath: string) {
         tags: instructor.tags ?? null,
         overall_grade_rating: instructor.overall_grade_rating ?? null,
         total_grade_count: instructor.total_grade_count ?? null,
+        last_updated: instructor.last_updated ?? null,
       } as RMPInstructor);
     });
   });
 
   const stmt = db.prepare(`
-    INSERT INTO instructors(name, rmp_id, url, instructor_id, quality_rating, difficulty_rating,would_take_again, ratings_count, tags, overall_grade_rating,total_grade_count)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO instructors(name, rmp_id, url, instructor_id, quality_rating, difficulty_rating,would_take_again, ratings_count, tags, overall_grade_rating,total_grade_count, last_updated)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   for (const instructor of instructors) {
@@ -247,6 +248,7 @@ async function insertInstructors(db: Database, jsonFilePath: string) {
       instructor.tags,
       instructor.overall_grade_rating,
       instructor.total_grade_count,
+      instructor.last_updated,
     ]);
   }
 

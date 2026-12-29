@@ -4,7 +4,7 @@ import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
 import { groupCourses, groupProfessors, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
-import { groupByProfessor, ratingTags } from "./people";
+import { groupByProfessor, ratingDate, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
 import { bestOf, FEW_STUDENTS, rankGroups, type Priority } from "./rank";
 import { resolveSearch } from "./resolveSearch";
@@ -301,6 +301,8 @@ describe("grades", () => {
     ]);
     expect(ratingTags({ ...rating, tags: null })).toEqual([]);
     expect(ratingTags(null)).toEqual([]);
+    expect(ratingDate({ ...rating, last_updated: "2025-03-14T23:13:28.900646" })).toBe("March 2025");
+    expect(ratingDate({ ...rating, last_updated: null })).toBeNull();
   });
 });
 

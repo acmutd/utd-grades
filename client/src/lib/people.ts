@@ -120,6 +120,13 @@ export function findRating(db: GradesDatabase, sections: Grades[]): RMPInstructo
   );
 }
 
+/** The month a rating was collected, like "March 2025". */
+export function ratingDate(rating: RMPInstructor): string | null {
+  const [year, month] = (rating.last_updated ?? "").split("-").map(Number);
+  if (!year || !month) return null;
+  return new Date(year, month - 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
 /** What students most often say about a professor on Rate My Professors. */
 export function ratingTags(rating: RMPInstructor | null): string[] {
   return (rating?.tags ?? "")
