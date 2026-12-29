@@ -24,10 +24,6 @@ export interface CourseTotals extends GradeCounts {
   catalogNumber: string;
 }
 
-export interface SemesterTotals extends GradeCounts {
-  semester: Semester;
-}
-
 const COUNT_COLUMNS = [
   "aPlus", "a", "aMinus", "bPlus", "b", "bMinus", "cPlus", "c", "cMinus", "dPlus", "d", "dMinus", "f",
   "cr", "nc", "p", "w", "i", "nf",
@@ -202,27 +198,6 @@ export class GradesDatabase {
     }
     stmt.free();
     return courses;
-  }
-
-  /** Everyone's grades in each semester, in no particular order. */
-  getSemesterTotals(): SemesterTotals[] {
-    const totals: SemesterTotals[] = [];
-    const stmt = this.db.prepare(`
-      SELECT
-        semester.string AS semester,
-        ${COUNT_COLUMNS.map((column) => `SUM(${column}) AS ${column}`).join(", ")},
-        SUM(${COUNT_COLUMNS.join(" + ")}) AS totalStudents
-      FROM grades
-      INNER JOIN strings semester ON semester.id = grades.semesterId
-      GROUP BY grades.semesterId
-    `);
-    while (stmt.step()) {
-      const row = stmt.getAsObject();
-      const [season, year] = parseSemester(row["semester"] as string);
-      totals.push({ ...(row as unknown as GradeCounts), semester: { season, year } });
-    }
-    stmt.free();
-    return totals;
   }
 
   /** One entry per distinct professor name and NetID, for search suggestions. */

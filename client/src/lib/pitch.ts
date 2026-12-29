@@ -1,6 +1,6 @@
 import type { GradesDatabase } from "@utd-grades/db";
 import { commonTitle, isUpcoming } from "./courses";
-import { measure } from "./explore";
+import { gradeBars, measure } from "./explore";
 import { groupSectionsByProfessor } from "./people";
 import { aggregate, type Stats } from "./stats";
 
@@ -10,9 +10,13 @@ export const TOTALS = { grades: 2_100_000, courses: 3_700, professors: 3_400, si
 /** The class shown as an example. A class, so that no professor is singled out. */
 const EXAMPLE = { subject: "CS", catalogNumber: "1337" };
 
-/** Large classes from different majors. The first few that are taught next semester are shown. */
-const POPULAR = ["ITSS 3300", "MKT 3300", "PHYS 2325", "MATH 2414", "CS 3345", "PSY 2301"];
+/** Large classes from different majors, to switch between. */
+const TO_TRY = ["CS 1337", "GOVT 2306", "MATH 2413", "PHYS 2325"];
+export const TO_TRY_SHOWN = TO_TRY.length;
+
 export const POPULAR_SHOWN = 4;
+/** How many of the biggest courses to go through to find ones that are taught next semester. */
+const POPULAR_SEARCHED = 30;
 
 export interface Example {
   code: string;
@@ -25,24 +29,28 @@ export interface Example {
 export interface PopularClass {
   code: string;
   title: string | null;
+  /** Over all semesters. */
+  students: number;
   professors: number;
 }
 
-/** How many letter grades were an A, in one fall semester. */
-export interface YearShare {
-  year: number;
-  a: number;
+export interface OutOf100 {
+  code: string;
+  title: string | null;
+  /** How many students the numbers are from. */
+  graded: number;
+  letters: { letter: string; fill: string; count: number }[];
 }
 
 export interface Pitch {
   example: Example | null;
   popular: PopularClass[];
-  years: YearShare[];
+  outOf100: OutOf100[];
 }
 
 /** The real data on the landing page. */
 export function getPitch(db: GradesDatabase): Pitch {
-  return { example: getExample(db), popular: getPopular(db), years: getYears(db) };
+  return { example: getExample(db), popular: getPopular(db), outOf100: TO_TRY.flatMap((code) => getOutOf100(db, code) ?? []) };
 }
 
 function getExample(db: GradesDatabase): Example | null {
@@ -57,30 +65,41 @@ function getExample(db: GradesDatabase): Example | null {
   };
 }
 
+/** The courses with the most students that are taught next semester. */
 function getPopular(db: GradesDatabase): PopularClass[] {
   const popular: PopularClass[] = [];
-  for (const code of POPULAR) {
-    const [subject, catalogNumber] = code.split(" ") as [string, string];
+  for (const { subject, catalogNumber, totalStudents } of db.getBiggestCourses(POPULAR_SEARCHED)) {
     const sections = db.getSectionsByCourse(subject, catalogNumber);
     const professors = [...groupSectionsByProfessor(sections).values()].filter(
       (own) => !db.upcomingSemester || own.some((s) => isUpcoming(s, db.upcomingSemester))
     ).length;
-    if (professors > 0) popular.push({ code, title: commonTitle(sections), professors });
+    if (professors > 0) {
+      const code = `${subject} ${catalogNumber}`;
+      popular.push({ code, title: commonTitle(sections), students: totalStudents, professors });
+    }
     if (popular.length === POPULAR_SHOWN) break;
   }
   return popular;
 }
 
-/** Only falls, since the seasons differ from each other. */
-function getYears(db: GradesDatabase): YearShare[] {
-  return db
-    .getSemesterTotals()
-    .filter(({ semester }) => semester.season === "Fall")
-    .map((totals) => ({ year: totals.semester.year, stats: aggregate([totals]) }))
-    .filter(({ stats }) => stats.graded > 0)
-    .map(({ year, stats }) => ({
-      year,
-      a: (stats.counts[0]! + stats.counts[1]! + stats.counts[2]!) / stats.graded,
-    }))
-    .sort((x, y) => x.year - y.year);
+/** What 100 students would have got, rounded so that it adds up to 100. */
+function getOutOf100(db: GradesDatabase, code: string): OutOf100 | null {
+  const [subject, catalogNumber] = code.split(" ") as [string, string];
+  const sections = db.getSectionsByCourse(subject, catalogNumber);
+  const stats = aggregate(sections);
+  if (stats.graded === 0) return null;
+  const letters = gradeBars(stats, { whole: true, running: false, others: false }).map(
+    ({ key, fill, share }) => ({ letter: key, fill, exact: share * 100, count: Math.floor(share * 100) })
+  );
+  const missing = 100 - letters.reduce((sum, l) => sum + l.count, 0);
+  [...letters]
+    .sort((x, y) => y.exact - y.count - (x.exact - x.count))
+    .slice(0, missing)
+    .forEach((l) => l.count++);
+  return {
+    code,
+    title: commonTitle(sections),
+    graded: stats.graded,
+    letters: letters.map(({ letter, fill, count }) => ({ letter, fill, count })),
+  };
 }

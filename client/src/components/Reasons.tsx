@@ -42,7 +42,7 @@ export function Reasons({ pitch, upcoming }: ReasonsProps) {
           title={upcoming ? `${semesterLabel(upcoming)} is already here` : "Every professor, every class"}
         >
           {upcoming
-            ? "See who's teaching each class next semester, and how their past classes went."
+            ? "See who's teaching next semester, and how their past classes went. These are the most popular courses."
             : "See everyone who has taught a class, and how it went."}
         </Heading>
         <ul className="mt-5.5">
@@ -135,12 +135,21 @@ function PopularRow({ item }: { item: PopularClass }) {
           <b className="block font-bold group-hover:underline">{item.code}</b>
           <span className="block truncate text-sm text-muted">{item.title}</span>
         </span>
-        <span className="shrink-0 text-sm text-muted">
-          <b className="mr-1 text-2xl font-bold text-fg tabular-nums">{item.professors}</b>{" "}
-          {item.professors === 1 ? "professor" : "professors"}
+        <span className="flex shrink-0 gap-3 text-right wide:gap-7">
+          <Figure value={item.students} label={item.students === 1 ? "student" : "students"} />
+          <Figure value={item.professors} label={item.professors === 1 ? "professor" : "professors"} />
         </span>
       </Link>
     </li>
+  );
+}
+
+function Figure({ value, label }: { value: number; label: string }) {
+  return (
+    <span className="min-w-15">
+      <b className="block text-lg leading-tight font-bold tabular-nums wide:text-2xl">{formatCount(value)}</b>{" "}
+      <span className="block text-xs text-muted">{label}</span>
+    </span>
   );
 }
 

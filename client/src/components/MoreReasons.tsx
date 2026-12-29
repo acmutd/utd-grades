@@ -1,11 +1,9 @@
 import { cn } from "@/lib/cn";
-import type { Pitch, YearShare } from "@/lib/pitch";
-import { PRIORITIES } from "@/lib/rank";
-import { formatPercent, GRADE_COLORS } from "@/lib/stats";
-import { usePriorities } from "@/lib/usePriorities";
+import { TO_TRY_SHOWN, type OutOf100, type Pitch } from "@/lib/pitch";
+import { formatCount } from "@/lib/stats";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, Plus } from "lucide-react";
-import { useRef } from "react";
+import { ChevronDown } from "lucide-react";
+import { useRef, useState } from "react";
 import { CARD, Heading, useSeen } from "./Reasons";
 import { SearchBox } from "./SearchBox";
 
@@ -46,8 +44,7 @@ const QUESTIONS = [
 export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
   return (
     <div className="mt-4 grid grid-cols-1 gap-4 wide:grid-cols-12">
-      <WhatMatters />
-      <OverTheYears years={pitch?.years ?? null} />
+      {pitch?.outOf100.length !== 0 && <WholeClass classes={pitch?.outOf100 ?? null} />}
 
       <section className="px-1 py-12 wide:col-span-8 wide:py-16 wide:col-start-3">
         <h2 className="mb-4 text-[26px] leading-tight font-bold wide:text-4xl">Questions</h2>
@@ -92,79 +89,95 @@ export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
   );
 }
 
-/** Sets the same thing as the options on the results page, so what's picked here is used there. */
-function WhatMatters() {
-  const [chosen, choose] = usePriorities();
+/** Pick a class to see how it went for 100 of its students. */
+function WholeClass({ classes }: { classes: OutOf100[] | null }) {
+  const [picked, setPicked] = useState(0);
+  const panel = useRef<HTMLDivElement>(null);
+  const seen = useSeen(panel);
+  const shown = classes?.[picked];
   return (
-    <section className={cn(CARD, "flex flex-col bg-card wide:col-span-5")}>
-      <Heading title="Pick what matters to you">
-        Professors are ranked by what you care about. Your picks are saved for when you search.
-      </Heading>
-      <div role="group" aria-label="What matters to you" className="mt-auto grid gap-2 pt-6">
-        {PRIORITIES.map(({ key, label }) => {
-          const on = chosen.has(key);
-          const Icon = on ? Check : Plus;
-          return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={on}
-              onClick={() => choose(key, !on)}
-              className={cn(
-                "flex h-13 items-center justify-between rounded-2xl px-4.5 font-semibold transition duration-200",
-                on ? "bg-fg text-bg" : "bg-bg hover:bg-raised"
-              )}
-            >
-              {label}
-              <Icon className="size-5" aria-hidden />
-            </button>
-          );
-        })}
+    <section
+      className={cn(
+        CARD,
+        "grid grid-cols-1 gap-7 bg-card wide:col-span-12 wide:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] wide:gap-12"
+      )}
+    >
+      <div className="flex flex-col">
+        <Heading title="Don't just ask one friend">
+          They can tell you how it went for them. Pick a class to see how it went for everyone.
+        </Heading>
+        <div role="group" aria-label="Class" className="mt-auto grid grid-cols-2 gap-2 pt-6">
+          {classes
+            ? classes.map(({ code, title }, i) => (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={i === picked}
+                  onClick={() => setPicked(i)}
+                  className={cn(
+                    "min-w-0 rounded-2xl px-4 py-3 text-left transition duration-200",
+                    i === picked ? "bg-fg text-bg" : "bg-bg hover:bg-raised"
+                  )}
+                >
+                  <b className="block font-bold">{code}</b>
+                  <span className={cn("block truncate text-sm", i !== picked && "text-muted")}>{title}</span>
+                </button>
+              ))
+            : Array.from({ length: TO_TRY_SHOWN }, (_, i) => (
+                <div key={i} aria-hidden className="h-17 animate-pulse rounded-2xl bg-bg" />
+              ))}
+        </div>
+      </div>
+      <div ref={panel} aria-live="polite">
+        {shown ? (
+          <Squares key={shown.code} outOf100={shown} seen={seen} />
+        ) : (
+          <div aria-hidden className="h-65 animate-pulse rounded-2xl bg-bg" />
+        )}
       </div>
     </section>
   );
 }
 
-function OverTheYears({ years }: { years: YearShare[] | null }) {
-  const chart = useRef<HTMLDivElement>(null);
-  const seen = useSeen(chart);
-  const first = years?.[0];
-  const last = years?.at(-1);
-  const highest = Math.max(...(years ?? []).map((y) => y.a));
+/** One square for each of 100 students, colored by grade. */
+function Squares({ outOf100: { code, graded, letters }, seen }: { outOf100: OutOf100; seen: boolean }) {
   return (
-    <section className={cn(CARD, "flex flex-col bg-card wide:col-span-7")}>
-      <Heading title="See how grades change over time">
-        {first && last
-          ? `${formatPercent(last.a)} of letter grades at UTD were A's in Fall ${last.year}. In Fall ${
-              first.year
-            }, it was ${formatPercent(first.a)}.`
-          : "How many letter grades at UTD were A's, year by year."}
-      </Heading>
-      <div ref={chart} className="mt-auto pt-6">
-        {years && seen ? (
-          <ol aria-label="Share of A's each fall" className="flex h-55 gap-1.5 wide:gap-2.5">
-            {years.map(({ year, a }) => (
-              <li
-                key={year}
-                className="flex flex-1 flex-col justify-end text-center text-xs tabular-nums wide:text-sm"
-              >
-                <span className="mb-1 font-semibold">{formatPercent(a)}</span>
-                <i
-                  aria-hidden
-                  className="origin-bottom animate-[grow_600ms_var(--ease-smooth)] rounded-t-md"
-                  style={{ height: `${(a / highest) * 75}%`, background: GRADE_COLORS.A }}
-                />
-                <span className="mt-1.5 text-muted">
-                  <span className="sr-only">Fall {year}</span>
-                  <span aria-hidden>&rsquo;{String(year).slice(2)}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <div aria-hidden className="h-55 animate-pulse rounded-2xl bg-bg" />
-        )}
-      </div>
-    </section>
+    <Link
+      to="/results"
+      search={{ search: code }}
+      className="block rounded-2xl bg-bg p-4 transition duration-200 hover:-translate-y-0.5 wide:p-6"
+    >
+      <span className="mb-3.5 flex flex-wrap justify-between gap-x-4 text-sm text-muted">
+        <span>
+          Out of every 100 in <b className="font-semibold text-fg">{code}</b>
+        </span>
+        <span>{formatCount(graded)} grades</span>
+      </span>
+      <span aria-hidden className="grid grid-cols-10 gap-1 wide:grid-cols-20 wide:gap-1.5">
+        {letters
+          .flatMap(({ fill, count }) => Array.from({ length: count }, () => fill))
+          .map((fill, i) => (
+            <i
+              key={i}
+              className={cn("aspect-square rounded-[5px]", seen ? "animate-pop-in" : "opacity-0")}
+              style={{ background: fill, animationDelay: `${i * 4}ms`, animationFillMode: "backwards" }}
+            />
+          ))}
+      </span>
+      <span className="mt-4.5 flex justify-between gap-2">
+        {letters.map(({ letter, fill, count }) => (
+          <span key={letter}>
+            <b className="block text-2xl leading-tight font-bold tabular-nums">{count}</b>
+            <span className="flex items-center gap-1.5 text-sm text-muted">
+              <i aria-hidden className="size-2.5 rounded-[3px]" style={{ background: fill }} />
+              <span>
+                <span className="max-wide:sr-only">got {"AF".includes(letter) ? "an" : "a"} </span>
+                {letter}
+              </span>
+            </span>
+          </span>
+        ))}
+      </span>
+    </Link>
   );
 }

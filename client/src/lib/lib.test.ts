@@ -12,7 +12,7 @@ import {
   type MetricKey,
 } from "./explore";
 import { groupByProfessor } from "./people";
-import { getPitch, POPULAR_SHOWN, TOTALS } from "./pitch";
+import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
 import { bestOf, FEW_STUDENTS, rankGroups, type Priority } from "./rank";
 import { resolveSearch } from "./resolveSearch";
 import {
@@ -362,17 +362,8 @@ describe("the landing page", () => {
     expect(Math.min(...years)).toBe(TOTALS.since);
   });
 
-  test("its years are in order and add up", () => {
-    const { years } = getPitch(db);
-    expect(years[0]!.year).toBe(TOTALS.since);
-    expect(years.map((y) => y.year)).toEqual(years.map((_, i) => TOTALS.since + i));
-    expect(years.every((y) => y.a > 0 && y.a < 1)).toBe(true);
-    const students = db.getSemesterTotals().reduce((sum, s) => sum + s.totalStudents, 0);
-    expect(students).toBeGreaterThanOrEqual(TOTALS.grades);
-  });
-
   test("its numbers match the results page", () => {
-    const { example, popular } = getPitch(db);
+    const { example, popular, outOf100 } = getPitch(db);
     const professors = (code: string) => groupProfessors(db, resolve(code, "course").sections);
     const { sections } = resolve(example!.code, "course");
     expect(example!.stats).toEqual(aggregate(sections));
@@ -380,6 +371,15 @@ describe("the landing page", () => {
     expect(popular).toHaveLength(POPULAR_SHOWN);
     for (const item of popular) {
       expect(item.professors).toBe(professors(item.code).filter((g) => g.upcoming).length);
+    }
+    const sizes = popular.map(({ code }) => aggregate(resolve(code, "course").sections).students);
+    expect(popular.map((p) => p.students)).toEqual(sizes);
+    expect(sizes).toEqual([...sizes].sort((x, y) => y - x));
+
+    expect(outOf100).toHaveLength(TO_TRY_SHOWN);
+    for (const { code, graded, letters } of outOf100) {
+      expect(graded).toBe(aggregate(resolve(code, "course").sections).graded);
+      expect(letters.reduce((sum, l) => sum + l.count, 0)).toBe(100);
     }
   });
 });
