@@ -1,8 +1,7 @@
 import { Footer } from "@/components/Footer";
-import { Logo } from "@/components/Logo";
+import { Hero } from "@/components/Hero";
 import { MoreReasons } from "@/components/MoreReasons";
 import { Reasons } from "@/components/Reasons";
-import { SearchBox } from "@/components/SearchBox";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useDbIfReady } from "@/lib/db";
 import { getPitch } from "@/lib/pitch";
@@ -19,24 +18,12 @@ export function Landing() {
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex justify-end px-4 py-3 wide:px-6 wide:py-4">
+    <div className="relative flex min-h-dvh flex-col">
+      <header className="absolute top-0 right-0 z-10 px-4 py-3 wide:px-6 wide:py-4">
         <ThemeToggle />
       </header>
       <main className="mx-auto w-full max-w-[1160px] flex-1 px-5 pb-16">
-        <div className="pt-[7vh] pb-[10vh] text-center">
-          <h1 className="mb-9 flex items-center justify-center gap-4 text-[34px] leading-none font-light tracking-[2px] wide:mb-11 wide:gap-6 wide:text-[64px] wide:tracking-[3.5px]">
-            <Logo className="w-13 [view-transition-name:logo] wide:w-21" />
-            <span className="[view-transition-name:name]">
-              <b className="font-bold">UTD</b> GRADES
-            </span>
-          </h1>
-          <div className="mx-auto max-w-[620px] text-left">
-            <SearchBox size="large" />
-          </div>
-          <p className="mt-5 text-muted">Search by course, professor, section or semester. It&apos;s free.</p>
-        </div>
-
+        <Hero />
         <Reasons pitch={pitch} upcoming={db?.upcomingSemester ?? null} />
         <MoreReasons pitch={pitch} />
       </main>

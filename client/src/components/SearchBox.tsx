@@ -1,10 +1,12 @@
 import { cn } from "@/lib/cn";
 import { useDbIfReady } from "@/lib/db";
-import { getSuggestionIndex, SEARCH_EXAMPLES, suggest } from "@/lib/suggest";
+import { getSuggestionIndex, SEARCH_EXAMPLES, SEARCH_PLACEHOLDER, suggest } from "@/lib/suggest";
 import type { ResultsQuery } from "@/lib/resultsQuery";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useDeferredValue, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+
+export const SEARCH_BAR_ID = "search-bar";
 
 interface Option {
   key: string;
@@ -114,7 +116,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
         ref={inputRef}
         // On the landing page, searching is what they came for. On touch screens it would open the keyboard.
         autoFocus={size === "large" && !repeated && matchMedia("(hover: hover) and (pointer: fine)").matches}
-        id={repeated ? undefined : "search-bar"}
+        id={repeated ? undefined : SEARCH_BAR_ID}
         type="text"
         role="combobox"
         aria-label="Search for a course or professor"
@@ -126,7 +128,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
         autoCapitalize="off"
         spellCheck={false}
         enterKeyHint="search"
-        placeholder="Course or professor"
+        placeholder={`ex. ${SEARCH_PLACEHOLDER}`}
         value={value}
         onChange={(event) => {
           setValue(event.target.value);
@@ -139,7 +141,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "w-full rounded-full border-[1.5px] border-field bg-bg placeholder:text-muted focus:border-fg focus:outline-none",
+          "w-full rounded-full border-[1.5px] border-field bg-bg placeholder:text-muted max-wide:placeholder:tracking-tight focus:border-fg focus:outline-none",
           size === "large" ? "h-15 pr-16 pl-6.5 text-lg" : "h-11.5 pr-13 pl-5 text-base"
         )}
       />

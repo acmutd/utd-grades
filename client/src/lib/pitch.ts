@@ -8,7 +8,7 @@ import { aggregate, type Stats } from "./stats";
 export const TOTALS = { grades: 2_100_000, courses: 3_700, professors: 3_400, since: 2017 };
 
 /** The class shown as an example. A class, so that no professor is singled out. */
-const EXAMPLE = { subject: "CS", catalogNumber: "1337" };
+const EXAMPLE = { subject: "PSY", catalogNumber: "2301" };
 
 /** Large classes from different majors, to switch between. */
 const TO_TRY = ["CS 1337", "GOVT 2306", "MATH 2413", "PHYS 2325"];

@@ -25,9 +25,8 @@ export function Reasons({ pitch, upcoming }: ReasonsProps) {
             "grid grid-cols-1 items-center gap-7 bg-card wide:col-span-12 wide:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] wide:gap-12"
           )}
         >
-          <Heading title="See how a class went">
-            Look up any class to see what students got, with Rate My Professors scores for the people teaching
-            it.
+          <Heading title="More than just the average">
+            See every grade students got in a class, with Rate My Professors scores for the people teaching it.
           </Heading>
           {pitch?.example ? (
             <ExampleCard example={pitch.example} />

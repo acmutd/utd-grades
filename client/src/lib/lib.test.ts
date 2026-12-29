@@ -31,7 +31,7 @@ import {
   semesterFromIndex,
   semesterIndex,
 } from "./stats";
-import { buildSuggestionIndex, SEARCH_EXAMPLES, suggest, type SuggestionIndex } from "./suggest";
+import { buildSuggestionIndex, SEARCH_EXAMPLES, SEARCH_PLACEHOLDER, suggest, type SuggestionIndex } from "./suggest";
 
 let db: GradesDatabase;
 let index: SuggestionIndex;
@@ -218,7 +218,11 @@ describe("suggest", () => {
   test("every example finds something", () => {
     const kinds = SEARCH_EXAMPLES.map(({ search }) => resolveSearch(db, search).kind);
     expect(kinds).toEqual(["course", "list", "professor", "course", "course", "course"]);
-    expect(resolve("CS 1337.002 Fall 2021 Jason Smith", "course").sections).toHaveLength(1);
+    for (const search of [SEARCH_EXAMPLES.at(-1)!.search, SEARCH_PLACEHOLDER]) {
+      const { sections } = resolve(search, "course");
+      expect(sections).toHaveLength(1);
+      expect(sections[0]!.totalStudents).toBeGreaterThan(0);
+    }
   });
 
   test("the most popular courses come first", () => {
