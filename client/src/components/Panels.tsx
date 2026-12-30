@@ -282,6 +282,7 @@ export function ComparePanel({
 }: ComparePanelProps) {
   const [view, setView] = usePreference("compare", VIEWS, "bars");
   const [letters, setLetters] = usePreference("compareLetters", ["all", "whole"], "whole");
+  const averageLabel = noun === "professor" ? "Course average" : "All their courses";
   // Courses don't have ratings, only professors do.
   const rating = groups.find((g) => g.rating?.quality_rating)?.rating;
   const date = view === "bars" && rating && ratingDate(rating);
@@ -309,14 +310,21 @@ export function ComparePanel({
       {view === "bars" && (
         <>
           <Standouts facts={standouts} />
-          <CompareBars groups={groups} average={average} whole={letters === "whole"} onRemove={onRemove} />
+          <CompareBars
+            groups={groups}
+            average={average}
+            everyone={everyone}
+            averageLabel={averageLabel}
+            whole={letters === "whole"}
+            onRemove={onRemove}
+          />
         </>
       )}
       {view === "lines" && (
         <CompareLines
           groups={groups}
           everyone={everyone}
-          averageLabel={noun === "professor" ? "Course average" : "All their courses"}
+          averageLabel={averageLabel}
           whole={letters === "whole"}
         />
       )}
