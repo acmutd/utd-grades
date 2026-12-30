@@ -561,11 +561,7 @@ export function GroupsView(props: GroupsViewProps) {
               <X className="size-4.5" aria-hidden />
             </IconButton>
             <p role="status" className="min-w-0 flex-1 text-[15px] text-muted">
-              {compared.length === 0
-                ? `Pick ${noun}s`
-                : compared.length === 1
-                ? `Pick another ${noun}`
-                : compared.length > NAMES_SHOWN
+              {compared.length > NAMES_SHOWN
                 ? `${compared.length} ${noun}s picked`
                 : compared.map((g) => g.title).join(", ")}
             </p>

@@ -102,8 +102,7 @@ function Content({ query }: { query: ResultsQuery }) {
           <Closest db={db} search={search} />
           <p>Try a course like CS 3345, or a professor&apos;s name.</p>
           <p className="mt-3">
-            Classes with only a few students are left out, because privacy rules (FERPA) keep their
-            grades from being shared.
+            Very small classes aren&apos;t listed, because of privacy rules (FERPA).
           </p>
         </Message>
       );

@@ -16,7 +16,7 @@ export function Recap({ pitch }: { pitch: Pitch | null }) {
         {recap ? `${semesterLabel(recap.semester)} recap` : "Semester recap"}
       </h2>
       <p className="mt-2 text-center text-balance text-muted wide:text-lg">
-        {recap?.summary ?? "Adding up the grades."}
+        {recap?.summary ?? "Loading…"}
       </p>
       {/* Swiped through on phones. */}
       <ul className="no-scrollbar mt-7 flex gap-2.5 max-wide:-mx-6 max-wide:snap-x max-wide:snap-mandatory max-wide:scroll-px-6 max-wide:overflow-x-auto max-wide:px-6 wide:mt-10 wide:grid wide:grid-cols-3 wide:gap-4">

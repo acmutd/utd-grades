@@ -38,11 +38,9 @@ export function Reasons({ pitch, upcoming }: ReasonsProps) {
 
       <section className={cn(CARD, "bg-card wide:col-span-7")}>
         <Heading
-          title={upcoming ? `${semesterLabel(upcoming)} is already here` : "Every professor, every class"}
+          title={upcoming ? `Who's teaching ${semesterLabel(upcoming)}` : "Who's teaching"}
         >
-          {upcoming
-            ? "See who's teaching next semester, and how their past classes went. These are the most popular courses."
-            : "See everyone who has taught a class, and how it went."}
+          In the most popular courses.
         </Heading>
         <ul className="mt-5.5">
           {pitch
@@ -55,27 +53,25 @@ export function Reasons({ pitch, upcoming }: ReasonsProps) {
 
       <section className={cn(CARD, "flex flex-col bg-[#30c737] text-black wide:col-span-5")}>
         <h2 className="text-[26px] leading-tight font-bold text-balance wide:text-4xl">
-          Real grades, not just opinions
+          Real UT Dallas grades
         </h2>
-        <p className="mt-2.5 text-pretty">
-          Every number comes from actual UT Dallas classes, going back to {TOTALS.since}.
-        </p>
         <p className="mt-auto pt-9 text-[84px] leading-[0.9] font-bold tracking-[-0.045em] wide:text-[132px]">
           {TOTALS.grades / 1e6}M
         </p>
         <p className="mt-3 font-semibold">
-          grades from {formatCount(TOTALS.courses)}+ courses and {formatCount(TOTALS.professors)}+ professors
+          grades from {formatCount(TOTALS.courses)}+ courses and {formatCount(TOTALS.professors)}+ professors,
+          going back to {TOTALS.since}
         </p>
       </section>
     </div>
   );
 }
 
-export function Heading({ title, children }: { title: string; children: ReactNode }) {
+export function Heading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div>
       <h2 className="text-[26px] leading-tight font-bold text-balance wide:text-4xl">{title}</h2>
-      <p className="mt-2.5 text-pretty text-muted">{children}</p>
+      {children && <p className="mt-2.5 text-pretty text-muted">{children}</p>}
     </div>
   );
 }

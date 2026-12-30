@@ -24,7 +24,7 @@ export function CoreClasses({ db, search, areaId }: CoreClassesProps) {
         <ShareButton />
       </div>
       <p className="mt-2 text-pretty text-muted">
-        Every major needs some from each area. These are from the{" "}
+        From the{" "}
         <a
           href={CORE_CATALOG.url}
           target="_blank"
@@ -33,7 +33,7 @@ export function CoreClasses({ db, search, areaId }: CoreClassesProps) {
         >
           {CORE_CATALOG.year} catalog
         </a>
-        , so check yours if you started in another year.
+        . Check yours if you started in another year.
       </p>
       <nav aria-label="Core areas" className="mt-6">
         <ul className="no-scrollbar flex gap-2 max-wide:-mx-4 max-wide:overflow-x-auto max-wide:px-4 wide:flex-wrap">

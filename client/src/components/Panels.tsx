@@ -205,7 +205,7 @@ function overviewItems(stats: Stats, sections: Grades[]): StatItem[] {
     {
       label: "Class size",
       value: formatCount(typicalClassSize(sections) ?? 0),
-      explain: "Students in a typical section: half are bigger, half are smaller.",
+      explain: "Students in a typical section.",
     },
   ];
 }
@@ -348,7 +348,7 @@ export function ComparePanel({
 
   return (
     <Panel
-      title={groups.length > 1 ? `Compare (${groups.length})` : "Pick one more"}
+      title={`Compare (${groups.length})`}
       options={
         <>
           {atTop}

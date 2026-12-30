@@ -1,11 +1,6 @@
-import { LETTER_GRADES } from "@utd-grades/db";
-import { FEW_RATINGS, FEW_STUDENTS, type RankedGroup } from "./rank";
-import { aggregate, formatPercent } from "./stats";
-
-/** Their rating, if there are enough to mean something. */
-function reviewed({ rating }: RankedGroup) {
-  return rating?.quality_rating && (rating.ratings_count ?? 0) >= FEW_RATINGS ? rating : null;
-}
+import { LETTER_GRADES, type Semester } from "@utd-grades/db";
+import { FEW_STUDENTS, type RankedGroup } from "./rank";
+import { aggregate, formatGpa, formatPercent, semesterIndex, semesterLabel } from "./stats";
 
 /** The least a bar can take up, with the space around it, to still be easy to read. */
 const NARROWEST = 13;
@@ -40,15 +35,10 @@ const NOTABLE_RATIO = 1.5;
 /** For a grade that one gives a lot more than the others: how many students, times and percentage points. */
 const UNUSUAL = { count: 10, ratio: 2, points: 0.06 };
 
-const ordinals = new Intl.PluralRules("en-US", { type: "ordinal" });
-const SUFFIXES: Partial<Record<Intl.LDMLPluralRule, string>> = { one: "st", two: "nd", few: "rd" };
-
-/** Like "highest", "2nd highest" or "lowest". */
-export function describePlace(place: number, total: number, high: string, low: string): string {
-  if (place === 1) return high;
-  if (place === total) return low;
-  return `${place}${SUFFIXES[ordinals.select(place)] ?? "th"} ${high}`;
-}
+/** For how someone's classes changed: how many semesters are recent, out of three a year, and how much has to change. */
+const LATELY = { semesters: 3, points: 0.3 };
+/** For someone whose classes differ a lot: how many, with how many grades each, and by how much. */
+const UNEVEN = { sections: 4, grades: 20, points: 1 };
 
 /** About how many times more common a grade is than usual. The extra keeps it sensible if it's usually never given. */
 const surprise = ({ share, usual }: { share: number; usual: number }) => share / (usual + 0.01);
@@ -105,28 +95,50 @@ export function findStandouts(
     );
   }
 
-  const rated = solid.filter((g) => reviewed(g) && g.stats.mean !== null);
-  if (rated.length >= 3) {
-    const place = (group: RankedGroup, get: (g: RankedGroup) => number) =>
-      1 + rated.filter((g) => get(g) > get(group)).length;
-    const [odd] = rated
-      .map((group) => ({
-        group,
-        gpa: place(group, (g) => g.stats.mean!),
-        reviews: place(group, (g) => g.rating!.quality_rating!),
-      }))
-      .sort((x, y) => Math.abs(y.gpa - y.reviews) - Math.abs(x.gpa - x.reviews));
-    if (Math.abs(odd!.gpa - odd!.reviews) >= Math.max(2, rated.length / 2)) {
-      const { group, gpa, reviews } = odd!;
-      facts.push(
-        `Out of these ${rated.length}, ${group.title} has the ${describePlace(
-          gpa,
-          rated.length,
-          "highest",
-          "lowest"
-        )} GPA but the ${describePlace(reviews, rated.length, "best", "worst")} reviews.`
-      );
+  const change = findChange(solid, everyone);
+  if (change) {
+    const { title, since, now, before } = change;
+    facts.push(
+      `Since ${since}, the GPA ${at} ${title} is ${formatGpa(now)}. Before that, it was ${formatGpa(before)}.`
+    );
+  } else {
+    const uneven = findUneven(solid);
+    if (uneven) {
+      const { title, low, high } = uneven;
+      facts.push(`Classes ${at} ${title} vary a lot, from a ${formatGpa(low)} GPA to ${formatGpa(high)}.`);
     }
   }
   return facts;
+}
+
+/** Whose classes changed the most in the last year with grades. */
+function findChange(groups: RankedGroup[], everyone: RankedGroup[]) {
+  const semesters = everyone.flatMap((g) => g.sections.map((s) => s.semester));
+  const newest = Math.max(...semesters.map(semesterIndex));
+  const isRecent = (semester: Semester) => semesterIndex(semester) > newest - LATELY.semesters;
+  return groups
+    .flatMap(({ title, sections }) => {
+      const recent = sections.filter((s) => isRecent(s.semester));
+      const [now, before] = [aggregate(recent), aggregate(sections.filter((s) => !isRecent(s.semester)))];
+      if (now.graded < FEW_STUDENTS || before.graded < FEW_STUDENTS) return [];
+      const first = recent.reduce((a, b) => (semesterIndex(b.semester) < semesterIndex(a.semester) ? b : a));
+      return [{ title, since: semesterLabel(first.semester), now: now.mean!, before: before.mean! }];
+    })
+    .filter(({ now, before }) => Math.abs(now - before) >= LATELY.points)
+    .sort((a, b) => Math.abs(b.now - b.before) - Math.abs(a.now - a.before))[0];
+}
+
+/** Whose classes differ the most from each other. */
+function findUneven(groups: RankedGroup[]) {
+  return groups
+    .flatMap(({ title, sections }) => {
+      const means = sections
+        .map((s) => aggregate([s]))
+        .filter((stats) => stats.graded >= UNEVEN.grades)
+        .map((stats) => stats.mean!);
+      if (means.length < UNEVEN.sections) return [];
+      return [{ title, low: Math.min(...means), high: Math.max(...means) }];
+    })
+    .filter(({ low, high }) => high - low >= UNEVEN.points)
+    .sort((a, b) => b.high - b.low - (a.high - a.low))[0];
 }

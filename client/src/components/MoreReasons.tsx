@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
-import { TO_COMPARE_SHOWN, TO_TRY_SHOWN, type OutOf100, type Pitch, type SameClass } from "@/lib/pitch";
+import { TO_COMPARE_SHOWN, TO_TRY_SHOWN, TOTALS, type OutOf100, type Pitch, type SameClass } from "@/lib/pitch";
 import { formatCount, formatGpa } from "@/lib/stats";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Plus } from "lucide-react";
@@ -35,43 +35,39 @@ const SUBJECTS = [
 const QUESTIONS = [
   {
     question: "Where do the grades come from?",
-    answer: "From UT Dallas. For each section, they show how many students got each grade.",
+    answer: `From UT Dallas, going back to ${TOTALS.since}.`,
   },
   {
     question: "When are new grades added?",
-    answer: "Once we receive them, which is usually a few months after the semester ends.",
+    answer: "Usually a few months after the semester ends.",
   },
   {
     question: "Why can't I find my class?",
     answer:
-      "Classes with only a few students are left out, because privacy rules (FERPA) keep their grades from being shared.",
+      "Grades from very small classes aren't shared, because of privacy rules (FERPA).",
   },
   {
     question: "Can I pick a semester?",
     answer:
-      "Yes. Once the schedule is out, you can see who's teaching next semester, though that can still change. Or pick a past one to only see the grades from then.",
+      "Yes, any past one, or next semester once the schedule is out. Who's teaching can still change.",
   },
   {
     question: "How does best match work?",
     answer:
-      "It ranks professors by the things you pick, like grades or reviews. Whoever teaches next semester comes first, and small samples count for less.",
+      "It ranks professors by what you pick, like grades or reviews. Whoever teaches next semester comes first, and small samples count for less.",
   },
   {
     question: "Where do the professor ratings come from?",
     answer:
-      "From Rate My Professors. We match professors by name, so a rating can be missing if the names don't line up.",
+      "From Rate My Professors, matched by name. One can be missing if the names don't line up.",
   },
   {
     question: "Do withdrawals count toward the mean GPA?",
-    answer: "No, only letter grades do. Withdrawals are shown separately.",
-  },
-  {
-    question: "Does it cost anything?",
-    answer: "No. It's free, and you don't need an account.",
+    answer: "No, only letter grades do.",
   },
   {
     question: "What if I find a mistake?",
-    answer: "Let us know by opening an issue on GitHub. The link is at the bottom of the page.",
+    answer: "Open an issue on GitHub. The link is at the bottom of the page.",
   },
 ];
 
@@ -122,7 +118,7 @@ function Questions() {
   const wide = useMediaQuery(WIDE_QUERY);
   if (wide) {
     return (
-      <dl className="mt-12 grid grid-cols-3 gap-x-14 gap-y-12">
+      <dl className="mt-12 grid grid-cols-4 gap-x-10 gap-y-12">
         {QUESTIONS.map(({ question, answer }) => (
           <div key={question}>
             <dt className="text-lg leading-snug font-bold text-balance">{question}</dt>
@@ -268,9 +264,7 @@ function WholeClass({ classes }: { classes: OutOf100[] | null }) {
       )}
     >
       <div className="flex flex-col">
-        <Heading title="Don't just ask one friend">
-          They can tell you how it went for them. Pick a class to see how it went for everyone.
-        </Heading>
+        <Heading title="Don't just ask one friend">They can only tell you how it went for them.</Heading>
         <ClassPicker classes={classes} count={TO_TRY_SHOWN} picked={picked} onPick={setPicked} />
       </div>
       <div ref={panel} aria-live="polite">

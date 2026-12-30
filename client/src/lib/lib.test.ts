@@ -1,10 +1,10 @@
-import { GradesDatabase } from "@utd-grades/db";
+import { GradesDatabase, type Grades } from "@utd-grades/db";
 import { describeLink, replacePreviewTags } from "../linkPreview/describe";
 import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
 import { CORE_AREAS, getCoreCourses } from "./core";
-import { describePlace, findStandouts, fitGrades, sortByBest } from "./compare";
+import { findStandouts, fitGrades, sortByBest } from "./compare";
 import { groupCourses, groupProfessors, groupsOf, newestFirst, newestHeading, newestSemester, pastSemesters, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
@@ -556,21 +556,6 @@ describe("comparing", () => {
   const named = (groups: ReturnType<typeof ranked>, ...names: string[]) =>
     names.map((name) => groups.find((g) => g.title.endsWith(name))!);
 
-  test("places are written the way people say them", () => {
-    const say = (place: number) => describePlace(place, 30, "highest", "lowest");
-    expect([1, 2, 3, 11, 12, 21, 22, 23, 30].map(say)).toEqual([
-      "highest",
-      "2nd highest",
-      "3rd highest",
-      "11th highest",
-      "12th highest",
-      "21st highest",
-      "22nd highest",
-      "23rd highest",
-      "lowest",
-    ]);
-  });
-
   test("points out what's unusual, but not from a few students", () => {
     const everyone = ranked("CS 1337");
     const facts = findStandouts(named(everyone, "McMahan", "Willson", "Karrah"), everyone, "professors");
@@ -579,6 +564,20 @@ describe("comparing", () => {
     // Nearly everyone got an A, but there are only 41 of them.
     const few = findStandouts(named(everyone, "Uribe", "McMahan"), everyone, "professors");
     expect(few.join()).not.toContain("Uribe");
+  });
+
+  test("points out who changed lately, or else whose classes differ the most", () => {
+    const everyone = ranked("CS 1337");
+    const [srinivasan] = named(everyone, "Srinivasan");
+    const isRecent = ({ semester }: Grades) => semesterIndex(semester) >= semesterIndex({ season: "Summer", year: 2025 });
+    const mean = (recent: boolean) =>
+      aggregate(srinivasan!.sections.filter((s) => isRecent(s) === recent)).mean!.toFixed(2);
+    expect(findStandouts(named(everyone, "Srinivasan", "Dollinger"), everyone, "professors").at(-1)).toBe(
+      `Since Spring 2026, the GPA with Srimathi Srinivasan is ${mean(true)}. Before that, it was ${mean(false)}.`
+    );
+    expect(findStandouts(named(everyone, "Jason W Smith", "Dollinger"), everyone, "professors").at(-1)).toMatch(
+      /^Classes with Jason W Smith vary a lot, from a \d\.\d\d GPA to \d\.\d\d\.$/
+    );
   });
 });
 
@@ -655,7 +654,7 @@ describe("the semester recap", () => {
     expect(facts.map((f) => [f.label, f.value, f.course?.code])).toEqual([
       ["Highest GPA", "3.96", "CHEM 2233"],
       ["Lowest GPA", "1.86", "MATH 2413"],
-      ["Comeback", "+0.46", "ECON 2301"],
+      ["Most improved", "+0.46", "ECON 2301"],
       ["Most popular", "1,531", "GOVT 2306"],
       ["Most dropped", "10%", "CHEM 1311"],
       ["A+ grades", "1 in 6", undefined],

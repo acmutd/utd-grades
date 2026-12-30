@@ -74,7 +74,7 @@ export function getRecap(db: GradesDatabase): Recap | null {
     color: GRADE_COLORS["F"],
   }));
   add(highest(improved.filter((c) => c.by >= 0.01), (c) => c.by), ({ by, was, stats }) => ({
-    label: "Comeback",
+    label: "Most improved",
     value: `+${by.toFixed(2)}`,
     detail: `From ${formatGpa(was)} to ${formatGpa(stats.mean)} in a year`,
     color: GRADE_COLORS["B"],
