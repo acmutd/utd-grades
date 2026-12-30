@@ -2,7 +2,7 @@ import { Browse } from "@/components/Browse";
 import { CoreClasses } from "@/components/CoreClasses";
 import { GroupsView } from "@/components/GroupsView";
 import { Message, MessagePage } from "@/components/Message";
-import { commonTitle, courseCode, groupCourses, groupProfessors, sharedCourses } from "@/lib/courses";
+import { commonTitle, courseCode, groupCourses, groupProfessors, groupsOf, pastSemesters, sharedCourses } from "@/lib/courses";
 import { useDb } from "@/lib/db";
 import { findRating, groupSectionsByProfessor, newestName } from "@/lib/people";
 import { getSuggestionIndex, suggestClosest } from "@/lib/suggest";
@@ -213,7 +213,7 @@ function Groups({ db, resolution, query }: GroupsProps) {
     const groups = groupCourses(db, sections);
     return {
       title: resolution.name,
-      subtitle: pluralize(groups.length, "course"),
+      subtitle: "",
       sharedWith: [],
       rating,
       groups,
@@ -223,9 +223,22 @@ function Groups({ db, resolution, query }: GroupsProps) {
     };
   }, [db, resolution]);
 
+  const semesters = useMemo(() => pastSemesters(resolution.sections), [resolution]);
+  const semester = semesters.find((label) => label === query.semester) ?? null;
+  const groups = useMemo(
+    () => (semester ? groupsOf(view.groups, semester) : view.groups),
+    [view, semester]
+  );
+  const subtitle = view.noun === "course" ? pluralize(groups.length, "course") : view.subtitle;
+
   return (
     <GroupsView
       {...view}
+      groups={groups}
+      subtitle={[subtitle, semester].filter(Boolean).join(" · ")}
+      semesters={semesters}
+      semester={semester}
+      hasUpcoming={view.groups.some((g) => g.upcoming)}
       query={query}
       upcoming={db.upcomingSemester}
       narrowedTo={resolution.narrowed ? query.search : null}

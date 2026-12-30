@@ -5,7 +5,7 @@ import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
 import { CORE_AREAS, getCoreCourses } from "./core";
 import { describePlace, findStandouts } from "./compare";
-import { groupCourses, groupProfessors, sharedCourses } from "./courses";
+import { groupCourses, groupProfessors, groupsOf, pastSemesters, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
@@ -25,7 +25,6 @@ import {
   filterRows,
   parseResultsQuery,
   parseSearchString,
-  sectionRow,
   sortQuery,
   sortValue,
   sortRows,
@@ -291,21 +290,34 @@ describe("results query", () => {
       expect(sorted.slice(0, graded.length)).toEqual(graded);
     }
   });
+
+  test("goes back to the usual sort for ones that are gone", () => {
+    expect(sortValue({ search: "", sortField: "recent" }, true)).toBe("match");
+    expect(sortValue({ search: "", sortField: "match" })).toBe("mean");
+    expect(sortQuery("match", true)).toEqual({ sortField: undefined, sortDirection: undefined });
+    expect(sortQuery("mean-ASC", true)).toEqual({ sortField: "mean", sortDirection: "ASC" });
+  });
 });
 
-describe("sections view", () => {
-  test("lists newest first, and can be sorted and filtered", () => {
-    const rows = resolve("CS 3345", "course").sections.filter((s) => s.totalStudents > 0).map(sectionRow);
-    const query = { search: "", view: "sections" } as const;
-    expect(sortValue(query)).toBe("recent");
-    const recent = sortRows(rows, query);
-    expect(recent[0]!.section.semester).toEqual({ season: "Spring", year: 2026 });
-    expect(recent.map((r) => r.recency)).toEqual(recent.map((r) => r.recency!).toSorted((a, b) => b - a));
+describe("past semesters", () => {
+  test("only have the grades from then", () => {
+    const { sections } = resolve("CS 3345", "course");
+    const semesters = pastSemesters(sections);
+    expect(semesters[0]).toBe("Spring 2026");
+    const all = groupProfessors(db, sections);
+    const total = (groups: typeof all) => groups.reduce((sum, g) => sum + g.stats.students, 0);
+    const each = semesters.map((semester) => groupsOf(all, semester));
+    expect(each.every((groups) => groups.length > 0)).toBe(true);
+    expect(each.reduce((sum, groups) => sum + total(groups), 0)).toBe(total(all));
+    expect(new Set(each[0]!.flatMap((g) => g.sections.map((s) => s.semester.year)))).toEqual(new Set([2026]));
+  });
 
-    const byMean = { ...query, ...sortQuery("mean", query) };
-    expect(byMean.sortField).toBe("mean");
-    const best = sortRows(rows, byMean);
-    expect(best[0]!.stats.mean).toBe(Math.max(...rows.map((r) => r.stats.mean ?? 0)));
+  test("are in the URL", () => {
+    const url = "?search=CS+3345&semester=Spring+2026";
+    const query = parseResultsQuery(parseSearchString(url));
+    expect(query).toEqual({ search: "CS 3345", semester: "Spring 2026" });
+    expect(stringifySearch(query)).toBe(url);
+    expect(parseResultsQuery({ search: "CS 3345", semester: "soon", view: "sections" })).toEqual({ search: "CS 3345" });
   });
 });
 

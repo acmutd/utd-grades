@@ -70,7 +70,7 @@ export function readShared(name: string): string | null | undefined {
 
 /** Which list is on the page. */
 const describeList = (params: URLSearchParams) =>
-  ["search", "who", "area", "view", "nextSem"].map((name) => params.get(name) ?? "").join("|");
+  ["search", "who", "area", "semester", "nextSem"].map((name) => params.get(name) ?? "").join("|");
 
 /** Like readShared, for what's only about the list that was shared, like its page. */
 export const readSharedList = (name: string) =>

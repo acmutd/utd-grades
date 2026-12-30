@@ -124,11 +124,8 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
       search: (current: Partial<ResultsQuery>) => ({
         search: search.trim(),
         who,
-        view: current.view,
         sortField: current.sortField,
         sortDirection: current.sortDirection,
-        filterField: current.filterField,
-        filterMinValue: current.filterMinValue,
         nextSem: current.nextSem,
       }),
     });

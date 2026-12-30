@@ -1,14 +1,16 @@
 import { cn } from "@/lib/cn";
 import { Check, ChevronDown } from "lucide-react";
 import { Select as Primitive } from "radix-ui";
+import { Fragment } from "react";
 
 interface SelectProps {
-  value: string;
-  onValueChange: (value: string) => void;
-  options: { value: string; label: string }[];
+  "value": string;
+  "onValueChange": (value: string) => void;
+  /** A divided one has a line above it. */
+  "options": { value: string; label: string; divided?: boolean }[];
   "aria-label": string;
   /** For settings of a chart, on top of a card. */
-  small?: boolean;
+  "small"?: boolean;
 }
 
 export function Select({ value, onValueChange, options, small = false, ...props }: SelectProps) {
@@ -33,20 +35,22 @@ export function Select({ value, onValueChange, options, small = false, ...props 
         <Primitive.Content
           position="popper"
           sideOffset={6}
-          className="z-50 origin-(--radix-select-content-transform-origin) animate-pop-in data-[state=closed]:animate-pop-out max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden rounded-2xl border border-line bg-card p-1.5 shadow-xl"
+          className="z-50 origin-(--radix-select-content-transform-origin) animate-pop-in data-[state=closed]:animate-pop-out max-h-[min(26rem,var(--radix-select-content-available-height))] min-w-(--radix-select-trigger-width) overflow-hidden rounded-2xl border border-line bg-card p-1.5 shadow-xl"
         >
           <Primitive.Viewport>
             {options.map((option) => (
-              <Primitive.Item
-                key={option.value}
-                value={option.value}
-                className="flex min-h-10 cursor-pointer items-center justify-between gap-4 rounded-xl px-3 outline-none data-highlighted:bg-raised"
-              >
-                <Primitive.ItemText>{option.label}</Primitive.ItemText>
-                <Primitive.ItemIndicator>
-                  <Check className="size-4" aria-hidden />
-                </Primitive.ItemIndicator>
-              </Primitive.Item>
+              <Fragment key={option.value}>
+                {option.divided && <Primitive.Separator className="mx-3 my-1.5 h-px bg-line" />}
+                <Primitive.Item
+                  value={option.value}
+                  className="flex min-h-10 cursor-pointer items-center justify-between gap-4 rounded-xl px-3 outline-none data-highlighted:bg-raised"
+                >
+                  <Primitive.ItemText>{option.label}</Primitive.ItemText>
+                  <Primitive.ItemIndicator>
+                    <Check className="size-4" aria-hidden />
+                  </Primitive.ItemIndicator>
+                </Primitive.Item>
+              </Fragment>
             ))}
           </Primitive.Viewport>
         </Primitive.Content>

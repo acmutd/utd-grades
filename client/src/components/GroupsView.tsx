@@ -3,8 +3,6 @@ import type { Group } from "@/lib/courses";
 import {
   combinedStats,
   filterRows,
-  MEDIAN_FILTERS,
-  sectionRow,
   sortRows,
   sortOptions,
   sortQuery,
@@ -39,13 +37,11 @@ import { GroupHeader, GroupRow } from "./GroupRow";
 import { OverviewCard } from "./OverviewCard";
 import { ComparePanel, DetailPanel, PanelHeading } from "./Panels";
 import { SectionRows } from "./SectionRows";
-import { SectionsList } from "./SectionsList";
 import { RelatedLinks, type RelatedItem } from "./RelatedLinks";
 import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
-import { OptionRow, Options, OptionSwitch } from "./ui/options";
+import { Options, OptionSwitch } from "./ui/options";
 import { Pager, usePager } from "./ui/pager";
-import { Segmented } from "./ui/segmented";
 import { Select } from "./ui/select";
 import { IconButton } from "./ui/icon-button";
 import { Sheet } from "./ui/sheet";
@@ -53,6 +49,9 @@ import { Sheet } from "./ui/sheet";
 /** How many names fit in the bar at the bottom, on phones. */
 const NAMES_SHOWN = 3;
 const PER_PAGE = 10;
+/** What the list can be of, besides a past semester. */
+const NEXT = "next";
+const ALL = "all";
 /** What shared links call what's open on top of the page, on phones. */
 const PANEL = "panel";
 
@@ -69,6 +68,11 @@ interface GroupsViewProps {
   /** The row to start on, unless the URL says otherwise. */
   defaultPick: string | null;
   upcoming: Semester | null;
+  /** Whether anything here is on next semester's schedule. */
+  hasUpcoming: boolean;
+  /** Past semesters with grades, newest first, and the one that everything on the page is about. Null for all. */
+  semesters: string[];
+  semester: string | null;
   /** The search, if it only matched some of the sections. */
   narrowedTo: string | null;
   query: ResultsQuery;
@@ -78,6 +82,7 @@ interface GroupsViewProps {
 /** A course and its professors, or a professor and their courses. */
 export function GroupsView(props: GroupsViewProps) {
   const { title, subtitle, sharedWith, rating, noun, defaultPick, upcoming, narrowedTo, query, related } = props;
+  const { hasUpcoming, semesters, semester } = props;
   const db = useDb();
   const missing = useMemo(() => new Set(db.getSemestersWithoutWithdrawals().map(semesterIndex)), [db]);
   // Professors are there to choose between, a professor's courses aren't.
@@ -123,27 +128,15 @@ export function GroupsView(props: GroupsViewProps) {
     [groups, upcomingOnly, query, ranked]
   );
 
-  // The other way to list them: every section, one by one.
-  const listsSections = query.view === "sections";
-  const sectionsOfUpcoming = listsSections && upcomingCount > 0 && query.nextSem === "1";
-  const allRows = useMemo(() => groups.flatMap((g) => g.sections.map(sectionRow)), [groups]);
-  const rows = useMemo(() => {
-    if (!listsSections) return [];
-    const own = sectionsOfUpcoming
-      ? groups.filter((g) => g.upcoming).flatMap((g) => g.sections.map(sectionRow))
-      : allRows;
-    return sortRows(filterRows(own, query), query);
-  }, [listsSections, sectionsOfUpcoming, groups, allRows, query]);
-
-  const total = listsSections ? allRows.length : upcomingOnly ? upcomingCount : groups.length;
-  const shownCount = listsSections ? rows.length : shown.length;
+  // Only older links have a filter.
+  const total = upcomingOnly ? upcomingCount : groups.length;
 
   // Sections of a row that was linked to or picked from start out visible.
   const [expanded, setExpanded] = useSharedState("open", section ? picked!.key : null);
   const [compareOpen, setCompareOpen] = usePanel("compare");
   // On phones, ticking professors to compare is a mode, so that rows only do one thing at a time.
   const [startedPicking, setPicking] = useState(false);
-  const picking = !wide && !listsSections && (startedPicking || compared.length > 0);
+  const picking = !wide && (startedPicking || compared.length > 0);
   const [overviewOpen, setOverviewOpen] = usePanel("overview");
   // On phones, whoever opens a shared comparison should see it, and not only who's ticked.
   const listOnly = compared.length > 0 && !compareOpen;
@@ -168,13 +161,7 @@ export function GroupsView(props: GroupsViewProps) {
     });
   }
 
-  const frozenNextSem = listsSections
-    ? query.nextSem
-    : upcomingCount > 0
-    ? upcomingOnly
-      ? "1"
-      : "0"
-    : undefined;
+  const frozenNextSem = upcomingCount > 0 ? (upcomingOnly ? "1" : "0") : undefined;
 
   const select = (changes: Pick<ResultsQuery, "pick" | "sectionId">) =>
     // Keep the list as it is, rather than letting it follow what's selected.
@@ -217,15 +204,19 @@ export function GroupsView(props: GroupsViewProps) {
     );
   }
 
-  const clearFilters = () =>
+  const showSemester = (value: string) =>
     update(
       {
-        filterField: undefined,
-        filterMinValue: undefined,
-        ...(listsSections && { nextSem: undefined }),
+        semester: semesters.includes(value) ? value : undefined,
+        nextSem: value === NEXT ? "1" : value === ALL && hasUpcoming ? "0" : undefined,
+        // The section may not be from then, but whoever taught it can still be there.
+        ...(section && { sectionId: undefined, pick: picked!.key }),
       },
       true
     );
+
+  const clearFilter = () =>
+    update({ filterField: undefined, filterMinValue: undefined }, true);
 
   useArrowKeys((step) => {
     // If focus is on the selected row, it moves along with the selection.
@@ -234,12 +225,6 @@ export function GroupsView(props: GroupsViewProps) {
         const pressed = document.querySelectorAll<HTMLElement>("[aria-pressed=true]");
         pressed[pressed.length - 1]?.focus();
       }, 50);
-    }
-    if (listsSections) {
-      const index = rows.findIndex((r) => r.section.id === query.sectionId);
-      const next = index === -1 ? rows[step === 1 ? 0 : rows.length - 1] : rows[index + step];
-      if (next) select({ sectionId: next.section.id });
-      return;
     }
     if (section) {
       const { sections } = picked!;
@@ -417,111 +402,81 @@ export function GroupsView(props: GroupsViewProps) {
 
       <div className="grid items-start gap-7 wide:grid-cols-2 wide:gap-10">
         <section aria-label={`${noun}s`} className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-            <Segmented
-              aria-label="What to list"
-              value={listsSections ? "sections" : upcomingOnly ? "1" : "0"}
-              onValueChange={(value) =>
-                update(
-                  value === "sections"
-                    ? { view: "sections", nextSem: undefined, compare: undefined }
-                    : { view: undefined, nextSem: value as "0" | "1" },
-                  true
-                )
-              }
-              options={[
-                ...(upcomingCount > 0 && upcoming
-                  ? [{ value: "1", label: `${semesterLabel(upcoming)} (${upcomingCount})` }]
-                  : []),
-                {
-                  value: "0",
-                  label: `${upcomingCount > 0 ? "All" : noun === "professor" ? "Professors" : "Courses"} (${
-                    groups.length
-                  })`,
-                },
-                { value: "sections", label: `Sections (${allRows.length})` },
-              ]}
-            />
-            <div className="flex gap-2 max-wide:w-full">
-              <Select
-                aria-label="Sort by"
-                value={sort}
-                onValueChange={(value) => update(sortQuery(value, query, ranked), true)}
-                options={sortOptions(query, hasRatings, ranked)}
-              />
-              {!wide && !listsSections && shown.filter((g) => g.stats.graded > 0).length > 1 && (
-                <button
-                  type="button"
-                  aria-pressed={picking}
-                  onClick={() => (picking ? close() : setPicking(true))}
-                  className={cn(
-                    "relative mr-auto flex h-11 items-center gap-2 rounded-full border px-4",
-                    picking ? "border-fg bg-fg font-semibold text-bg" : "border-line"
-                  )}
-                >
-                  <ArrowLeftRight className="size-4" aria-hidden />
-                  {/* The smallest phones only have room for the icon. */}
-                  <span className="max-[359px]:sr-only">Compare</span>
-                </button>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+            <div className="flex items-center gap-3">
+              {(hasUpcoming || semesters.length > 1) && (
+                <Select
+                  aria-label="Semester"
+                  value={semester ?? (upcomingOnly ? NEXT : ALL)}
+                  onValueChange={showSemester}
+                  options={[
+                    ...(hasUpcoming && upcoming
+                      ? [{ value: NEXT, label: `Teaching ${semesterLabel(upcoming)}` }]
+                      : []),
+                    { value: ALL, label: "All semesters" },
+                    ...semesters.map((label, i) => ({ value: label, label, divided: i === 0 })),
+                  ]}
+                />
               )}
-              <Options filter aria-label="Filters" active={shownCount < total}>
-                <OptionRow label="Median">
-                  <Select
-                    small
-                    aria-label="Filter by median grade"
-                    value={query.filterField === "median" ? String(query.filterMinValue) : "any"}
-                    onValueChange={(value) =>
-                      update(
-                        value === "any"
-                          ? { filterField: undefined, filterMinValue: undefined }
-                          : { filterField: "median", filterMinValue: Number(value) },
-                        true
-                      )
-                    }
-                    options={[{ value: "any", label: "Any" }, ...MEDIAN_FILTERS]}
-                  />
-                </OptionRow>
-                {listsSections && upcomingCount > 0 && upcoming && (
-                  <OptionSwitch
-                    label={`Only ${semesterLabel(upcoming)} ${noun}s`}
-                    on={sectionsOfUpcoming}
-                    onChange={(on) => update({ nextSem: on ? "1" : undefined }, true)}
-                  />
-                )}
-              </Options>
+              <p role="status" className="text-muted max-wide:hidden">
+                {pluralize(shown.length, noun)}
+              </p>
             </div>
+            {!wide && shown.filter((g) => g.stats.graded > 0).length > 1 && (
+              <button
+                type="button"
+                aria-pressed={picking}
+                onClick={() => (picking ? close() : setPicking(true))}
+                className={cn(
+                  "relative flex h-11 items-center gap-2 rounded-full border px-4",
+                  picking ? "border-fg bg-fg font-semibold text-bg" : "border-line"
+                )}
+              >
+                <ArrowLeftRight className="size-4" aria-hidden />
+                {/* The smallest phones only have room for the icon. */}
+                <span className="max-[374px]:sr-only">Compare</span>
+              </button>
+            )}
           </div>
-          {sort === "match" && !listsSections && shown.length > 1 && (
-            <p className="mb-3 text-sm text-muted">
-              {rankedBy.length > 0 && `Ranked by ${new Intl.ListFormat("en-US").format(rankedBy)}. `}
-              <Options text="Change" aria-label="Change what Best match looks at">
-                {canRankBy.map(({ key, label }) => (
-                  <OptionSwitch
-                    key={key}
-                    label={label}
-                    on={priorities.has(key)}
-                    onChange={(on) => setPriority(key, on)}
-                  />
-                ))}
-              </Options>
-            </p>
-          )}
-          {shownCount < total && (
+          <div className="mb-3 flex items-center gap-2 text-sm">
+            <span aria-hidden className="shrink-0 text-muted max-wide:hidden">
+              Sort by
+            </span>
+            <Select
+              small
+              aria-label="Sort by"
+              value={sort}
+              onValueChange={(value) => update(sortQuery(value, ranked), true)}
+              options={sortOptions(hasRatings, ranked)}
+            />
+            {sort === "match" && (
+              <p className="min-w-0 text-muted">
+                <span className="max-[374px]:hidden">by </span>
+                <Options
+                  text={rankedBy.length > 0 ? new Intl.ListFormat("en-US").format(rankedBy) : "nothing yet"}
+                  aria-label="Change what Best match is based on"
+                >
+                  {canRankBy.map(({ key, label }) => (
+                    <OptionSwitch
+                      key={key}
+                      label={label}
+                      on={priorities.has(key)}
+                      onChange={(on) => setPriority(key, on)}
+                    />
+                  ))}
+                </Options>
+              </p>
+            )}
+          </div>
+          {shown.length < total && (
             <p role="status" className="mb-3 text-sm text-muted">
-              Showing {shownCount} of {pluralize(total, listsSections ? "section" : noun)}.{" "}
-              <button type="button" className="text-link underline underline-offset-4" onClick={clearFilters}>
-                Clear filters
+              Showing {shown.length} of {pluralize(total, noun)}.{" "}
+              <button type="button" className="text-link underline underline-offset-4" onClick={clearFilter}>
+                Clear filter
               </button>
             </p>
           )}
-          {listsSections && rows.length > 0 ? (
-            <SectionsList
-              rows={rows}
-              selectedId={section?.id}
-              describeBy={noun === "professor" ? "professor" : "course"}
-              onSelect={(id) => (id === section?.id ? close() : select({ sectionId: id }))}
-            />
-          ) : !listsSections && shown.length > 0 ? (
+          {shown.length > 0 ? (
             <>
               <GroupHeader
                 rated={hasRatings}
@@ -564,7 +519,7 @@ export function GroupsView(props: GroupsViewProps) {
             </>
           ) : (
             <p className="border-t border-line py-8 text-muted">
-              No {listsSections ? "section" : noun}s match that filter.
+              No {noun}s match that filter.
             </p>
           )}
         </section>

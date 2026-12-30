@@ -1,6 +1,6 @@
 import type { Grades, GradesDatabase, RMPInstructor, Semester } from "@utd-grades/db";
 import { findRating, getProfessorSections, groupSectionsByProfessor, newestName } from "./people";
-import { aggregate, compareRecency, semesterIndex, type Stats } from "./stats";
+import { aggregate, compareRecency, semesterIndex, semesterLabel, type Stats } from "./stats";
 import { groupBy } from "./groupBy";
 
 export function courseCode(s: Pick<Grades, "subject" | "catalogNumber">): string {
@@ -66,6 +66,22 @@ function makeGroup(
     sectionIds: new Set(all.map((s) => s.id)),
     ...details,
   };
+}
+
+/** Semesters that have grades, newest first. */
+export function pastSemesters(sections: Grades[]): string[] {
+  const graded = sections.filter((s) => s.totalStudents > 0).sort(compareRecency);
+  return [...new Set(graded.map((s) => semesterLabel(s.semester)))];
+}
+
+/** Only what was taught in one past semester. */
+export function groupsOf(groups: Group[], semester: string): Group[] {
+  return groups.flatMap((group) => {
+    const sections = group.sections.filter((s) => semesterLabel(s.semester) === semester);
+    if (sections.length === 0) return [];
+    const sectionIds = new Set(sections.map((s) => s.id));
+    return [{ ...group, upcoming: false, elsewhere: null, sections, sectionIds, stats: aggregate(sections) }];
+  });
 }
 
 const hasContent = (group: Group) => group.sections.length > 0 || group.upcoming;

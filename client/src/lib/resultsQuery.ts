@@ -1,8 +1,8 @@
 import { LETTER_GRADES } from "@utd-grades/db";
-import type { Grades, LetterGrade } from "@utd-grades/db";
+import type { LetterGrade } from "@utd-grades/db";
 import { CORE_AREAS } from "./core";
 import type { Group } from "./courses";
-import { aggregate, semesterIndex } from "./stats";
+import { aggregate } from "./stats";
 
 /**
  * The results page's URL. The names of the sort, filter and section parameters predate this version of the app, so
@@ -17,8 +17,8 @@ export interface ResultsQuery {
   sectionId?: number;
   /** Keys of the rows being compared, separated by commas. */
   compare?: string;
-  /** Lists every section, instead of grouping them. */
-  view?: "sections";
+  /** A past semester, like "Spring 2026", to only show the grades from then. */
+  semester?: string;
   sortField?: string;
   sortDirection?: "ASC";
   filterField?: "mean" | "median";
@@ -46,7 +46,7 @@ export function parseResultsQuery(query: Record<string, unknown>): ResultsQuery 
   if (text("pick")) result.pick = text("pick")!;
   if (Number.isInteger(sectionId)) result.sectionId = sectionId;
   if (text("compare")) result.compare = text("compare")!;
-  if (text("view") === "sections") result.view = "sections";
+  if (/^(Spring|Summer|Fall) \d{4}$/.test(text("semester") ?? "")) result.semester = text("semester")!;
   if (SORT_FIELDS.has(text("sortField") ?? "")) result.sortField = text("sortField")!;
   if (text("sortDirection") === "ASC") result.sortDirection = "ASC";
   if ((filterField === "mean" || filterField === "median") && Number.isFinite(filterMinValue)) {
@@ -81,20 +81,6 @@ interface Row {
   a?: number | null;
   dfw?: number | null;
   match?: number | null;
-  recency?: number;
-}
-
-export interface SectionRow extends Row {
-  section: Grades;
-}
-
-export function sectionRow(section: Grades): SectionRow {
-  return {
-    title: section.section,
-    stats: { ...section.stats, students: section.totalStudents },
-    recency: semesterIndex(section.semester),
-    section,
-  };
 }
 
 /** Position from F = 0 to A+ = 12, so that A+ and A stay distinct even though both are worth 4.0. */
@@ -112,7 +98,6 @@ const SORT_VALUES: Record<string, (row: Row) => number | null> = {
   median: medianRank,
   rating: (g) => g.rating?.quality_rating || null,
   students: (g) => g.stats.students,
-  recent: (g) => g.recency ?? null,
   name: () => null, // ties are broken by name
 };
 const SORT_FIELDS = new Set(Object.keys(SORT_VALUES));
@@ -124,7 +109,6 @@ export interface SortOption {
 
 const SORT_OPTIONS: SortOption[] = [
   { value: "match", label: "Best match" },
-  { value: "recent", label: "Newest first" },
   { value: "mean", label: "Highest GPA" },
   { value: "mean-ASC", label: "Lowest GPA" },
   { value: "a", label: "Most A's" },
@@ -138,42 +122,31 @@ const SORT_OPTIONS: SortOption[] = [
 ];
 
 /** `ranked` is for lists of professors to choose from, which can be sorted by how well they match. */
-export function sortOptions({ view }: ResultsQuery, hasRatings: boolean, ranked = false): SortOption[] {
-  const hidden =
-    view === "sections"
-      ? ["match", "a", "dfw", "rating", "easy", "name"]
-      : ["recent", ...(ranked ? [] : ["match"]), ...(hasRatings ? [] : ["rating", "easy"])];
+export function sortOptions(hasRatings: boolean, ranked = false): SortOption[] {
+  const hidden = [...(ranked ? [] : ["match"]), ...(hasRatings ? [] : ["rating", "easy"])];
   return SORT_OPTIONS.filter((o) => !hidden.includes(o.value));
 }
 
-const defaultSort = ({ view }: ResultsQuery, ranked: boolean) =>
-  view === "sections" ? "recent" : ranked ? "match" : "mean";
+const defaultSort = (ranked: boolean) => (ranked ? "match" : "mean");
 
-/** The chosen sort, or the default if the view doesn't have it. */
+/** The chosen sort, or the default if the list doesn't have it. */
 export function sortValue(query: ResultsQuery, ranked = false): string {
   const { sortField, sortDirection } = query;
-  const options = sortOptions(query, true, ranked).map((o) => o.value);
+  const options = sortOptions(true, ranked).map((o) => o.value);
   const value = `${sortField}${sortDirection ? `-${sortDirection}` : ""}`;
-  return [value, sortField].find((v) => v !== undefined && options.includes(v)) ?? defaultSort(query, ranked);
+  return [value, sortField].find((v) => v !== undefined && options.includes(v)) ?? defaultSort(ranked);
 }
 
 export function sortQuery(
   value: string,
-  query: ResultsQuery,
   ranked = false
 ): Pick<ResultsQuery, "sortField" | "sortDirection"> {
   const [field, direction] = value.split("-");
   return {
-    sortField: value === defaultSort(query, ranked) ? undefined : field,
+    sortField: value === defaultSort(ranked) ? undefined : field,
     sortDirection: direction ? "ASC" : undefined,
   };
 }
-
-/** "F or higher" would filter nothing, so it's left out. */
-export const MEDIAN_FILTERS = LETTER_GRADES.filter((grade) => grade !== "F").map((grade) => ({
-  value: String(LETTER_GRADES.length - 1 - LETTER_GRADES.indexOf(grade)),
-  label: `${grade} or higher`,
-}));
 
 export function sortRows<T extends Row>(groups: T[], query: ResultsQuery, ranked = false): T[] {
   const [field, direction] = sortValue(query, ranked).split("-");
