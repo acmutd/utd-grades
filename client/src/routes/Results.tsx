@@ -10,16 +10,29 @@ import { groupBy } from "@/lib/groupBy";
 import type { RelatedItem } from "@/components/RelatedLinks";
 import { resolveSearch, type Resolution } from "@/lib/resolveSearch";
 import type { ResultsQuery } from "@/lib/resultsQuery";
+import { useSharedUrl } from "@/lib/share";
 import { aggregate, pluralize } from "@/lib/stats";
 import type { Grades, GradesDatabase } from "@utd-grades/db";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
-import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
+import { Component, Suspense, useCallback, useEffect, useMemo, type ReactNode } from "react";
 
 const route = getRouteApi("/results");
 
 export function Results() {
   const query = route.useSearch();
+  const navigate = route.useNavigate();
+  const setShow = useCallback(
+    (show: string) =>
+      void navigate({
+        search: (current) => ({ ...current, show }),
+        replace: true,
+        resetScroll: false,
+        state: true,
+      }),
+    [navigate]
+  );
+  useSharedUrl(query, setShow);
 
   useEffect(() => {
     document.title = query.search ? `${query.search} - UTD Grades` : "UTD Grades";

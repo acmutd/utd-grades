@@ -19,6 +19,7 @@ import {
   rankGroups,
   type Priority,
 } from "./rank";
+import { decodeSettings, encodeSettings } from "./share";
 import { resolveSearch } from "./resolveSearch";
 import {
   filterRows,
@@ -479,6 +480,27 @@ describe("rankGroups", () => {
     const { mean, dfw } = bestOf(groups);
     expect(groups.find((g) => g.stats.mean === mean)!.stats.graded).toBeGreaterThanOrEqual(FEW_STUDENTS);
     expect(groups.filter((g) => g.stats.graded >= FEW_STUDENTS).every((g) => g.dfw! >= dfw!)).toBe(true);
+  });
+});
+
+describe("shared links", () => {
+  test("have the same settings when they're opened", () => {
+    const settings = new Map([
+      ["compare", "lines"],
+      ["priorities", "grades,reviews"],
+      ["grade", "A+"],
+      ["line", "john q. o-brien"],
+    ]);
+    const text = encodeSettings(settings);
+    const url = new URL(`https://utdgrades.com/results?${new URLSearchParams({ search: "CS 1337", show: text })}`);
+    expect(decodeSettings(url.searchParams.get("show")!)).toEqual(settings);
+    expect(parseResultsQuery(parseSearchString(url.search))).toEqual({ search: "CS 1337", show: text });
+  });
+
+  test("work without settings, or when they're cut off", () => {
+    expect(encodeSettings(new Map())).toBe("default");
+    expect(decodeSettings("default").size).toBe(0);
+    expect(decodeSettings("compare-lines.grade-A%2")).toEqual(new Map([["compare", "lines"]]));
   });
 });
 

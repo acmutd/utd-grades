@@ -3,9 +3,10 @@ import { isFew } from "@/lib/compare";
 import { gradeBars, type GradeBar } from "@/lib/grades";
 import { bestOf, markBest, type Best, type RankedGroup } from "@/lib/rank";
 import { aggregate, formatGpa, formatPercent, pluralize, type Stats } from "@/lib/stats";
+import { useSharedState } from "@/lib/usePreference";
 import { X } from "lucide-react";
 import { motion } from "motion/react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { BestMark } from "./BestMark";
 import { Explain, Hint } from "./ui/tooltip";
 
@@ -40,7 +41,7 @@ export function CompareBars({
   whole,
   onRemove,
 }: CompareBarsProps) {
-  const [wanted, setPicked] = useState<string | null>(null);
+  const [wanted, setPicked] = useSharedState("grade");
   const read = (stats: Stats) => gradeBars(stats, { whole, running: false, others: false });
   const total = useMemo(() => aggregate(everyone.flatMap((g) => g.sections)), [everyone]);
   const letters = read(total);

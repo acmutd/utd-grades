@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { useSharedState } from "@/lib/usePreference";
 import { useState } from "react";
 
 const COLORS = 8;
@@ -18,7 +19,7 @@ interface Named {
 
 /** Which one stands out: the one pointed at, or else the one that was pressed. */
 export function useBroughtOut(groups: Named[]) {
-  const [pressed, setPressed] = useState<string | null>(null);
+  const [pressed, setPressed] = useSharedState("line");
   const [hovered, setHovered] = useState<string | null>(null);
   const broughtOut = [hovered, pressed].find((key) => groups.some((g) => g.key === key)) ?? null;
   return { broughtOut, legend: { groups, pressed, onPress: setPressed, onHover: setHovered } };

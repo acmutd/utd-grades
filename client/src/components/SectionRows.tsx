@@ -16,7 +16,7 @@ interface SectionRowsProps {
 
 /** The sections of one professor or course: when, how many students, mean and median. */
 export function SectionRows({ sections, selectedId, onSelect }: SectionRowsProps) {
-  const { visible, pager } = usePager(sections, PER_PAGE, (s) => s.id, selectedId);
+  const { visible, pager } = usePager(sections, PER_PAGE, (s) => s.id, selectedId, null);
   return (
     <>
       {/* Named again in each row for screen readers. */}

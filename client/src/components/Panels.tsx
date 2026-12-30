@@ -15,6 +15,7 @@ import { useMemo, type ReactNode } from "react";
 import { CompareLines } from "./charts/CompareLines";
 import { GradeChart, useGradeChartOptions } from "./charts/GradeChart";
 import { CompareBars } from "./CompareBars";
+import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { IconButton } from "./ui/icon-button";
 import { OptionRow, Options } from "./ui/options";
@@ -71,6 +72,8 @@ function Panel({ title, titleHidden = false, subtitle, more, options, onClose, b
         </div>
         <div className="flex gap-2">
           {!titleHidden && options}
+          {/* It covers the one next to the page's title on phones. */}
+          {!titleHidden && <ShareButton />}
           {onClose && (
             <IconButton aria-label="Close details" onClick={onClose}>
               <X className="size-4.5" aria-hidden />

@@ -4,6 +4,7 @@ import { aggregate, formatGpa, pluralize } from "@/lib/stats";
 import type { Grades } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
 import { MiniBars } from "./charts/MiniBars";
+import { ShareButton } from "./ShareButton";
 import { Pager, usePager } from "./ui/pager";
 
 const PER_PAGE = 10;
@@ -40,21 +41,32 @@ export function Browse({ resolution, search }: BrowseProps) {
 
   // Whoever searched for a subject is after its courses.
   const lists = [
-    <Items key={`p:${search}`} heading="Professors" items={professors} />,
+    <Items key={`p:${search}`} heading="Professors" items={professors} shareAs="professors" />,
     <Items key={`c:${search}`} heading="Courses" items={courses} />,
   ];
 
   return (
     <div className="mx-auto max-w-[820px] animate-rise px-4 py-7 wide:px-6 wide:py-10">
-      <h1 className="text-[28px] leading-tight font-bold wide:text-4xl">Results for “{search}”</h1>
+      <div className="flex items-start justify-between gap-5">
+        <h1 className="text-[28px] leading-tight font-bold wide:text-4xl">Results for “{search}”</h1>
+        <ShareButton />
+      </div>
       {resolution.subject ? lists.reverse() : lists}
     </div>
   );
 }
 
 /** A list of courses or professors to pick from. */
-export function Items({ heading, note, items }: { heading: string; note?: string; items: Item[] }) {
-  const { visible, pager } = usePager(items, PER_PAGE, (item) => item.key);
+interface ItemsProps {
+  heading: string;
+  note?: string;
+  items: Item[];
+  /** What shared links call its page, if there are several lists. */
+  shareAs?: string;
+}
+
+export function Items({ heading, note, items, shareAs }: ItemsProps) {
+  const { visible, pager } = usePager(items, PER_PAGE, (item) => item.key, undefined, shareAs);
   if (items.length === 0) return null;
 
   return (

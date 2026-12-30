@@ -27,6 +27,8 @@ export interface ResultsQuery {
   nextSem?: "0" | "1";
   /** Which part of the core curriculum to list, when searching for core classes. */
   area?: string;
+  /** Everything else about how the page looks, so that its link shows the same thing. See share.ts. */
+  show?: string;
 }
 
 export function parseResultsQuery(query: Record<string, unknown>): ResultsQuery {
@@ -53,6 +55,7 @@ export function parseResultsQuery(query: Record<string, unknown>): ResultsQuery 
   }
   if (nextSem === "0" || nextSem === "1") result.nextSem = nextSem;
   if (CORE_AREAS.some((area) => area.id === text("area"))) result.area = text("area")!;
+  if (text("show")) result.show = text("show")!;
   return result;
 }
 

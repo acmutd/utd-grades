@@ -1,3 +1,4 @@
+import { markChanged, readSharedList, useShareable } from "@/lib/share";
 import { formatCount } from "@/lib/stats";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
@@ -19,11 +20,17 @@ export function usePager<T>(
   items: T[],
   size: number,
   getKey: (item: T) => string | number,
-  selected?: string | number
+  selected?: string | number,
+  /** What shared links call its page. Null leaves it out, for lists inside of other ones. */
+  shareAs: string | null = "page"
 ) {
   const list = items.map(getKey).join("|");
   const at = selected === undefined ? -1 : items.findIndex((item) => getKey(item) === selected);
-  const [state, setState] = useState({ list: "", selected, page: 0 });
+  const [state, setState] = useState(() => {
+    const shared = Number((shareAs && readSharedList(shareAs)) ?? NaN);
+    const exists = Number.isInteger(shared) && shared >= 0 && shared * size < items.length;
+    return exists ? { list, selected, page: shared } : { list: "", selected, page: 0 };
+  });
 
   let { page } = state;
   if (state.list !== list || state.selected !== selected) {
@@ -31,6 +38,10 @@ export function usePager<T>(
     else if (state.list !== list) page = 0;
     setState({ list, selected, page });
   }
+
+  // Where it would be without anyone moving it.
+  const usual = at >= 0 ? Math.floor(at / size) : 0;
+  useShareable(shareAs, page === usual ? null : String(page));
 
   const start = page * size;
   return {
@@ -40,7 +51,10 @@ export function usePager<T>(
       page,
       size,
       total: items.length,
-      onPage: (next: number) => setState({ list, selected, page: next }),
+      onPage: (next: number) => {
+        setState({ list, selected, page: next });
+        if (shareAs) markChanged(shareAs);
+      },
     },
   };
 }

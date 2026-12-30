@@ -23,7 +23,9 @@ import {
   semesterIndex,
   semesterLabel,
 } from "@/lib/stats";
+import { markChanged, readShared, useShareable } from "@/lib/share";
 import { usePanel } from "@/lib/usePanel";
+import { useSharedState } from "@/lib/usePreference";
 import { usePriorities } from "@/lib/usePriorities";
 import { useArrowKeys } from "@/lib/useArrowKeys";
 import { useStartInView } from "@/lib/useStartInView";
@@ -32,13 +34,14 @@ import type { RMPInstructor, Semester } from "@utd-grades/db";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowLeftRight, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { GroupHeader, GroupRow } from "./GroupRow";
 import { OverviewCard } from "./OverviewCard";
 import { ComparePanel, DetailPanel, PanelHeading } from "./Panels";
 import { SectionRows } from "./SectionRows";
 import { SectionsList } from "./SectionsList";
 import { RelatedLinks, type RelatedItem } from "./RelatedLinks";
+import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { OptionRow, Options, OptionSwitch } from "./ui/options";
 import { Pager, usePager } from "./ui/pager";
@@ -50,6 +53,8 @@ import { Sheet } from "./ui/sheet";
 /** How many names fit in the bar at the bottom, on phones. */
 const NAMES_SHOWN = 3;
 const PER_PAGE = 10;
+/** What shared links call what's open on top of the page, on phones. */
+const PANEL = "panel";
 
 interface GroupsViewProps {
   title: string;
@@ -134,18 +139,31 @@ export function GroupsView(props: GroupsViewProps) {
   const shownCount = listsSections ? rows.length : shown.length;
 
   // Sections of a row that was linked to or picked from start out visible.
-  const [expanded, setExpanded] = useState<string | null>(section ? picked!.key : null);
+  const [expanded, setExpanded] = useSharedState("open", section ? picked!.key : null);
   const [compareOpen, setCompareOpen] = usePanel("compare");
   // On phones, ticking professors to compare is a mode, so that rows only do one thing at a time.
   const [startedPicking, setPicking] = useState(false);
   const picking = !wide && !listsSections && (startedPicking || compared.length > 0);
   const [overviewOpen, setOverviewOpen] = usePanel("overview");
+  // On phones, whoever opens a shared comparison should see it, and not only who's ticked.
+  const listOnly = compared.length > 0 && !compareOpen;
+  useShareable(PANEL, wide ? null : overviewOpen ? "overview" : listOnly ? "list" : null);
+  const openShared = useEffectEvent(() => {
+    const panel = readShared(PANEL);
+    if (wide || panel === undefined) return;
+    markChanged(PANEL);
+    if (panel === "overview") setOverviewOpen(true);
+    else if (panel === null && compared.length > 1) setCompareOpen(true);
+  });
+  useEffect(() => openShared(), []);
 
   function update(changes: Partial<ResultsQuery>, replace = false) {
     void navigate({
       to: "/results",
       search: { ...query, ...changes },
       replace,
+      // Changing something in the comparison shouldn't close it on phones.
+      ...(replace && { state: true }),
       resetScroll: false,
     });
   }
@@ -361,8 +379,11 @@ export function GroupsView(props: GroupsViewProps) {
   return (
     <div className="mx-auto max-w-[1240px] animate-rise px-4 pt-4 pb-7 wide:px-6 wide:py-10">
       <div className="mb-3.5 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 wide:mb-9">
-        <div>
-          <h1 className="text-[30px] leading-tight font-bold wide:text-[44px]">{title}</h1>
+        <div className="max-wide:w-full">
+          <div className="flex items-start justify-between gap-5">
+            <h1 className="text-[30px] leading-tight font-bold wide:text-[44px]">{title}</h1>
+            <ShareButton />
+          </div>
           <p className="text-muted wide:text-lg">
             {subtitle}
             {/* Wide screens have it with the other stats. */}

@@ -4,6 +4,7 @@ import type { GradesDatabase } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { courseItem, Items } from "./Browse";
+import { ShareButton } from "./ShareButton";
 
 interface CoreClassesProps {
   db: GradesDatabase;
@@ -18,7 +19,10 @@ export function CoreClasses({ db, search, areaId }: CoreClassesProps) {
 
   return (
     <div className="mx-auto max-w-[820px] animate-rise px-4 py-7 wide:px-6 wide:py-10">
-      <h1 className="text-[28px] leading-tight font-bold wide:text-4xl">Core classes</h1>
+      <div className="flex items-start justify-between gap-5">
+        <h1 className="text-[28px] leading-tight font-bold wide:text-4xl">Core classes</h1>
+        <ShareButton />
+      </div>
       <p className="mt-2 text-pretty text-muted">
         Every major needs some from each area. These are from the{" "}
         <a
