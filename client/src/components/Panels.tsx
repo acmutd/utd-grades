@@ -2,7 +2,6 @@ import type { RankedGroup } from "@/lib/rank";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
   formatCount,
-  formatGpa,
   formatPercent,
   typicalClassSize,
   type Stats,
@@ -12,7 +11,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ExternalLink, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { CompareTable } from "./CompareTable";
-import { chartTop, GradeChart, useGradeChartOptions } from "./charts/GradeChart";
+import { GradeChart, useGradeChartOptions } from "./charts/GradeChart";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { IconButton } from "./ui/icon-button";
 
@@ -31,7 +30,7 @@ interface PanelProps {
   children: ReactNode;
 }
 
-/** On phones, panels are only used inside a sheet, where the title and close button stay in view. */
+/** The title and close button stay in view. Both the sheet that phones have and the space next to the list scroll. */
 function Panel({ title, titleHidden = false, subtitle, more, options, onClose, back, children }: PanelProps) {
   return (
     <section aria-label={title} className="rounded-2xl bg-card px-4 pt-5 wide:p-6.5">
@@ -39,7 +38,7 @@ function Panel({ title, titleHidden = false, subtitle, more, options, onClose, b
         className={
           titleHidden
             ? "sr-only"
-            : "top-0 z-10 mb-2 flex items-start justify-between gap-3 bg-card max-wide:sticky max-wide:-mx-4 max-wide:-mt-5 max-wide:px-4 max-wide:pt-5 max-wide:pb-2 wide:mb-4.5"
+            : "sticky top-0 z-10 -mx-4 -mt-5 mb-2 flex items-start justify-between gap-3 bg-card px-4 pt-5 pb-2 wide:-mx-6.5 wide:-mt-6.5 wide:mb-2.5 wide:px-6.5 wide:pt-6.5"
         }
       >
         <div key={title} className="min-w-0 animate-[fade-in_300ms]">
@@ -253,60 +252,17 @@ function Rating({ rating }: { rating: RMPInstructor }) {
 
 interface ComparePanelProps {
   groups: RankedGroup[];
-  /** Whether there's room for whole charts. */
-  wide: boolean;
   onClose: () => void;
 }
 
-export function ComparePanel({ groups, wide, onClose }: ComparePanelProps) {
-  const { options, button } = useGradeChartOptions(groups.some((g) => g.stats.other.length > 0));
-  const top = chartTop(options, ...groups.map((g) => g.stats));
-  const enough = groups.length > 1;
+export function ComparePanel({ groups, onClose }: ComparePanelProps) {
   // Courses don't have ratings, only professors do.
-  const ratings = groups.flatMap((g) => (g.rating?.quality_rating ? [g.rating] : []));
-  const date = ratings[0] && ratingDate(ratings[0]);
-  if (!wide) {
-    return (
-      <Panel title="Compare" onClose={onClose}>
-        <CompareTable groups={groups} />
-        {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}
-      </Panel>
-    );
-  }
+  const rating = groups.find((g) => g.rating?.quality_rating)?.rating;
+  const date = rating && ratingDate(rating);
   return (
-    <Panel title={enough ? "Compare" : "Pick one more"} options={button} onClose={onClose}>
-      {groups.map(({ key, title, stats, rating }) => (
-        <div key={key} className="mt-4 animate-rise border-t border-line pt-4">
-          <div className="flex flex-wrap justify-between gap-x-3">
-            <h3 className="font-bold">{title}</h3>
-            <p className="text-sm text-muted">
-              {formatGpa(stats.mean)} mean · {stats.median ?? "—"} median · {formatCount(stats.students)}{" "}
-              students
-            </p>
-          </div>
-          <GradeChart stats={stats} options={options} label={`Grades: ${title}`} height={150} top={top} />
-          {rating?.quality_rating ? (
-            <>
-              <h4 className="sr-only">Rate My Professors</h4>
-              {/* A grid, so that the same numbers line up from one professor to the next. */}
-              <dl className="mt-3 grid grid-cols-[1fr_1fr_1.7fr_1fr] gap-x-2">
-                {ratingItems(rating).map(({ label, value }) => (
-                  <div key={label} className="flex flex-col-reverse justify-end">
-                    <dt className="text-[13px] leading-tight text-muted">{label}</dt>
-                    <dd className="text-lg font-bold">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Tags rating={rating} />
-            </>
-          ) : (
-            ratings.length > 0 && <p className="mt-3 text-sm text-muted">No Rate My Professors ratings found.</p>
-          )}
-        </div>
-      ))}
-      {date && (
-        <p className="mt-4 border-t border-line pt-4 text-sm text-muted">Rate My Professors as of {date}.</p>
-      )}
+    <Panel title={groups.length > 1 ? "Compare" : "Pick one more"} onClose={onClose}>
+      <CompareTable groups={groups} />
+      {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}
     </Panel>
   );
 }

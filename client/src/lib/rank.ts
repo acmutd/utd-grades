@@ -3,10 +3,10 @@ import { measure, type Missing } from "./grades";
 
 /** What a student can care about when choosing a professor. */
 export const PRIORITIES = [
-  { key: "grades", label: "High grades" },
-  { key: "passing", label: "Few D, F, W" },
-  { key: "reviews", label: "Good reviews" },
-  { key: "easy", label: "Low difficulty" },
+  { key: "grades", label: "High grades", strength: "higher grades" },
+  { key: "passing", label: "Few D, F, W", strength: "fewer D/F/Ws" },
+  { key: "reviews", label: "Good reviews", strength: "better reviews" },
+  { key: "easy", label: "Low difficulty", strength: "lower difficulty" },
 ] as const;
 export type Priority = (typeof PRIORITIES)[number]["key"];
 
@@ -21,6 +21,8 @@ export interface RankedGroup extends Group {
   dfw: number | null;
   /** How well it fits the priorities. Only for comparing with others from the same call; null without past grades. */
   match: number | null;
+  /** The priorities they're better than average at, from most to least. */
+  strengths: Priority[];
 }
 
 /**
@@ -52,7 +54,18 @@ export function rankGroups(groups: Group[], priorities: ReadonlySet<Priority>, m
     ...group,
     match:
       group.stats.graded === 0 ? null : [...priorities].reduce((sum, key) => sum + scales[key][i]!, 0),
+    strengths: [...priorities]
+      .filter((key) => scales[key][i]! > 0)
+      .sort((a, b) => scales[b][i]! - scales[a][i]!),
   }));
+}
+
+/** Why someone ranks well, like "Better reviews and fewer D/F/Ws than average". Null if nothing stands out. */
+export function describeStrengths({ strengths }: Pick<RankedGroup, "strengths">): string | null {
+  if (strengths.length === 0) return null;
+  const names = strengths.map((key) => PRIORITIES.find((p) => p.key === key)!.strength);
+  const list = new Intl.ListFormat("en-US").format(names);
+  return `${list[0]!.toUpperCase()}${list.slice(1)} than average`;
 }
 
 /** Standard deviations above or below the average, after adding `few` average observations to each. */

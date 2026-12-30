@@ -8,6 +8,9 @@ import { Pager, usePager } from "./ui/pager";
 
 const PER_PAGE = 10;
 
+const COLUMNS =
+  "grid grid-cols-[minmax(0,1fr)_44px_38px_40px] gap-2 wide:grid-cols-[minmax(0,1fr)_78px_52px_48px] wide:gap-3.5 wide:px-3";
+
 interface SectionsListProps {
   rows: SectionRow[];
   selectedId: number | undefined;
@@ -22,6 +25,11 @@ export function SectionsList({ rows, selectedId, describeBy, onSelect }: Section
 
   return (
     <>
+      {/* Named again in each row for screen readers. */}
+      <div aria-hidden className={cn(COLUMNS, "pb-1.5 text-xs text-muted wide:text-sm")}>
+        <span className="col-start-3">GPA</span>
+        <span>Median</span>
+      </div>
       <ul className="border-b border-line">
         {visible.map(({ section }) => (
           <motion.li
@@ -35,7 +43,7 @@ export function SectionsList({ rows, selectedId, describeBy, onSelect }: Section
               type="button"
               aria-pressed={section.id === selectedId}
               onClick={() => onSelect(section.id)}
-              className="group grid w-full grid-cols-[minmax(0,1fr)_44px_38px_24px] items-center gap-2 px-2 py-3 text-left wide:grid-cols-[minmax(0,1fr)_78px_52px_34px] wide:gap-3.5 wide:px-3"
+              className={cn(COLUMNS, "group w-full items-center py-3 text-left")}
             >
               <span className="min-w-0">
                 <span className="block truncate font-semibold group-hover:text-link wide:text-[17px]">

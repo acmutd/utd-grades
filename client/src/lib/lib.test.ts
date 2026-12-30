@@ -9,7 +9,7 @@ import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
 import { FACTS_SHOWN, getRecap } from "./recap";
-import { bestOf, FEW_STUDENTS, rankGroups, type Priority } from "./rank";
+import { bestOf, describeStrengths, FEW_STUDENTS, rankGroups, type Priority } from "./rank";
 import { resolveSearch } from "./resolveSearch";
 import {
   filterRows,
@@ -426,6 +426,16 @@ describe("rankGroups", () => {
     };
     expect(best("grades")).toBe("grades");
     expect(best("reviews")).toBe("reviews");
+  });
+
+  test("says what someone is better than average at, out of what was chosen", () => {
+    const pair = [make(1000, 3.5, 2), make(1000, 2.5, 4.5)];
+    const strengths = (chosen: Priority[]) => rankGroups(pair, new Set(chosen), new Set()).map(describeStrengths);
+    expect(strengths(["grades", "reviews"])).toEqual(["Higher grades than average", "Better reviews than average"]);
+    expect(strengths(["reviews"])).toEqual([null, "Better reviews than average"]);
+    expect(describeStrengths({ strengths: ["reviews", "passing"] })).toBe(
+      "Better reviews and fewer D/F/Ws than average"
+    );
   });
 
   test("professors who are new to a course go last, with their grades from elsewhere", () => {

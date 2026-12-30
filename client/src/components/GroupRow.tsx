@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { FEW_STUDENTS, type Best, type RankedGroup } from "@/lib/rank";
+import { describeStrengths, FEW_STUDENTS, type Best, type RankedGroup } from "@/lib/rank";
 import { formatGpa, formatPercent, pluralize } from "@/lib/stats";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -105,6 +105,7 @@ export function GroupRow({
       : emptyText;
   const quality = rating?.quality_rating || null;
   const comparable = graded > 0;
+  const reason = top && describeStrengths(group);
 
   return (
     <motion.li
@@ -152,6 +153,7 @@ export function GroupRow({
             </span>
             {subtitle && <span className="block truncate text-sm">{subtitle}</span>}
             <span className="block text-sm text-muted">{fact}</span>
+            {reason && <span className="block text-sm">{reason}</span>}
           </span>
           {(stats.graded > 0 || quality !== null) && (
             <>

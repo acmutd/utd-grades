@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 const WHOLE_LETTERS = { whole: true, running: false, others: false };
 
-/** Two or three professors or courses next to each other. For phones, where whole charts wouldn't fit side by side. */
+/** Up to three professors or courses next to each other. Whole charts wouldn't fit side by side. */
 export function CompareTable({ groups }: { groups: RankedGroup[] }) {
   const best = bestOf(groups);
   const bars = new Map(groups.map((group) => [group.key, gradeBars(group.stats, WHOLE_LETTERS)]));
@@ -19,7 +19,7 @@ export function CompareTable({ groups }: { groups: RankedGroup[] }) {
     <div role="table" aria-label="Side by side">
       <div
         role="row"
-        className="sticky top-18 z-10 -mx-4 grid gap-x-3 bg-card px-4 pb-3"
+        className="sticky top-18 z-10 -mx-4 grid gap-x-3 bg-card px-4 pb-3 wide:top-19.5"
         style={columns(groups.length)}
       >
         {groups.map(({ key, title }) => (

@@ -26,7 +26,7 @@ import {
 import { usePanel } from "@/lib/usePanel";
 import { usePriorities } from "@/lib/usePriorities";
 import { useArrowKeys } from "@/lib/useArrowKeys";
-import { useStickyTop } from "@/lib/useStickyTop";
+import { useStartInView } from "@/lib/useStartInView";
 import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import type { RMPInstructor, Semester } from "@utd-grades/db";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -72,7 +72,6 @@ interface GroupsViewProps {
 /** A course and its professors, or a professor and their courses. */
 export function GroupsView(props: GroupsViewProps) {
   const { title, subtitle, sharedWith, rating, noun, defaultPick, upcoming, narrowedTo, query, related } = props;
-  const { ref: panelRef, top: panelTop } = useStickyTop<HTMLDivElement>();
   const db = useDb();
   const missing = useMemo(() => new Set(db.getSemestersWithoutWithdrawals().map(semesterIndex)), [db]);
   // Professors are there to choose between, a professor's courses aren't.
@@ -98,6 +97,9 @@ export function GroupsView(props: GroupsViewProps) {
       ? groups.find((g) => g.sectionIds.has(query.sectionId!))
       : groups.find((g) => g.key === pickKey);
   const section = picked?.sections.find((s) => s.id === query.sectionId);
+  const panelRef = useStartInView<HTMLDivElement>(
+    compared.length > 0 ? "compare" : section ? String(section.id) : picked?.key ?? null
+  );
 
   const upcomingCount = groups.filter((g) => g.upcoming).length;
   const upcomingOnly =
@@ -272,7 +274,7 @@ export function GroupsView(props: GroupsViewProps) {
   if (compared.length > 0) {
     detailTitle = "Compare";
     detail = (
-      <ComparePanel groups={compared} wide={wide} onClose={wide ? close : () => setCompareOpen(false)} />
+      <ComparePanel groups={compared} onClose={wide ? close : () => setCompareOpen(false)} />
     );
   } else if (picked) {
     detailTitle = picked.title;
@@ -516,8 +518,7 @@ export function GroupsView(props: GroupsViewProps) {
         <motion.div
           ref={panelRef}
           // On phones, all of this opens in a sheet instead.
-          style={{ top: panelTop }}
-          className="sticky min-w-0 max-wide:hidden"
+          className="sticky top-6 max-h-[calc(100dvh-3rem)] min-w-0 overflow-y-auto rounded-2xl [scrollbar-width:thin] max-wide:hidden"
         >
           {wide && (detail || overview)}
         </motion.div>
