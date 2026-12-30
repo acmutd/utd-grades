@@ -39,7 +39,7 @@ const QUESTIONS = [
   },
   {
     question: "When are new grades added?",
-    answer: "Usually a few months after the semester ends.",
+    answer: "Usually a few weeks after the semester ends.",
   },
   {
     question: "Why can't I find my class?",
