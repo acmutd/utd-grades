@@ -14,8 +14,8 @@ export interface Professor {
   rmp_id?: string | null;
 
   instructor_id: string;
-  /** Out of 5, like the course ratings. */
-  overall_grade_rating: number;
+  /** Out of 5, like the course ratings. Null for new professors, who haven't given any grades. */
+  overall_grade_rating: number | null;
   total_grade_count: number;
   course_ratings: Record<string, number>;
 }
@@ -45,8 +45,12 @@ export interface Review {
 export interface Teacher {
   id: string;
   name: string;
+  /** What they've given grades in or, if they're new, what they're about to teach. */
+  courses: Set<string>;
   grades: Pick<Professor, "overall_grade_rating" | "total_grade_count" | "course_ratings">;
 }
+
+const NO_GRADES = { overall_grade_rating: null, total_grade_count: 0, course_ratings: {} };
 
 const TAGS_KEPT = 5;
 const POINTS: Record<string, number> = {
@@ -87,9 +91,10 @@ function shareWord(a: string, b: string): boolean {
   return b.split(" ").some((word) => words.has(word));
 }
 
-/** Everyone who has given grades, from the rows of every semester's CSV, and everyone already in the file. */
+/** Everyone in the rows of every semester's CSV, also if they're new, and everyone already in the file. */
 export function findTeachers(rows: Record<string, string>[], known: Professors): Teacher[] {
   const byId = new Map<string, { name: string; course: string; points: number; count: number }[]>();
+  const scheduled = new Map<string, { name: string; course: string }[]>();
   for (const row of rows) {
     const id = row["instructor_id"]?.trim();
     const name = normalizeName(row["Instructor 1"] ?? "");
@@ -102,11 +107,13 @@ export function findTeachers(rows: Record<string, string>[], known: Professors):
       points += worth * students;
       count += students;
     }
-    if (count === 0) continue;
-
-    const course = `${row["Subject"]}${row["Catalog Nbr"] ?? row["Catalog Number"]}`;
+    const course = `${row["Subject"]}${row["Catalog Nbr"] ?? row["Catalog Number"]}`.replace(/\s+/g, "");
+    if (count === 0) {
+      scheduled.set(id, [...(scheduled.get(id) ?? []), { name, course }]);
+      continue;
+    }
     const sections = byId.get(id) ?? [];
-    sections.push({ name, course: course.replace(/\s+/g, ""), points, count });
+    sections.push({ name, course, points, count });
     byId.set(id, sections);
   }
 
@@ -119,14 +126,21 @@ export function findTeachers(rows: Record<string, string>[], known: Professors):
       course_ratings,
     } of people) {
       const grades = { overall_grade_rating, total_grade_count, course_ratings };
-      teachers.set(id, { id, name, grades });
+      teachers.set(id, { id, name, courses: new Set(Object.keys(course_ratings)), grades });
     }
   }
   for (const [id, sections] of byId) {
     const name = teachers.get(id)?.name ?? mostCommon(sections.map((s) => s.name));
     // A few sections have someone else's ID. If none have the right name, they changed it.
     const own = sections.filter((s) => shareWord(s.name, name));
-    teachers.set(id, { id, name, grades: rate(own.length > 0 ? own : sections) });
+    const grades = rate(own.length > 0 ? own : sections);
+    teachers.set(id, { id, name, courses: new Set(Object.keys(grades.course_ratings)), grades });
+  }
+  for (const [id, sections] of scheduled) {
+    const known = teachers.get(id);
+    if (known && known.courses.size > 0) continue;
+    const name = known?.name ?? mostCommon(sections.map((s) => s.name));
+    teachers.set(id, { id, name, courses: new Set(sections.map((s) => s.course)), grades: NO_GRADES });
   }
   return [...teachers.values()];
 }
@@ -214,7 +228,7 @@ export function matchProfiles(
   for (const teacher of left) {
     const open = free.filter(({ profile }) => !used.has(profile.id));
     const inCommon = ({ profile }: typeof free[number]) =>
-      profile.courses.some((course) => course in teacher.grades.course_ratings);
+      profile.courses.some((course) => teacher.courses.has(course));
     const found =
       open.find((p) => namesAgree(teacher.name, p.name) && inCommon(p)) ??
       open.find(

@@ -61,6 +61,7 @@ describe("findTeachers", () => {
       {
         id: "jas1",
         name: "john smith",
+        courses: new Set(["CS1337", "CS2336"]),
         grades: {
           overall_grade_rating: 4.38, // 28 points / 8 grades = 3.5 of 4
           total_grade_count: 8,
@@ -68,6 +69,26 @@ describe("findTeachers", () => {
         },
       },
     ]);
+  });
+
+  test("includes new professors, with what they're about to teach", () => {
+    const rows = [row("Doe, Jo", "abc", "CS 1337", {}), row("Doe, Jo", "abc", "CS 2336", {})];
+    const teachers = findTeachers(rows, {});
+    expect(teachers).toEqual([
+      {
+        id: "abc",
+        name: "jo doe",
+        courses: new Set(["CS1337", "CS2336"]),
+        grades: { overall_grade_rating: null, total_grade_count: 0, course_ratings: {} },
+      },
+    ]);
+    const found = matchProfiles(teachers, {}, [
+      profile("1", "Jo Doe", ["ART1301"], 9),
+      profile("2", "Jo Doe", ["CS2336"]),
+    ]);
+    expect(matchedIds(found)).toEqual({ abc: "2" });
+    const file = buildProfessors(teachers, {}, found, new Map(), new Date(0));
+    expect(findTeachers(rows, file)).toEqual(teachers);
   });
 
   test("ignores sections with someone else's ID, but not a new name", () => {
