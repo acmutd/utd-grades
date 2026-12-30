@@ -1,5 +1,6 @@
 import { findStandouts } from "@/lib/compare";
 import type { Best, RankedGroup } from "@/lib/rank";
+import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import { usePreference } from "@/lib/usePreference";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
@@ -10,7 +11,7 @@ import {
 } from "@/lib/stats";
 import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ExternalLink, X } from "lucide-react";
+import { ChartBarStacked, ChartSpline, ChevronLeft, ExternalLink, X } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { CompareLines } from "./charts/CompareLines";
 import { GradeChart, useGradeChartOptions } from "./charts/GradeChart";
@@ -271,8 +272,8 @@ interface ComparePanelProps {
 
 const VIEWS = ["bars", "lines"] as const;
 const VIEW_OPTIONS = [
-  { value: "bars", label: "Bars" },
-  { value: "lines", label: "Lines" },
+  { value: "bars", label: "Bars", icon: <ChartBarStacked className="size-4.5" aria-hidden /> },
+  { value: "lines", label: "Lines", icon: <ChartSpline className="size-4.5" aria-hidden /> },
 ];
 
 export function ComparePanel({
@@ -294,25 +295,33 @@ export function ComparePanel({
     [groups, everyone, noun]
   );
 
+  const wide = useMediaQuery(WIDE_QUERY);
+  const viewSwitch = (
+    <Segmented
+      small
+      aria-label="Show as"
+      value={view}
+      onValueChange={(value) => setView(value as typeof view)}
+      options={VIEW_OPTIONS}
+    />
+  );
+  // Phones don't have room for it next to the title.
+  const action = wide ? null : viewSwitch;
+
   return (
     <Panel
       title={groups.length > 1 ? `Compare (${groups.length})` : "Pick one more"}
-      options={<LetterOptions value={letters} onChange={setLetters} />}
+      options={
+        <>
+          {wide && viewSwitch}
+          <LetterOptions value={letters} onChange={setLetters} />
+        </>
+      }
       onClose={onClose}
     >
-      <div className="mb-4">
-        <Segmented
-          small
-          fill
-          aria-label="Show as"
-          value={view}
-          onValueChange={(value) => setView(value as typeof view)}
-          options={VIEW_OPTIONS}
-        />
-      </div>
       {view === "bars" && (
         <>
-          <Standouts facts={standouts} />
+          <Standouts facts={standouts} action={action} />
           <CompareBars
             groups={groups}
             average={average}
@@ -329,6 +338,7 @@ export function ComparePanel({
           everyone={everyone}
           averageLabel={averageLabel}
           whole={letters === "whole"}
+          action={action}
         />
       )}
       {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}
@@ -357,11 +367,14 @@ function LetterOptions({ value, onChange }: { value: Letters; onChange: (value: 
   );
 }
 
-function Standouts({ facts }: { facts: string[] }) {
-  if (facts.length === 0) return null;
+function Standouts({ facts, action }: { facts: string[]; action: ReactNode }) {
+  if (facts.length === 0) return action && <div className="mb-3 flex justify-end">{action}</div>;
   return (
     <section className="mb-4">
-      <h3 className="mb-1 text-sm text-muted">What stands out</h3>
+      <div className="mb-1 flex items-center justify-between gap-3">
+        <h3 className="text-sm text-muted">What stands out</h3>
+        {action}
+      </div>
       <ul className="list-disc space-y-1 pl-4.5 text-[15px] leading-snug marker:text-muted">
         {facts.map((fact) => (
           <li key={fact}>{fact}</li>

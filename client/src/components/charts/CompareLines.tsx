@@ -1,7 +1,7 @@
 import { gradeBars } from "@/lib/grades";
 import type { RankedGroup } from "@/lib/rank";
 import { aggregate, formatPercent } from "@/lib/stats";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartArea, DRAW } from "./ChartArea";
 import { ChartTooltip } from "./ChartTooltip";
@@ -31,10 +31,12 @@ interface CompareLinesProps {
   averageLabel: string;
   /** A, B, C instead of A+, A, A-. */
   whole: boolean;
+  /** Goes next to what the chart is about. */
+  action?: ReactNode;
 }
 
 /** One curve for each professor or course, and one for the average. Pressing or pointing at a name brings out its curve. */
-export function CompareLines({ groups, everyone, averageLabel, whole }: CompareLinesProps) {
+export function CompareLines({ groups, everyone, averageLabel, whole, action }: CompareLinesProps) {
   const { broughtOut, legend } = useBroughtOut(groups);
 
   const points = useMemo((): Point[] => {
@@ -50,7 +52,10 @@ export function CompareLines({ groups, everyone, averageLabel, whole }: CompareL
 
   return (
     <div>
-      <p className="mb-2 text-sm text-muted">{LABEL}</p>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <p className="text-sm text-muted">{LABEL}</p>
+        {action}
+      </div>
       <figure aria-label={LABEL}>
         <ChartArea style={{ height: 300 }}>
           <AreaChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
