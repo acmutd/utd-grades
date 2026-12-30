@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { PRIORITIES, type Priority } from "./rank";
+import { DEFAULT_PRIORITIES, PRIORITIES, type Priority } from "./rank";
 import { usePreference } from "./usePreference";
 
-const DEFAULT = "grades,passing,reviews";
+const DEFAULT = DEFAULT_PRIORITIES.join(",");
 // Every combination, so that whichever is chosen can be remembered.
 const COMBINATIONS = Array.from({ length: 1 << PRIORITIES.length }, (_, bits) =>
   PRIORITIES.filter((_, i) => bits & (1 << i))

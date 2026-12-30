@@ -5,6 +5,8 @@ declare module "@tanstack/react-router" {
   interface HistoryState {
     /** What's open on top of the page. */
     panel?: string;
+    /** For links to a comparison, which phones would otherwise only show the list for. */
+    opensCompare?: boolean;
   }
 }
 

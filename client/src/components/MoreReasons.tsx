@@ -1,13 +1,19 @@
 import { cn } from "@/lib/cn";
 import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
-import { TO_TRY_SHOWN, type OutOf100, type Pitch } from "@/lib/pitch";
-import { formatCount } from "@/lib/stats";
+import { TO_COMPARE_SHOWN, TO_TRY_SHOWN, type OutOf100, type Pitch, type SameClass } from "@/lib/pitch";
+import { formatCount, formatGpa } from "@/lib/stats";
 import { Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { useRef, useState } from "react";
+import { seriesColor } from "./charts/series";
 import { CARD, Heading, useSeen } from "./Reasons";
 import { Recap } from "./Recap";
 import { SearchBox } from "./SearchBox";
+
+/** From how many times on it's worth pointing out. */
+const NOTABLE = 1.3;
+/** In pixels, with room for the numbers. */
+const BARS_HEIGHT = 160;
 
 /** What to search for: core classes, then the biggest subjects, by students. */
 const SUBJECTS = [
@@ -41,14 +47,14 @@ const QUESTIONS = [
       "Classes with only a few students are left out, because privacy rules (FERPA) keep their grades from being shared.",
   },
   {
-    question: "Can I see who's teaching next semester?",
+    question: "Can I pick a semester?",
     answer:
-      "Yes, once the schedule is out. They're listed first when you look up a class, but they can still change.",
+      "Yes. Once the schedule is out, you can see who's teaching next semester, though that can still change. Or pick a past one to only see the grades from then.",
   },
   {
-    question: "How does Best match work?",
+    question: "How does best match work?",
     answer:
-      "It ranks professors by the things you pick, like grades or reviews. Ones with only a few grades or reviews are pulled toward the average.",
+      "It ranks professors by the things you pick, like grades or reviews. Whoever teaches next semester comes first, and small samples count for less.",
   },
   {
     question: "Where do the professor ratings come from?",
@@ -73,6 +79,7 @@ const QUESTIONS = [
 export function MoreReasons({ pitch }: { pitch: Pitch | null }) {
   return (
     <div className="mt-4 grid grid-cols-1 gap-4 wide:grid-cols-12">
+      {pitch?.sameClass.length !== 0 && <SameClassCard classes={pitch?.sameClass ?? null} />}
       {pitch?.outOf100.length !== 0 && <WholeClass classes={pitch?.outOf100 ?? null} />}
 
       {/* The rest isn't in cards, and has centered headings, to set it apart from the reasons. */}
@@ -140,6 +147,113 @@ function Questions() {
   );
 }
 
+/** Pick a class to see how different its professors are. */
+function SameClassCard({ classes }: { classes: SameClass[] | null }) {
+  const [picked, setPicked] = useState(0);
+  const panel = useRef<HTMLDivElement>(null);
+  const seen = useSeen(panel);
+  const shown = classes?.[picked];
+  return (
+    <section
+      className={cn(
+        CARD,
+        // The other way around from the card below.
+        "grid grid-cols-1 gap-7 bg-card wide:col-span-12 wide:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] wide:gap-12"
+      )}
+    >
+      <div className="flex flex-col wide:order-2">
+        <Heading title="Same class, different professor">
+          Compare everyone who teaches it, side by side, before you pick your section.
+        </Heading>
+        {shown && shown.timesA >= NOTABLE && (
+          <p key={shown.code} aria-live="polite" className="mt-4 animate-[fade-in_300ms] font-semibold text-pretty">
+            In {shown.code}, an A is {shown.timesA.toFixed(1)} times as common with one professor as with another.
+          </p>
+        )}
+        <ClassPicker classes={classes} count={TO_COMPARE_SHOWN} picked={picked} onPick={setPicked} />
+      </div>
+      <div ref={panel}>
+        {shown ? (
+          <ProfessorBars sameClass={shown} seen={seen} />
+        ) : (
+          <div aria-hidden className="h-86 animate-pulse rounded-2xl bg-bg" />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Each professor's bars next to each other. Opens the same comparison, with their names. */
+function ProfessorBars({ sameClass, seen }: { sameClass: SameClass; seen: boolean }) {
+  const { code, upcoming, professors } = sameClass;
+  const top = Math.max(...professors.flatMap((p) => p.shares.map(({ share }) => share)));
+  const letters = professors[0]!.shares.map(({ letter }) => letter);
+  return (
+    <Link
+      to="/results"
+      search={{
+        search: code,
+        compare: professors.map(({ key }) => key).join(","),
+        nextSem: upcoming ? "1" : "0",
+      }}
+      state={{ opensCompare: true }}
+      className="group block rounded-2xl bg-bg p-4 transition duration-200 hover:-translate-y-0.5 wide:p-6"
+    >
+      <span className="flex flex-wrap justify-between gap-x-4 text-sm text-muted">
+        <span>
+          Who got what in <b className="font-semibold text-fg">{code}</b>
+        </span>
+        <span className="flex items-center gap-1 text-fg group-hover:underline">
+          See who they are
+          <ArrowRight className="size-4" aria-hidden />
+        </span>
+      </span>
+      <span aria-hidden className="mt-3 flex gap-2.5 wide:gap-5">
+        {letters.map((letter, i) => (
+          <span key={letter} className="min-w-0 flex-1">
+            <span className="flex h-46 items-end gap-0.5 border-b border-line wide:gap-1">
+              {professors.map(({ shares }, own) => (
+                <span key={own} className="min-w-0 flex-1">
+                  <span className="block text-center text-[9px] leading-normal whitespace-nowrap text-muted tabular-nums wide:text-xs">
+                    {Math.round(shares[i]!.share * 100)}
+                    <span className="max-wide:hidden">%</span>
+                  </span>
+                  <i
+                    className="block rounded-t-[4px] transition-[height] duration-500 ease-out"
+                    style={{
+                      height: seen ? (shares[i]!.share / top) * BARS_HEIGHT : 0,
+                      background: seriesColor(own),
+                    }}
+                  />
+                </span>
+              ))}
+            </span>
+            <span className="mt-1.5 block text-center text-sm font-semibold">{letter}</span>
+          </span>
+        ))}
+      </span>
+      <span
+        className="mt-4.5 grid gap-2 border-t border-line pt-4"
+        style={{ gridTemplateColumns: `repeat(${professors.length}, minmax(0, 1fr))` }}
+      >
+        {professors.map(({ mean }, i) => (
+          <span key={i}>
+            <b className="block text-2xl leading-tight font-bold tabular-nums">{formatGpa(mean)}</b>
+            <span className="flex items-center gap-1.5 text-sm text-muted">
+              <i aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: seriesColor(i) }} />
+              <span>
+                <span className="max-wide:sr-only">Professor </span>
+                {"ABCD"[i]}
+                <span className="sr-only">&apos;s mean GPA</span>
+              </span>
+            </span>
+          </span>
+        ))}
+      </span>
+    </Link>
+  );
+}
+
 /** Pick a class to see how it went for 100 of its students. */
 function WholeClass({ classes }: { classes: OutOf100[] | null }) {
   const [picked, setPicked] = useState(0);
@@ -157,27 +271,7 @@ function WholeClass({ classes }: { classes: OutOf100[] | null }) {
         <Heading title="Don't just ask one friend">
           They can tell you how it went for them. Pick a class to see how it went for everyone.
         </Heading>
-        <div role="group" aria-label="Class" className="no-scrollbar mt-auto flex gap-2 pt-5 max-wide:-mx-6 max-wide:overflow-x-auto max-wide:px-6 wide:grid wide:grid-cols-2 wide:pt-6">
-          {classes
-            ? classes.map(({ code, title }, i) => (
-                <button
-                  key={code}
-                  type="button"
-                  aria-pressed={i === picked}
-                  onClick={() => setPicked(i)}
-                  className={cn(
-                    "relative min-w-0 rounded-full px-4 text-left whitespace-nowrap transition duration-200 max-wide:h-11 max-wide:shrink-0 wide:rounded-2xl wide:py-3",
-                    i === picked ? "bg-fg text-bg" : "bg-bg hover:bg-raised"
-                  )}
-                >
-                  <b className="block font-bold">{code}</b>
-                  <span className={cn("block truncate text-sm max-wide:sr-only", i !== picked && "text-muted")}>{title}</span>
-                </button>
-              ))
-            : Array.from({ length: TO_TRY_SHOWN }, (_, i) => (
-                <div key={i} aria-hidden className="h-11 animate-pulse rounded-full bg-bg max-wide:w-24 max-wide:shrink-0 wide:h-17 wide:rounded-2xl" />
-              ))}
-        </div>
+        <ClassPicker classes={classes} count={TO_TRY_SHOWN} picked={picked} onPick={setPicked} />
       </div>
       <div ref={panel} aria-live="polite">
         {shown ? (
@@ -187,6 +281,40 @@ function WholeClass({ classes }: { classes: OutOf100[] | null }) {
         )}
       </div>
     </section>
+  );
+}
+
+interface ClassPickerProps {
+  /** Null while they're loading. */
+  classes: { code: string; title: string | null }[] | null;
+  count: number;
+  picked: number;
+  onPick: (i: number) => void;
+}
+
+function ClassPicker({ classes, count, picked, onPick }: ClassPickerProps) {
+  return (
+    <div role="group" aria-label="Class" className="no-scrollbar mt-auto flex gap-2 pt-5 max-wide:-mx-6 max-wide:overflow-x-auto max-wide:px-6 wide:grid wide:grid-cols-2 wide:pt-6">
+      {classes
+        ? classes.map(({ code, title }, i) => (
+            <button
+              key={code}
+              type="button"
+              aria-pressed={i === picked}
+              onClick={() => onPick(i)}
+              className={cn(
+                "relative min-w-0 rounded-full px-4 text-left whitespace-nowrap transition duration-200 max-wide:h-11 max-wide:shrink-0 wide:rounded-2xl wide:py-3",
+                i === picked ? "bg-fg text-bg" : "bg-bg hover:bg-raised"
+              )}
+            >
+              <b className="block font-bold">{code}</b>
+              <span className={cn("block truncate text-sm max-wide:sr-only", i !== picked && "text-muted")}>{title}</span>
+            </button>
+          ))
+        : Array.from({ length: count }, (_, i) => (
+            <div key={i} aria-hidden className="h-11 animate-pulse rounded-full bg-bg max-wide:w-24 max-wide:shrink-0 wide:h-17 wide:rounded-2xl" />
+          ))}
+    </div>
   );
 }
 

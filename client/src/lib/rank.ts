@@ -10,6 +10,9 @@ export const PRIORITIES = [
 ] as const;
 export type Priority = (typeof PRIORITIES)[number]["key"];
 
+/** What everyone starts with. */
+export const DEFAULT_PRIORITIES: Priority[] = ["grades", "passing", "reviews"];
+
 /** Below this, one unusual class can decide the numbers. */
 export const FEW_STUDENTS = 50;
 export const FEW_RATINGS = 10;

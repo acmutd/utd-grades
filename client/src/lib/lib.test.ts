@@ -8,7 +8,7 @@ import { describePlace, findStandouts, fitGrades, sortByBest } from "./compare";
 import { groupCourses, groupProfessors, groupsOf, newestFirst, newestHeading, newestSemester, pastSemesters, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
-import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
+import { getPitch, POPULAR_SHOWN, TO_COMPARE_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
 import { FACTS_SHOWN, getRecap } from "./recap";
 import {
   averageRating,
@@ -690,7 +690,7 @@ describe("the landing page", () => {
   });
 
   test("its numbers match the results page", () => {
-    const { example, popular, outOf100 } = getPitch(db);
+    const { example, popular, sameClass, outOf100 } = getPitch(db);
     const professors = (code: string) => groupProfessors(db, resolve(code, "course").sections);
     const { sections } = resolve(example!.code, "course");
     expect(example!.stats).toEqual(aggregate(sections));
@@ -702,6 +702,17 @@ describe("the landing page", () => {
     const sizes = popular.map(({ code }) => aggregate(resolve(code, "course").sections).students);
     expect(popular.map((p) => p.students)).toEqual(sizes);
     expect(sizes).toEqual([...sizes].sort((x, y) => y - x));
+
+    expect(sameClass).toHaveLength(TO_COMPARE_SHOWN);
+    for (const { code, upcoming, professors: shown, timesA } of sameClass) {
+      const all = professors(code);
+      const own = shown.map(({ key }) => all.find((g) => g.key === key)!);
+      expect(shown.length).toBeGreaterThanOrEqual(3);
+      expect(own.every((g) => g.stats.graded >= 100 && (!upcoming || g.upcoming))).toBe(true);
+      expect(shown.map((p) => p.mean)).toEqual(own.map((g) => g.stats.mean));
+      const shareOfA = shown.map((p) => p.shares[0]!.share);
+      expect(timesA).toBeCloseTo(Math.max(...shareOfA) / Math.min(...shareOfA), 5);
+    }
 
     expect(outOf100).toHaveLength(TO_TRY_SHOWN);
     for (const { code, graded, letters } of outOf100) {

@@ -29,7 +29,7 @@ import { useArrowKeys } from "@/lib/useArrowKeys";
 import { useStartInView } from "@/lib/useStartInView";
 import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import type { RMPInstructor, Semester } from "@utd-grades/db";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowLeftRight, X } from "lucide-react";
 import { Fragment, useEffect, useEffectEvent, useMemo, useState } from "react";
@@ -142,8 +142,9 @@ export function GroupsView(props: GroupsViewProps) {
   // On phones, whoever opens a shared comparison should see it, and not only who's ticked.
   const listOnly = compared.length > 0 && !compareOpen;
   useShareable(PANEL, wide ? null : overviewOpen ? "overview" : listOnly ? "list" : null);
+  const opensCompare = useLocation({ select: (location) => location.state.opensCompare });
   const openShared = useEffectEvent(() => {
-    const panel = readShared(PANEL);
+    const panel = opensCompare ? null : readShared(PANEL);
     if (wide || panel === undefined) return;
     markChanged(PANEL);
     if (panel === "overview") setOverviewOpen(true);
