@@ -13,7 +13,7 @@ import {
 } from "@/lib/resultsQuery";
 import { useDb } from "@/lib/db";
 import { measure } from "@/lib/grades";
-import { bestOf, PRIORITIES, rankGroups, type RankedGroup } from "@/lib/rank";
+import { averageRating, bestOf, PRIORITIES, rankGroups, type Best, type RankedGroup } from "@/lib/rank";
 import {
   aggregate,
   formatCount,
@@ -47,7 +47,8 @@ import { Select } from "./ui/select";
 import { IconButton } from "./ui/icon-button";
 import { Sheet } from "./ui/sheet";
 
-const MAX_COMPARED = 3;
+/** How many names fit in the bar at the bottom, on phones. */
+const NAMES_SHOWN = 3;
 const PER_PAGE = 10;
 
 interface GroupsViewProps {
@@ -84,10 +85,9 @@ export function GroupsView(props: GroupsViewProps) {
   const navigate = useNavigate();
   const wide = useMediaQuery(WIDE_QUERY);
 
-  const compared = (query.compare?.split(",") ?? [])
+  const compared = [...new Set(query.compare?.split(","))]
     .map((key) => groups.find((g) => g.key === key && g.stats.graded > 0))
-    .filter((g) => g !== undefined)
-    .slice(0, MAX_COMPARED);
+    .filter((g) => g !== undefined);
   // "none" is what closing the details leaves behind, so that a default pick stays closed.
   const pickKey = query.pick ?? defaultPick;
   const picked =
@@ -174,8 +174,7 @@ export function GroupsView(props: GroupsViewProps) {
 
   function toggleCompare(key: string, add: boolean) {
     const keys = compared.map((g) => g.key).filter((k) => k !== key);
-    // Ticking a fourth replaces the first.
-    const next = add ? [...keys.slice(1 - MAX_COMPARED), key] : keys;
+    const next = add ? [...keys, key] : keys;
     // Stays on when the last one is unticked.
     setPicking(true);
     update(
@@ -262,8 +261,13 @@ export function GroupsView(props: GroupsViewProps) {
   );
 
   const average = useMemo(
-    () => ({ a: measure("a", allSections, missing), dfw: measure("dfw", allSections, missing) }),
-    [allSections, missing]
+    (): Best => ({
+      mean: stats.mean,
+      a: measure("a", allSections, missing),
+      dfw: measure("dfw", allSections, missing),
+      rating: averageRating(groups),
+    }),
+    [stats, allSections, missing, groups]
   );
 
   // "Course" rows are only ever new to the professor whose page it is.
@@ -274,7 +278,16 @@ export function GroupsView(props: GroupsViewProps) {
   if (compared.length > 0) {
     detailTitle = "Compare";
     detail = (
-      <ComparePanel groups={compared} onClose={wide ? close : () => setCompareOpen(false)} />
+      <ComparePanel
+        groups={compared}
+        average={average}
+        everyone={groups}
+        noun={noun}
+        missing={missing}
+        onAdd={(key) => toggleCompare(key, true)}
+        onRemove={(key) => toggleCompare(key, false)}
+        onClose={wide ? close : () => setCompareOpen(false)}
+      />
     );
   } else if (picked) {
     detailTitle = picked.title;
@@ -302,7 +315,7 @@ export function GroupsView(props: GroupsViewProps) {
           title={picked.title}
           subtitle={[picked.subtitle, past].filter(Boolean).join(" · ")}
           stats={picked.stats}
-          items={ranked ? itemsAgainst(picked, stats.mean, average) : undefined}
+          items={ranked ? itemsAgainst(picked, average) : undefined}
           elsewhere={picked.elsewhere}
           sections={picked.sections}
           rating={picked.rating}
@@ -333,6 +346,8 @@ export function GroupsView(props: GroupsViewProps) {
 
   const sort = sortValue(query, ranked);
   const hasRatings = groups.some((g) => g.rating?.quality_rating);
+  const canRankBy = PRIORITIES.filter(({ key }) => hasRatings || (key !== "reviews" && key !== "easy"));
+  const rankedBy = canRankBy.filter(({ key }) => priorities.has(key)).map(({ short }) => short);
 
   return (
     <div className="mx-auto max-w-[1240px] animate-rise px-4 pt-4 pb-7 wide:px-6 wide:py-10">
@@ -419,7 +434,7 @@ export function GroupsView(props: GroupsViewProps) {
                   <span className="max-[359px]:sr-only">Compare</span>
                 </button>
               )}
-              <Options aria-label="List options" active={shownCount < total}>
+              <Options filter aria-label="Filters" active={shownCount < total}>
                 <OptionRow label="Median">
                   <Select
                     small
@@ -443,30 +458,24 @@ export function GroupsView(props: GroupsViewProps) {
                     onChange={(on) => update({ nextSem: on ? "1" : undefined }, true)}
                   />
                 )}
-                {sort === "match" && (
-                  <div
-                    role="group"
-                    aria-label="Best match looks at"
-                    className="mt-1 border-t border-line pt-2"
-                  >
-                    <p aria-hidden className="text-sm text-muted">
-                      Best match looks at
-                    </p>
-                    {PRIORITIES.filter(({ key }) => hasRatings || (key !== "reviews" && key !== "easy")).map(
-                      ({ key, label }) => (
-                        <OptionSwitch
-                          key={key}
-                          label={label}
-                          on={priorities.has(key)}
-                          onChange={(on) => setPriority(key, on)}
-                        />
-                      )
-                    )}
-                  </div>
-                )}
               </Options>
             </div>
           </div>
+          {sort === "match" && !listsSections && shown.length > 1 && (
+            <p className="mb-3 text-sm text-muted">
+              {rankedBy.length > 0 && `Ranked by ${new Intl.ListFormat("en-US").format(rankedBy)}. `}
+              <Options text="Change" aria-label="Change what Best match looks at">
+                {canRankBy.map(({ key, label }) => (
+                  <OptionSwitch
+                    key={key}
+                    label={label}
+                    on={priorities.has(key)}
+                    onChange={(on) => setPriority(key, on)}
+                  />
+                ))}
+              </Options>
+            </p>
+          )}
           {shownCount < total && (
             <p role="status" className="mb-3 text-sm text-muted">
               Showing {shownCount} of {pluralize(total, listsSections ? "section" : noun)}.{" "}
@@ -491,7 +500,9 @@ export function GroupsView(props: GroupsViewProps) {
                     key={group.key}
                     group={group}
                     best={best}
+                    average={average}
                     rated={hasRatings}
+                    first={i === 0}
                     top={sort === "match" && start + i === 0 && shown.length > 1 && group.match !== null}
                     emptyText={emptyText}
                     selected={group === picked}
@@ -537,9 +548,11 @@ export function GroupsView(props: GroupsViewProps) {
             </IconButton>
             <p role="status" className="min-w-0 flex-1 text-sm text-muted">
               {compared.length === 0
-                ? `Pick up to ${MAX_COMPARED} ${noun}s`
+                ? `Pick ${noun}s to compare`
                 : compared.length === 1
                 ? `Pick another ${noun}`
+                : compared.length > NAMES_SHOWN
+                ? `${compared.length} ${noun}s picked`
                 : compared.map((g) => g.title).join(", ")}
             </p>
             <button
@@ -570,16 +583,20 @@ export function GroupsView(props: GroupsViewProps) {
 
 /** A professor's numbers, next to the whole course's. */
 function itemsAgainst(
-  group: RankedGroup,
-  mean: number | null,
-  average: { a: number | null; dfw: number | null }
+  { stats, a, dfw }: RankedGroup,
+  average: Best
 ): StatItem[] {
   const percent = (value: number | null) => (value === null ? "—" : formatPercent(value));
   return [
-    { label: "Mean GPA", value: formatGpa(group.stats.mean), note: `Course: ${formatGpa(mean)}` },
-    { label: "Got an A", value: percent(group.a), note: `Course: ${percent(average.a)}` },
-    { label: "D, F or withdrew", value: percent(group.dfw), note: `Course: ${percent(average.dfw)}` },
-    { label: "Median", value: group.stats.median ?? "—" },
-    { label: "Students", value: formatCount(group.stats.students) },
+    { label: "Mean GPA", value: formatGpa(stats.mean), note: `Course: ${formatGpa(average.mean)}` },
+    { label: "Got an A", value: percent(a), note: `Course: ${percent(average.a)}` },
+    { label: "D, F or withdrew", value: percent(dfw), note: `Course: ${percent(average.dfw)}` },
+    { label: "Median", value: stats.median ?? "—" },
+    {
+      label: "Students",
+      value: formatCount(stats.students),
+      // The list counts those, and the rest withdrew or took it pass/fail.
+      note: stats.graded < stats.students ? pluralize(stats.graded, "grade") : undefined,
+    },
   ];
 }

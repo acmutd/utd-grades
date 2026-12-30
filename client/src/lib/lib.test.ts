@@ -4,12 +4,21 @@ import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
 import { CORE_AREAS, getCoreCourses } from "./core";
+import { correlate, describeCorrelation, findStandouts, METRICS, overTime, roundTicks } from "./compare";
 import { groupCourses, groupProfessors, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
 import { FACTS_SHOWN, getRecap } from "./recap";
-import { bestOf, describeStrengths, FEW_STUDENTS, rankGroups, type Priority } from "./rank";
+import {
+  averageRating,
+  bestOf,
+  describeStrengths,
+  FEW_STUDENTS,
+  markBest,
+  rankGroups,
+  type Priority,
+} from "./rank";
 import { resolveSearch } from "./resolveSearch";
 import {
   filterRows,
@@ -446,11 +455,85 @@ describe("rankGroups", () => {
     expect(groups.find((g) => g.title === "Dung Huynh")!.elsewhere!.mean).toBeGreaterThan(0);
   });
 
+  test("the best number is only marked as good if it beats the average", () => {
+    expect(markBest(3.2, 3.2, 2.9)).toBe("better");
+    expect(markBest(2.7, 2.7, 2.9)).toBe("worse");
+    expect(markBest(2.6, 2.7, 2.9)).toBeNull();
+    expect(markBest(null, null, 2.9)).toBeNull();
+    // Fewer D/F/Ws are better.
+    expect(markBest(0.1, 0.1, 0.2, true)).toBe("better");
+    expect(markBest(0.3, 0.3, 0.2, true)).toBe("worse");
+  });
+
+  test("the average rating counts every rating once", () => {
+    const rated = (quality: number, count: number) => {
+      const group = make(100, 3, quality);
+      return { ...group, rating: { ...group.rating!, ratings_count: count } };
+    };
+    expect(averageRating([rated(5, 1), rated(2, 3), make(100, 3)])).toBe(2.75);
+    expect(averageRating([make(100, 3)])).toBeNull();
+  });
+
   test("the best numbers come from professors with enough students", () => {
     const groups = rank("CS 1337");
     const { mean, dfw } = bestOf(groups);
     expect(groups.find((g) => g.stats.mean === mean)!.stats.graded).toBeGreaterThanOrEqual(FEW_STUDENTS);
     expect(groups.filter((g) => g.stats.graded >= FEW_STUDENTS).every((g) => g.dfw! >= dfw!)).toBe(true);
+  });
+});
+
+describe("comparing", () => {
+  const ranked = (search: string) =>
+    rankGroups(groupProfessors(db, resolve(search, "course").sections), new Set<Priority>(["grades"]), new Set());
+  const named = (groups: ReturnType<typeof ranked>, ...names: string[]) =>
+    names.map((name) => groups.find((g) => g.title.endsWith(name))!);
+
+  test("correlation goes from -1 to 1, and needs enough to go on", () => {
+    const pairs = (slope: number) => Array.from({ length: 10 }, (_, i): [number, number] => [i, slope * i + 3]);
+    expect(correlate(pairs(2))).toBeCloseTo(1);
+    expect(correlate(pairs(-2))).toBeCloseTo(-1);
+    expect(correlate(pairs(0))).toBeNull();
+    expect(correlate(pairs(2).slice(0, 5))).toBeNull();
+    expect(describeCorrelation(0.1)).toBe("No real link");
+    expect(describeCorrelation(-0.8)).toBe("Strong link: when one goes up, the other goes down");
+  });
+
+  test("axes have round numbers that everything fits between", () => {
+    expect(roundTicks([2.29, 3.9])).toEqual([2, 2.5, 3, 3.5, 4]);
+    expect(roundTicks([0.03, 0.31])).toEqual([0, 0.1, 0.2, 0.3, 0.4]);
+    expect(roundTicks([12, 1174])).toEqual([0, 500, 1000, 1500]);
+    expect(roundTicks([3, 3])).toEqual([3, 4]);
+  });
+
+  test("every number that can be plotted is there for some professors", () => {
+    const groups = ranked("CS 1337");
+    for (const { key, get, format } of METRICS) {
+      const values = groups.map(get).filter((value) => value !== null);
+      expect(values.length, key).toBeGreaterThan(5);
+      expect(format(values[0]!), key).not.toMatch(/NaN|undefined/);
+    }
+  });
+
+  test("semesters are in order and match the sections they're from", () => {
+    const everyone = ranked("CS 1337");
+    const [smith] = named(everyone, "Smith");
+    const points = overTime([smith!], everyone, "gpa", new Set());
+    expect(points.map((p) => p.at)).toEqual(points.map((p) => p.at).toSorted((a, b) => a - b));
+    const { at, values, average } = points.find((p) => p.values[0] !== null)!;
+    const own = smith!.sections.filter((s) => semesterIndex(s.semester) === at);
+    expect(values[0]).toBe(aggregate(own).mean);
+    const all = everyone.flatMap((g) => g.sections).filter((s) => semesterIndex(s.semester) === at);
+    expect(average).toBeCloseTo(aggregate(all).mean!);
+  });
+
+  test("points out what's unusual, but not from a few students", () => {
+    const everyone = ranked("CS 1337");
+    const facts = findStandouts(named(everyone, "McMahan", "Willson", "Karrah"), everyone, "professors");
+    expect(facts[0]).toBe("An A is 3.4 times as common with Timothy McMahan (69%) as with Shyam Karrah (20%).");
+    expect(facts[1]).toMatch(/^18% got a C- with James Willson\. With everyone else, it's \d%\.$/);
+    // Nearly everyone got an A, but there are only 41 of them.
+    const few = findStandouts(named(everyone, "Uribe", "McMahan"), everyone, "professors");
+    expect(few.join()).not.toContain("Uribe");
   });
 });
 

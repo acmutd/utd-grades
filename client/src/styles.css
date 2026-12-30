@@ -40,6 +40,15 @@
   --line: #ffffff1f;
   --field: #8c8c8c;
   --link: #9db1f0;
+  /* Tell lines apart. They don't mean anything, unlike the grades' colors. */
+  --series-1: #4c9df5;
+  --series-2: #f0813f;
+  --series-3: #1cc4a5;
+  --series-4: #e0a526;
+  --series-5: #ea6ba0;
+  --series-6: #a594f5;
+  --series-7: #57c462;
+  --series-8: #f07672;
   --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -53,6 +62,14 @@
   --line: #0000001f;
   --field: #767676;
   --link: #1e40af;
+  --series-1: #1f6fd0;
+  --series-2: #cf5410;
+  --series-3: #008a70;
+  --series-4: #a16f00;
+  --series-5: #c9417a;
+  --series-6: #6a4ce2;
+  --series-7: #2c7f35;
+  --series-8: #cc3536;
 }
 
 @theme inline {

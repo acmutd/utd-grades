@@ -1,19 +1,31 @@
-import type { RankedGroup } from "@/lib/rank";
+import { findStandouts, METRICS, TIME_METRICS, type TimeMetric } from "@/lib/compare";
+import type { Missing } from "@/lib/grades";
+import type { Best, RankedGroup } from "@/lib/rank";
+import { usePreference, useSwitch } from "@/lib/usePreference";
+import { useSideScroll } from "@/lib/useSideScroll";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
   formatCount,
+  formatGpa,
   formatPercent,
+  pluralize,
   typicalClassSize,
   type Stats,
 } from "@/lib/stats";
 import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ExternalLink, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
 import { CompareTable } from "./CompareTable";
-import { GradeChart, useGradeChartOptions } from "./charts/GradeChart";
+import { CompareLines } from "./charts/CompareLines";
+import { CompareMap } from "./charts/CompareMap";
+import { CompareTime } from "./charts/CompareTime";
+import { chartTop, GradeChart, useGradeChartOptions, type GradeChartOptions } from "./charts/GradeChart";
+import { CompareBars } from "./CompareBars";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { IconButton } from "./ui/icon-button";
+import { OptionRow, Options, OptionSwitch } from "./ui/options";
+import { Segmented } from "./ui/segmented";
 
 interface PanelProps {
   title: string;
@@ -252,17 +264,177 @@ function Rating({ rating }: { rating: RMPInstructor }) {
 
 interface ComparePanelProps {
   groups: RankedGroup[];
+  average: Best;
+  /** All that could be compared. */
+  everyone: RankedGroup[];
+  /** What each one is, like "professor". */
+  noun: string;
+  missing: Missing;
+  onAdd: (key: string) => void;
+  onRemove: (key: string) => void;
   onClose: () => void;
 }
 
-export function ComparePanel({ groups, onClose }: ComparePanelProps) {
+const VIEWS = ["bars", "lines", "time", "map", "graphs", "table"] as const;
+const VIEW_OPTIONS = [
+  { value: "bars", label: "Bars" },
+  { value: "lines", label: "Lines" },
+  { value: "time", label: "Time" },
+  { value: "map", label: "Map" },
+  { value: "graphs", label: "Graphs" },
+  { value: "table", label: "Table" },
+];
+
+export function ComparePanel({
+  groups,
+  average,
+  everyone,
+  noun,
+  missing,
+  onAdd,
+  onRemove,
+  onClose,
+}: ComparePanelProps) {
+  const [view, setView] = usePreference("compare", VIEWS, "bars");
+  const [letters, setLetters] = usePreference("compareLetters", ["all", "whole"], "whole");
+  const [running, setRunning] = useSwitch("compareRunning", true);
+  const [timeMetric, setTimeMetric] = usePreference("compareTime", TIME_METRICS, "gpa");
+  const graphs = useGradeChartOptions(groups.some((g) => g.stats.other.length > 0));
+  const { head, body, more, onScroll, move, onHeadScroll } = useSideScroll(groups.length, view === "table");
   // Courses don't have ratings, only professors do.
   const rating = groups.find((g) => g.rating?.quality_rating)?.rating;
-  const date = rating && ratingDate(rating);
+  const date = (view === "bars" || view === "map" || view === "table") && rating && ratingDate(rating);
+  const standouts = useMemo(
+    () => findStandouts(groups, everyone, noun === "professor" ? "professors" : "courses"),
+    [groups, everyone, noun]
+  );
+
+  const options = {
+    bars: (
+      <Options aria-label="Chart options">
+        <OptionRow label="Grades">
+          <Segmented
+            small
+            aria-label="Grades"
+            value={letters}
+            onValueChange={(value) => setLetters(value as typeof letters)}
+            options={[
+              { value: "all", label: "A+ A A−" },
+              { value: "whole", label: "A B C" },
+            ]}
+          />
+        </OptionRow>
+      </Options>
+    ),
+    lines: (
+      <Options aria-label="Chart options">
+        <OptionSwitch label="Add up: this grade or better" on={running} onChange={setRunning} />
+      </Options>
+    ),
+    time: (
+      <Options aria-label="Chart options">
+        <OptionRow label="Show">
+          <Segmented
+            small
+            aria-label="Show"
+            value={timeMetric}
+            onValueChange={(value) => setTimeMetric(value as TimeMetric)}
+            options={TIME_METRICS.map((key) => ({ value: key, label: METRICS.find((m) => m.key === key)!.label }))}
+          />
+        </OptionRow>
+      </Options>
+    ),
+    map: null,
+    graphs: graphs.button,
+    // Swiping does the same on phones, but not every mouse can scroll sideways.
+    table: (more.before || more.after) && (
+      <>
+        <IconButton aria-label="Show previous" disabled={!more.before} onClick={() => move(-1)}>
+          <ChevronLeft className="size-4.5" aria-hidden />
+        </IconButton>
+        <IconButton aria-label="Show next" disabled={!more.after} onClick={() => move(1)}>
+          <ChevronRight className="size-4.5" aria-hidden />
+        </IconButton>
+      </>
+    ),
+  }[view];
+
   return (
-    <Panel title={groups.length > 1 ? "Compare" : "Pick one more"} onClose={onClose}>
-      <CompareTable groups={groups} />
+    <Panel
+      title={groups.length > 1 ? `Compare (${groups.length})` : "Pick one more"}
+      options={options}
+      onClose={onClose}
+    >
+      <div className="mb-4">
+        <Segmented
+          small
+          fill
+          aria-label="Show as"
+          value={view}
+          onValueChange={(value) => setView(value as typeof view)}
+          options={VIEW_OPTIONS}
+        />
+      </div>
+      {view === "bars" && (
+        <>
+          <Standouts facts={standouts} />
+          <CompareBars groups={groups} average={average} whole={letters === "whole"} onRemove={onRemove} />
+        </>
+      )}
+      {view === "lines" && <CompareLines groups={groups} running={running} />}
+      {view === "time" && (
+        <CompareTime
+          groups={groups}
+          everyone={everyone}
+          metric={timeMetric}
+          missing={missing}
+          averageLabel={noun === "professor" ? "Course average" : "All their courses"}
+        />
+      )}
+      {view === "map" && <CompareMap groups={groups} everyone={everyone} noun={noun} onAdd={onAdd} />}
+      {view === "graphs" && <CompareGraphs groups={groups} options={graphs.options} />}
+      {view === "table" && (
+        <CompareTable
+          groups={groups}
+          average={average}
+          headRef={head}
+          bodyRef={body}
+          onScroll={onScroll}
+          onHeadScroll={onHeadScroll}
+          onRemove={onRemove}
+        />
+      )}
       {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}
     </Panel>
   );
+}
+
+function Standouts({ facts }: { facts: string[] }) {
+  if (facts.length === 0) return null;
+  return (
+    <section className="mb-4">
+      <h3 className="mb-1 text-sm text-muted">What stands out</h3>
+      <ul className="list-disc space-y-1 pl-4.5 text-[15px] leading-snug marker:text-muted">
+        {facts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Everyone's usual graph, with the same scale. */
+function CompareGraphs({ groups, options }: { groups: RankedGroup[]; options: GradeChartOptions }) {
+  const top = chartTop(options, ...groups.map((g) => g.stats));
+  return groups.map(({ key, title, stats }) => (
+    <div key={key} className="border-t border-line py-4">
+      <div className="flex flex-wrap justify-between gap-x-3">
+        <h3 className="font-bold">{title}</h3>
+        <p className="text-sm text-muted">
+          {formatGpa(stats.mean)} GPA · {pluralize(stats.graded, "grade")}
+        </p>
+      </div>
+      <GradeChart stats={stats} options={options} label={`Grades: ${title}`} height={150} top={top} />
+    </div>
+  ));
 }

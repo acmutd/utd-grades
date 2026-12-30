@@ -9,6 +9,8 @@ interface SegmentedProps {
   options: { value: string; label: string }[];
   /** For settings of a chart, on top of a card. */
   small?: boolean;
+  /** Takes the whole width on phones, and is as tall as a finger needs. */
+  fill?: boolean;
   "aria-label": string;
 }
 
@@ -18,7 +20,7 @@ const ROUND = { borderRadius: 999 };
 const SLIDE = { type: "spring", bounce: 0.15, duration: 0.4 } as const;
 
 /** A row of options where exactly one is on. One pill slides to the active option, a fainter one follows the mouse. */
-export function Segmented({ value, onValueChange, options, small = false, ...props }: SegmentedProps) {
+export function Segmented({ value, onValueChange, options, small = false, fill = false, ...props }: SegmentedProps) {
   const id = useId();
   const [hovered, setHovered] = useState<string | null>(null);
   return (
@@ -28,7 +30,7 @@ export function Segmented({ value, onValueChange, options, small = false, ...pro
       // Pressing the active option reports "", but one always has to be on.
       onValueChange={(next) => next && onValueChange(next)}
       onPointerLeave={() => setHovered(null)}
-      className={cn("flex rounded-full p-[3px]", small ? "bg-raised text-sm" : "bg-card max-wide:w-full")}
+      className={cn("flex rounded-full p-[3px]", small ? "bg-raised text-sm" : "bg-card max-wide:w-full", fill && "w-fit max-wide:w-full")}
       {...props}
     >
       {options.map((option) => (
@@ -39,7 +41,8 @@ export function Segmented({ value, onValueChange, options, small = false, ...pro
           onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(option.value)}
           className={cn(
             "relative rounded-full whitespace-nowrap transition-colors duration-200 data-[state=on]:font-semibold data-[state=on]:text-bg",
-            small ? "h-7.5 px-3" : "h-10 px-1 max-wide:flex-auto max-wide:text-[15px] wide:px-4"
+            small ? "h-7.5 px-3" : "h-10 px-1 max-wide:flex-auto max-wide:text-[15px] wide:px-4",
+            fill && "max-wide:h-10 max-wide:flex-1"
           )}
         >
           {hovered === option.value && (

@@ -3,16 +3,16 @@ import { measure, type Missing } from "./grades";
 
 /** What a student can care about when choosing a professor. */
 export const PRIORITIES = [
-  { key: "grades", label: "High grades", strength: "higher grades" },
-  { key: "passing", label: "Few D, F, W", strength: "fewer D/F/Ws" },
-  { key: "reviews", label: "Good reviews", strength: "better reviews" },
-  { key: "easy", label: "Low difficulty", strength: "lower difficulty" },
+  { key: "grades", label: "High grades", short: "grades", strength: "higher grades" },
+  { key: "passing", label: "Few D, F, W", short: "D/F/Ws", strength: "fewer D/F/Ws" },
+  { key: "reviews", label: "Good reviews", short: "reviews", strength: "better reviews" },
+  { key: "easy", label: "Low difficulty", short: "difficulty", strength: "lower difficulty" },
 ] as const;
 export type Priority = (typeof PRIORITIES)[number]["key"];
 
 /** Below this, one unusual class can decide the numbers. */
 export const FEW_STUDENTS = 50;
-const FEW_RATINGS = 10;
+export const FEW_RATINGS = 10;
 
 export interface RankedGroup extends Group {
   /** Share of letter grades that were an A. */
@@ -93,11 +93,33 @@ function scores<T>(
   return pulled.map((p) => (spread === 0 ? 0 : p / spread));
 }
 
+/** One number for each column. */
 export interface Best {
   mean: number | null;
   a: number | null;
   dfw: number | null;
   rating: number | null;
+}
+
+export type Mark = "better" | "worse";
+
+/** Whether a number is the best one and, if it is, whether it's better or worse than the average. */
+export function markBest(
+  value: number | null,
+  best: number | null,
+  average: number | null,
+  lowIsGood = false
+): Mark | null {
+  if (value === null || value !== best) return null;
+  if (average === null) return "better";
+  return (lowIsGood ? value <= average : value >= average) ? "better" : "worse";
+}
+
+/** The average quality on Rate My Professors, counting each rating once. */
+export function averageRating(groups: Group[]): number | null {
+  const rated = groups.flatMap(({ rating }) => (rating?.quality_rating && rating.ratings_count ? [rating] : []));
+  const count = rated.reduce((sum, r) => sum + r.ratings_count!, 0);
+  return count === 0 ? null : rated.reduce((sum, r) => sum + r.quality_rating! * r.ratings_count!, 0) / count;
 }
 
 /** The best number in each column, among rows with enough behind them to be worth pointing out. */

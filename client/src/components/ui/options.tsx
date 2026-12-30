@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { SlidersHorizontal } from "lucide-react";
+import { ListFilter, SlidersHorizontal } from "lucide-react";
 import { Popover, Switch } from "radix-ui";
 import { useId, type ReactNode } from "react";
 
@@ -9,21 +9,30 @@ interface OptionsProps {
   active?: boolean;
   /** Matches the small controls on top of a card. */
   small?: boolean;
+  /** For filters, so that they don't look the same as other settings. */
+  filter?: boolean;
+  /** Shown as a link in a sentence, instead of the round button. */
+  text?: string;
   children: ReactNode;
 }
 
 /** One button that holds a section's less used settings. */
-export function Options({ active = false, small = false, children, ...props }: OptionsProps) {
+export function Options({ active = false, small = false, filter = false, text, children, ...props }: OptionsProps) {
+  const Icon = filter ? ListFilter : SlidersHorizontal;
   return (
     <Popover.Root>
       <Popover.Trigger
-        className={cn(
-          "relative grid shrink-0 place-items-center rounded-full border hover:bg-raised data-[state=open]:bg-raised",
-          small ? "size-9 border-field" : "size-11 border-line"
-        )}
+        className={
+          text
+            ? "relative rounded text-link underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3"
+            : cn(
+                "relative grid shrink-0 place-items-center rounded-full border hover:bg-raised data-[state=open]:bg-raised",
+                small ? "size-9 border-field" : "size-11 border-line"
+              )
+        }
         aria-label={active ? `${props["aria-label"]} (on)` : props["aria-label"]}
       >
-        <SlidersHorizontal className="size-4" aria-hidden />
+        {text ?? <Icon className="size-4" aria-hidden />}
         {active && <i className="absolute top-0 right-0 size-2.5 rounded-full bg-link" />}
       </Popover.Trigger>
       <Popover.Portal>

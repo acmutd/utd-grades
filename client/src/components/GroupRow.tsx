@@ -1,9 +1,10 @@
 import { cn } from "@/lib/cn";
-import { describeStrengths, FEW_STUDENTS, type Best, type RankedGroup } from "@/lib/rank";
+import { describeStrengths, FEW_STUDENTS, markBest, type Best, type Mark, type RankedGroup } from "@/lib/rank";
 import { formatGpa, formatPercent, pluralize } from "@/lib/stats";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useId } from "react";
+import { BestMark } from "./BestMark";
 import { Checkbox } from "./ui/checkbox";
 import { SectionRows } from "./SectionRows";
 import { Explain, Hint } from "./ui/tooltip";
@@ -11,10 +12,13 @@ import { Explain, Hint } from "./ui/tooltip";
 interface GroupRowProps {
   group: RankedGroup;
   best: Best;
+  average: Best;
   /** Shows a column for Rate My Professors. */
   rated: boolean;
   /** First in the ranking. */
   top: boolean;
+  /** First on the page. On phones, that's the one that explains its numbers. */
+  first: boolean;
   /** What to say about a row that has no grades yet. */
   emptyText: string;
   selected: boolean;
@@ -31,6 +35,9 @@ interface GroupRowProps {
 
 const COLUMNS = "grid-cols-4 wide:grid-cols-[minmax(0,1fr)_repeat(4,50px)]";
 
+const DFW = "Got a D or F, or withdrew.";
+const RMP = "Quality out of 5 on Rate My Professors.";
+
 /** Names the columns, where there's room to have them. On phones, each number has its name next to it. */
 export function GroupHeader({ rated }: { rated: boolean }) {
   return (
@@ -39,8 +46,8 @@ export function GroupHeader({ rated }: { rated: boolean }) {
         <span />
         <Explain text="Average GPA of students who got a letter grade.">GPA</Explain>
         <Explain text="A+, A or A-, out of everyone who got a letter grade.">A&apos;s</Explain>
-        <Explain text="Got a D or F, or withdrew.">D/F/W</Explain>
-        {rated && <Explain text="Quality out of 5 on Rate My Professors.">RMP</Explain>}
+        <Explain text={DFW}>D/F/W</Explain>
+        {rated && <Explain text={RMP}>RMP</Explain>}
       </div>
     </div>
   );
@@ -48,28 +55,30 @@ export function GroupHeader({ rated }: { rated: boolean }) {
 
 interface CellProps {
   label: string;
-  value: number | null;
+  /** What the label means. */
+  explain?: string | null;
   text: string;
-  best: number | null;
+  mark: Mark | null;
   /** Dims numbers that only a few students are behind. */
   shaky?: boolean;
 }
 
-function Cell({ label, value, text, best, shaky = false }: CellProps) {
-  const isBest = value !== null && value === best;
+function Cell({ label, explain = null, text, mark, shaky = false }: CellProps) {
   return (
     <span className="flex flex-col-reverse items-start wide:items-center">
-      <span className="text-xs text-muted wide:sr-only">{label} </span>
-      <span
+      <Hint
+        text={explain}
+        side="bottom"
         className={cn(
-          "rounded-md text-[17px] font-semibold tabular-nums",
-          shaky && "font-normal text-muted",
-          isBest && "bg-[#6bd40f] px-1.5 text-[#111]"
+          "text-xs text-muted wide:sr-only",
+          explain && "underline decoration-dotted decoration-1 underline-offset-4"
         )}
       >
+        {label}{" "}
+      </Hint>
+      <BestMark mark={mark} className={cn("text-[17px] font-semibold", shaky && "font-normal text-muted")}>
         {text}
-        {isBest && <span className="sr-only"> (best)</span>}
-      </span>
+      </BestMark>
     </span>
   );
 }
@@ -77,8 +86,10 @@ function Cell({ label, value, text, best, shaky = false }: CellProps) {
 export function GroupRow({
   group,
   best,
+  average,
   rated,
   top,
+  first,
   emptyText,
   selected,
   selectedSectionId,
@@ -173,23 +184,32 @@ export function GroupRow({
           </span>
           {(stats.graded > 0 || quality !== null) && (
             <>
-              <Cell label="GPA" value={mean} text={formatGpa(mean)} best={best.mean} shaky={few} />
+              <Cell
+                label="GPA"
+                text={formatGpa(mean)}
+                mark={few ? null : markBest(mean, best.mean, average.mean)}
+                shaky={few}
+              />
               <Cell
                 label="A's"
-                value={group.a}
                 text={group.a === null ? "—" : formatPercent(group.a)}
-                best={best.a}
+                mark={few ? null : markBest(group.a, best.a, average.a)}
                 shaky={few}
               />
               <Cell
                 label="D/F/W"
-                value={group.dfw}
+                explain={first ? DFW : null}
                 text={group.dfw === null ? "—" : formatPercent(group.dfw)}
-                best={best.dfw}
+                mark={few ? null : markBest(group.dfw, best.dfw, average.dfw, true)}
                 shaky={few}
               />
               {rated && (
-                <Cell label="RMP" value={quality} text={quality?.toFixed(1) ?? "—"} best={best.rating} />
+                <Cell
+                  label="RMP"
+                  explain={first ? RMP : null}
+                  text={quality?.toFixed(1) ?? "—"}
+                  mark={markBest(quality, best.rating, average.rating)}
+                />
               )}
             </>
           )}
