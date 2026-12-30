@@ -1,5 +1,6 @@
+import type { ChartType } from "@/lib/chartOptions";
 import { cn } from "@/lib/cn";
-import { isFew } from "@/lib/compare";
+import { isFew, hasColors } from "@/lib/compare";
 import { newestHeading, type Newest } from "@/lib/courses";
 import { bestOf, markBest, type Best, type RankedGroup } from "@/lib/rank";
 import { aggregate, formatGpa, formatPercent, pluralize } from "@/lib/stats";
@@ -7,8 +8,7 @@ import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { Fragment, useMemo, type ReactNode } from "react";
 import { BestMark } from "./BestMark";
-import type { ChartType } from "./charts/chartType";
-import { AverageSwatch, hasColors, Swatch } from "./charts/series";
+import { AverageSwatch, Swatch } from "./charts/series";
 import { RowHeading } from "./RowHeading";
 import { Explain } from "./ui/tooltip";
 

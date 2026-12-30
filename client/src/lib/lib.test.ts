@@ -1,11 +1,14 @@
 import { GradesDatabase, type Grades } from "@utd-grades/db";
-import { AVERAGE_COLOR, SERIES_COLORS } from "../linkPreview/Card";
-import { COMPARED_SHOWN, describeLink, previewQuery, replacePreviewTags } from "../linkPreview/describe";
+import { COLORS, curve, niceTicks } from "../linkPreview/charts";
+import { describeLink, previewQuery, replacePreviewTags } from "../linkPreview/describe";
 import { readFile } from "node:fs/promises";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Curve } from "recharts";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
 import { CORE_AREAS, getCoreCourses } from "./core";
-import { findStandouts, fitGrades, sortByBest } from "./compare";
+import { findStandouts, fitGrades, hasColors, sortByBest } from "./compare";
 import { groupCourses, groupProfessors, groupsOf, newestFirst, newestHeading, newestSemester, pastSemesters, sharedCourses } from "./courses";
 import { alignBars, gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
@@ -31,10 +34,7 @@ import {
   sortRows,
   stringifySearch,
 } from "./resultsQuery";
-import {
-  aggregate,
-  semesterIndex,
-} from "./stats";
+import { aggregate, semesterIndex, type Stats } from "./stats";
 import {
   buildSuggestionIndex,
   SEARCH_EXAMPLES,
@@ -646,7 +646,7 @@ describe("link previews", () => {
 
       const many = open(link(graded()));
       expect(many.title).toBe(`CS 1337: ${graded().length} professors compared`);
-      expect(many.picture).toMatchObject({ kind: "compare", more: graded().length - COMPARED_SHOWN });
+      expect(many.picture.kind === "compare" && many.picture.compared).toHaveLength(graded().length);
       // With one, there's nothing to compare.
       expect(open(link(three.slice(0, 1)))).toEqual(open(`search=CS 1337&pick=${three[0]!.key}`));
     });
@@ -657,7 +657,10 @@ describe("link previews", () => {
       expect(theirs.title).toBe(`CS 1337: ${first!.title}`);
       expect(theirs.picture).toMatchObject({ kind: "grades", name: first!.title, stats: first!.stats });
       // It's the same from the professor's page.
-      expect(open(`search=${first!.title}&who=${first!.key}&pick=CS 1337`).picture).toEqual(theirs.picture);
+      expect(open(`search=${first!.title}&who=${first!.key}&pick=CS 1337`).picture).toEqual({
+        ...theirs.picture,
+        average: { title: "All their courses", stats: expect.anything() as Stats },
+      });
 
       const section = first!.sections.find((s) => aggregate([s]).graded > 0)!;
       const { season, year } = section.semester;
@@ -688,20 +691,76 @@ describe("link previews", () => {
       expect(picture).toMatchObject({ stats: isNew.elsewhere });
     });
 
-    test("share a picture when only the looks are different", () => {
+    test("have the same graph as the page", () => {
+      const key = graded()[0]!.key;
+      const chart = (address: string) => {
+        const { picture } = open(`search=CS 1337&${address}`);
+        if (picture.kind !== "grades" && picture.kind !== "compare") throw new Error(picture.kind);
+        return picture;
+      };
+      const plain = { whole: false, unit: "share", running: false, others: false };
+      expect(chart("show=default").chart).toEqual({ type: "bars", options: plain, broughtOut: null });
+      expect(chart("show=letters-whole.type-lines.unit-count").chart).toMatchObject({
+        type: "lines",
+        options: { ...plain, whole: true, unit: "count" },
+      });
+      // Withdrawals can't be in a line, or add up.
+      expect(chart("show=others-on").chart.options.others).toBe(true);
+      expect(chart("show=others-on.type-lines").chart.options.others).toBe(false);
+      expect(chart("show=others-on.running-on").chart.options).toEqual({ ...plain, running: true });
+      expect(chart("show=type-dots").chart.type).toBe("bars");
+
+      // The average can be hidden, and never goes with numbers of students.
+      expect(chart(`pick=${key}&show=default`).average?.title).toBe("Course average");
+      expect(chart(`pick=${key}&show=average-off`).average).toBeNull();
+      expect(chart(`pick=${key}&show=unit-count`).average).toBeNull();
+
+      const compare = `compare=${graded().slice(0, 3).map((g) => g.key).join(",")}`;
+      expect(chart(`${compare}&show=letters-all.unit-count`).chart.options).toEqual({ ...plain, whole: true });
+      expect(chart(`${compare}&show=compareLetters-all`).chart.options.whole).toBe(false);
+      const pressed = chart(`${compare}&show=line-${key}`);
+      if (pressed.kind !== "compare") throw new Error(pressed.kind);
+      expect(pressed.compared[pressed.chart.broughtOut!]!.title).toBe(graded()[0]!.title);
+    });
+
+    test("share a picture when it would be the same", () => {
       const query = (address: string) => stringifySearch(previewQuery(parseResultsQuery(parseSearchString(address))));
-      expect(query("search=CS 1337&compare=a,b&nextSem=1&show=type-lines")).toBe(query("search=CS 1337&compare=a,b"));
-      expect(query("search=CS 1337&compare=a,b&show=priorities-easy.type-lines")).toBe(
-        "?search=CS+1337&compare=a%2Cb&show=priorities-easy"
+      expect(query("search=CS 1337&nextSem=1&show=page-1.type-bars")).toBe("?search=CS+1337");
+      expect(query("search=CS 1337&show=priorities-easy.type-lines")).toBe("?search=CS+1337&show=type-lines");
+      expect(query("search=CS 1337&compare=a,b&show=letters-whole.line-a.priorities-easy.unit-count")).toBe(
+        "?search=CS+1337&compare=a%2Cb&show=priorities-easy.line-a"
       );
     });
 
     test("use the site's colors", async () => {
       const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
       const color = (name: string) => styles.match(new RegExp(`--${name}: (#\\w+)`))![1];
-      expect(AVERAGE_COLOR).toBe(color("average"));
-      expect(SERIES_COLORS).toEqual(SERIES_COLORS.map((_, i) => color(`series-${i + 1}`)));
-      expect(SERIES_COLORS).toHaveLength(COMPARED_SHOWN);
+      for (const name of ["fg", "muted", "field", "average"] as const) expect(COLORS[name]).toBe(color(name));
+      expect(COLORS.series).toEqual(COLORS.series.map((_, i) => color(`series-${i + 1}`)));
+      expect(hasColors(COLORS.series.length)).toBe(true);
+      expect(hasColors(COLORS.series.length + 1)).toBe(false);
+    });
+
+    test("have the site's numbers next to lines", () => {
+      const percent = (highest: number) => niceTicks(highest, true).map((tick) => Math.round(tick * 100));
+      expect(percent(0.189)).toEqual([0, 5, 10, 15, 20]);
+      expect(percent(0.254)).toEqual([0, 7, 13, 20, 26]);
+      expect(percent(0.451)).toEqual([0, 15, 30, 45, 60]);
+      expect(percent(1)).toEqual([0, 25, 50, 75, 100]);
+      expect(niceTicks(93, false)).toEqual([0, 25, 50, 75, 100]);
+      expect(niceTicks(3, false)).toEqual([0, 1, 2, 3, 4]);
+    });
+
+    test("have the site's curves", () => {
+      const points: [number, number][] = [[0, 50], [10, 5], [20, 5], [30, 40], [40, 38], [50, 90]];
+      const site = renderToStaticMarkup(
+        createElement(Curve, { type: "monotone", layout: "horizontal", points: points.map(([x, y]) => ({ x, y })) })
+      );
+      const numbers = (path: string) => path.match(/-?[\d.]+/g)!.map(Number);
+      const theirs = numbers(site.match(/ d="([^"]+)"/)![1]!);
+      const ours = numbers(curve(points));
+      expect(ours).toHaveLength(theirs.length);
+      ours.forEach((number, i) => expect(number).toBeCloseTo(theirs[i]!, 2));
     });
   });
 

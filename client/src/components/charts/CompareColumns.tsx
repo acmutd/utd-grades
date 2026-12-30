@@ -1,14 +1,14 @@
+import type { GradeChartOptions } from "@/lib/chartOptions";
 import { cn } from "@/lib/cn";
-import { fitGrades } from "@/lib/compare";
+import { fitGrades, hasColors } from "@/lib/compare";
 import { alignBars, barName, gradeBars } from "@/lib/grades";
 import { formatPercent, type Stats } from "@/lib/stats";
 import { useWidth } from "@/lib/useWidth";
 import { motion } from "motion/react";
 import { useEffect, useEffectEvent, useState, type PointerEvent } from "react";
 import { ChartTooltip } from "./ChartTooltip";
-import type { GradeChartOptions } from "./GradeChart";
 import type { Series } from "./GradeLines";
-import { AverageSwatch, hasColors, seriesColor } from "./series";
+import { AverageSwatch, seriesColor } from "./series";
 
 interface CompareColumnsProps {
   /** Best first. */

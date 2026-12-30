@@ -1,6 +1,13 @@
-import { barName, gradeBars, type BarOptions, type GradeBar } from "@/lib/grades";
+import {
+  canAddOthers,
+  CHART_SETTINGS,
+  chartOptions,
+  type ChartType,
+  type GradeChartOptions,
+} from "@/lib/chartOptions";
+import { barName, gradeBars, type GradeBar } from "@/lib/grades";
 import { formatCount, formatPercent, pluralize, type Stats } from "@/lib/stats";
-import { usePreference, useSwitch } from "@/lib/usePreference";
+import { usePreference } from "@/lib/usePreference";
 import { memo, useMemo, type ReactNode } from "react";
 import { Bar, BarChart, Rectangle, Tooltip, XAxis, YAxis, type BarShapeProps } from "recharts";
 import { OptionRow, Options, OptionSwitch } from "../ui/options";
@@ -8,16 +15,12 @@ import { FlipSwitch } from "../ui/flip-switch";
 import { ChartArea, DRAW } from "./ChartArea";
 import { ChartHeading } from "./ChartHeading";
 import { ChartTooltip } from "./ChartTooltip";
-import type { ChartType } from "./chartType";
 import { GradeLines } from "./GradeLines";
 import { AverageSwatch } from "./series";
 
-export interface GradeChartOptions extends BarOptions {
-  unit: "share" | "count";
-}
-
-/** Whether charts have the average in them. The same for all of them, also when comparing. */
-const useShowsAverage = () => useSwitch("average", true);
+/** It's the same for every chart, except for the letters. */
+const useChartSetting = <Name extends keyof typeof CHART_SETTINGS>(name: Name) =>
+  usePreference<(typeof CHART_SETTINGS)[Name][number]>(name, CHART_SETTINGS[name], CHART_SETTINGS[name][0]);
 
 interface OptionsFor {
   type: ChartType;
@@ -30,23 +33,14 @@ interface OptionsFor {
 
 /** The chart's settings, and the button that holds them. */
 export function useGradeChartOptions({ type, hasOthers, averageLabel, comparing = false }: OptionsFor) {
-  const [letters, setLetters] = usePreference(
-    comparing ? "compareLetters" : "letters",
-    ["all", "whole"],
-    comparing ? "whole" : "all"
-  );
-  const [chosenUnit, setUnit] = usePreference("unit", ["share", "count"], "share");
-  // Numbers of students would only compare how many each of them has taught.
-  const unit = comparing ? "share" : chosenUnit;
-  const [running, setRunning] = useSwitch("running", false);
-  const [others, setOthers] = useSwitch("others", false);
-  const [showsAverage, setShowsAverage] = useShowsAverage();
-  const whole = letters === "whole";
-  // They come after the grades, but aren't worse than an F, so a line can't go through them.
-  const canAddOthers = hasOthers && !running && type === "bars";
+  const [letters, setLetters] = useChartSetting(comparing ? "compareLetters" : "letters");
+  const [unit, setUnit] = useChartSetting("unit");
+  const [running, setRunning] = useChartSetting("running");
+  const [others, setOthers] = useChartSetting("others");
+  const [average, setAverage] = useChartSetting("average");
   const options = useMemo(
-    (): GradeChartOptions => ({ whole, unit, running, others: others && canAddOthers }),
-    [whole, unit, running, others, canAddOthers]
+    () => chartOptions({ type, letters, compareLetters: letters, unit, running, others }, { comparing, hasOthers }),
+    [type, letters, unit, running, others, comparing, hasOthers]
   );
 
   const button = (
@@ -71,17 +65,29 @@ export function useGradeChartOptions({ type, hasOthers, averageLabel, comparing 
           />
         </OptionRow>
       )}
-      <OptionSwitch label="Add up: this grade or better" on={running} onChange={setRunning} />
-      {canAddOthers && (
-        <OptionSwitch label="Withdrew and pass/fail" on={others} onChange={setOthers} />
+      <OptionSwitch
+        label="Add up: this grade or better"
+        on={running === "on"}
+        onChange={(on) => setRunning(on ? "on" : "off")}
+      />
+      {canAddOthers({ type, running }, hasOthers) && (
+        <OptionSwitch
+          label="Withdrew and pass/fail"
+          on={others === "on"}
+          onChange={(on) => setOthers(on ? "on" : "off")}
+        />
       )}
       {/* It's never there with numbers of students. */}
-      {averageLabel && unit === "share" && (
-        <OptionSwitch label={averageLabel} on={showsAverage} onChange={setShowsAverage} />
+      {averageLabel && options.unit === "share" && (
+        <OptionSwitch
+          label={averageLabel}
+          on={average === "on"}
+          onChange={(on) => setAverage(on ? "on" : "off")}
+        />
       )}
     </Options>
   );
-  return { options, button, showsAverage };
+  return { options, button, showsAverage: average === "on" };
 }
 
 interface GradeBarsProps {
@@ -116,7 +122,7 @@ export function GradeChart({ type, title, action, ...props }: GradeChartProps) {
         action={action}
       />
       {type === "lines" ? (
-      <GradeLines series={series} average={average ?? null} options={options} height={height} />
+        <GradeLines series={series} average={average ?? null} options={options} height={height} />
       ) : (
         <GradeBars {...props} />
       )}

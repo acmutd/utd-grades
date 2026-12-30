@@ -28,7 +28,8 @@ This approach has a number of advantages:
 ## Link previews
 
 Pasting a link to a course or professor in a chat shows its title, GPA and grade chart. If the link has a comparison,
-semester, professor or section open, it's about that instead. Links to a subject or core classes list the most popular
+semester, professor or section open, it's about that instead. The [graph](./client/src/linkPreview/charts.tsx) is the
+same as on the page, with the same options. Links to a subject or core classes list the most popular
 courses. The apps that make these previews don't run JavaScript, so they can't get any of that from
 a static page.
 

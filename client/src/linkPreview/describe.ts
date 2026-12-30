@@ -1,5 +1,13 @@
 import { CORE_AREAS, findCoreArea } from "../lib/core";
-import { findCompared, sortByBest } from "../lib/compare";
+import {
+  CHART_SETTINGS,
+  chartOptions,
+  readChartSettings,
+  type ChartSettings,
+  type ChartType,
+  type GradeChartOptions,
+} from "../lib/chartOptions";
+import { findCompared, hasColors, sortByBest } from "../lib/compare";
 import {
   commonTitle,
   courseCode,
@@ -15,7 +23,7 @@ import { instructorName } from "../lib/people";
 import { resolveSearch, type Resolution } from "../lib/resolveSearch";
 import { combinedStats, type ResultsQuery } from "../lib/resultsQuery";
 import { DEFAULT_PRIORITIES, PRIORITIES, rankGroups, type Priority } from "../lib/rank";
-import { decodeSettings, encodeSettings } from "../lib/share";
+import { decodeSettings, encodeSettings, type Settings } from "../lib/share";
 import { aggregate, formatGpa, pluralize, semesterIndex, semesterLabel, type Stats } from "../lib/stats";
 import type { CourseTotals, Grades, GradesDatabase } from "@utd-grades/db";
 
@@ -28,6 +36,14 @@ export interface LinkPreview {
   alt: string;
 }
 
+/** How the graph on the page looks. */
+export interface Chart {
+  type: ChartType;
+  options: GradeChartOptions;
+  /** Which of the ones being compared was pressed, to make it stand out. */
+  broughtOut: number | null;
+}
+
 export type Picture =
   /** For a course, a professor or a section. */
   | {
@@ -37,6 +53,9 @@ export type Picture =
       /** Which of the course's sections it's about, if it isn't all of them. */
       only: string | null;
       stats: Stats;
+      chart: Chart;
+      /** Null if the graph doesn't have one. */
+      average: Compared | null;
     }
   /** For a comparison, best first. */
   | {
@@ -44,9 +63,10 @@ export type Picture =
       heading: string;
       subtitle: string;
       compared: Compared[];
-      /** How many don't fit. */
-      more: number;
+      chart: Chart;
       average: Compared;
+      /** Whether the average is in the graph too. */
+      showsAverage: boolean;
     }
   /** For links to many courses: the ones with the most students. */
   | { kind: "courses"; heading: string; subtitle: string; courses: ListedCourse[] }
@@ -65,8 +85,6 @@ export interface ListedCourse {
 }
 
 const COURSES_LISTED = 5;
-/** As many as there are colors. */
-export const COMPARED_SHOWN = 8;
 const NAMES_IN_TITLE = 3;
 const MEANS_LISTED = 5;
 /** What a negative limit means in SQLite. */
@@ -82,8 +100,7 @@ export type PreviewQuery = Pick<
 /** Leaves out the rest, so that links with the same preview also share its picture. */
 export function previewQuery(query: ResultsQuery): PreviewQuery {
   const { search, who, area, semester, pick, sectionId, compare, show } = query;
-  const priorities = compare && readPriorities(show).join(",");
-  const isUsual = !priorities || priorities === DEFAULT_PRIORITIES.join(",");
+  const looks = readLooks(show, compare !== undefined);
   return {
     search,
     ...(who && { who }),
@@ -92,8 +109,24 @@ export function previewQuery(query: ResultsQuery): PreviewQuery {
     ...(pick && { pick }),
     ...(sectionId !== undefined && { sectionId }),
     ...(compare && { compare }),
-    ...(!isUsual && { show: encodeSettings(new Map([["priorities", priorities]])) }),
+    ...(looks.size > 0 && { show: encodeSettings(looks) }),
   };
+}
+
+/** The settings that change the picture, unless they're at their default. */
+function readLooks(show: string | undefined, comparing: boolean): Settings {
+  const shared = decodeSettings(show ?? "");
+  const unused = comparing ? ["letters", "unit"] : ["compareLetters"];
+  const looks: Settings = new Map(
+    Object.entries(readChartSettings(shared)).filter(
+      ([name, value]) => !unused.includes(name) && value !== CHART_SETTINGS[name as keyof ChartSettings][0]
+    )
+  );
+  if (!comparing) return looks;
+  const priorities = readPriorities(shared).join(",");
+  if (priorities !== DEFAULT_PRIORITIES.join(",")) looks.set("priorities", priorities);
+  if (shared.has("line")) looks.set("line", shared.get("line")!);
+  return looks;
 }
 
 /** Null for links that nothing more specific can be said about. The page's own tags are for those. */
@@ -142,6 +175,7 @@ function describeGrades(db: GradesDatabase, resolution: GradesResolution, query:
   if (picked) return describePicked(resolution, groups, picked, semester, query);
 
   const stats = combinedStats(groups);
+  const { chart } = readChart(query, stats);
   const from = pluralize(groups.length, isCourse ? "professor" : "course");
   const only =
     isCourse && narrowed
@@ -155,11 +189,21 @@ function describeGrades(db: GradesDatabase, resolution: GradesResolution, query:
   return {
     title,
     description: `${describeMean(stats)}${isCourse && narrowed && only ? "" : ` across ${from}`}.`,
-    picture: { kind: "grades", name, subtitle, only, stats },
-    alt: `Bar chart of the grades for ${name}`,
+    picture: { kind: "grades", name, subtitle, only, stats, chart, average: null },
+    alt: `${describeType(chart)} of the grades for ${name}`,
   };
 }
 
+/** How the page shows one graph. */
+function readChart({ show }: PreviewQuery, stats: Stats) {
+  const settings = readChartSettings(decodeSettings(show ?? ""));
+  const options = chartOptions(settings, { comparing: false, hasOthers: stats.other.length > 0 });
+  const chart: Chart = { type: settings.type, options, broughtOut: null };
+  // Everyone together always has more students, which says nothing.
+  return { chart, showsAverage: settings.average === "on" && options.unit === "share" };
+}
+
+const describeType = ({ type }: Chart) => (type === "lines" ? "Line chart" : "Bar chart");
 const withOnly = (title: string, only: string | null) => `${title}${only ? ` (${only})` : ""}`;
 const describeMean = (stats: Stats) => `Mean GPA ${formatGpa(stats.mean)}, from ${pluralize(stats.graded, "grade")}`;
 const withoutGrades = (title: string, description = "No letter grades to show."): LinkPreview => ({
@@ -175,7 +219,7 @@ function describePicked(
   groups: Group[],
   picked: Group,
   semester: string | null,
-  { sectionId }: PreviewQuery
+  query: PreviewQuery
 ): LinkPreview {
   const isCourse = resolution.kind === "course";
   const [person, code, courseTitle] = isCourse
@@ -183,42 +227,61 @@ function describePicked(
     : [resolution.name, picked.title, picked.subtitle];
   const course = courseTitle ? `${code}: ${courseTitle}` : code;
   const total = combinedStats(groups);
+  const usual = { title: averageLabel(isCourse), stats: total };
   const average = isCourse
     ? ` The course average is ${formatGpa(total.mean)}.`
     : ` Across all their courses, it's ${formatGpa(total.mean)}.`;
 
-  const section = picked.sections.find((s) => s.id === sectionId);
+  const section = picked.sections.find((s) => s.id === query.sectionId);
   if (section) {
     const name = `${code}.${section.section}`;
     const only = semesterLabel(section.semester);
     const title = withOnly(`${name}: ${person}`, only);
     const stats = aggregate([section]);
     if (stats.graded === 0) return withoutGrades(title);
+    const { chart, showsAverage } = readChart(query, stats);
     return {
       title,
       description: `${describeMean(stats)}.${average}`,
-      picture: { kind: "grades", name, subtitle: person, only, stats },
-      alt: `Bar chart of the grades for ${name}`,
+      picture: { kind: "grades", name, subtitle: person, only, stats, chart, average: showsAverage ? usual : null },
+      alt: `${describeType(chart)} of the grades for ${name}`,
     };
   }
 
   const only = semester ?? (resolution.narrowed ? inCommon(picked.sections, false) : null);
   const title = withOnly(`${code}: ${person}`, only);
   const { stats, elsewhere } = picked;
+  const { chart, showsAverage } = readChart(query, stats.graded > 0 ? stats : elsewhere ?? stats);
   if (stats.graded > 0) {
     return {
       title,
       description: `${describeMean(stats)}.${groups.length > 1 ? average : ""}`,
-      picture: { kind: "grades", name: person, subtitle: course, only, stats },
-      alt: `Bar chart of the grades for ${person} in ${code}`,
+      picture: {
+        kind: "grades",
+        name: person,
+        subtitle: course,
+        only,
+        stats,
+        chart,
+        average: showsAverage ? usual : null,
+      },
+      alt: `${describeType(chart)} of the grades for ${person} in ${code}`,
     };
   }
   if (!elsewhere) return withoutGrades(title, picked.sections.length === 0 ? `New to ${code}.` : undefined);
   return {
     title,
     description: `New to ${code}. ${describeMean(elsewhere)} in their other courses.`,
-    picture: { kind: "grades", name: person, subtitle: course, only: "Grades from their other courses", stats: elsewhere },
-    alt: `Bar chart of the grades for ${person} in their other courses`,
+    picture: {
+      kind: "grades",
+      name: person,
+      subtitle: course,
+      only: "Grades from their other courses",
+      stats: elsewhere,
+      chart,
+      average: null,
+    },
+    alt: `${describeType(chart)} of the grades for ${person} in their other courses`,
   };
 }
 
@@ -231,9 +294,11 @@ function describeCompared(
   semester: string | null,
   { show }: PreviewQuery
 ): LinkPreview {
+  const shared = decodeSettings(show ?? "");
+  const settings = readChartSettings(shared);
   const isCourse = resolution.kind === "course";
   const missing = new Set(db.getSemestersWithoutWithdrawals().map(semesterIndex));
-  const ranked = rankGroups(groups, new Set(readPriorities(show)), missing);
+  const ranked = rankGroups(groups, new Set(readPriorities(shared)), missing);
   const best = newestFirst(
     sortByBest(ranked.filter(({ key }) => compared.some((g) => g.key === key)), isCourse ? "professors" : "courses"),
     newestSemester(groups, db.upcomingSemester)
@@ -241,8 +306,12 @@ function describeCompared(
   const names = best.map((g) => g.title);
   const heading = isCourse ? resolution.code : resolution.name;
   const count = pluralize(best.length, isCourse ? "professor" : "course");
-  const shown = best.slice(0, COMPARED_SHOWN);
-  const more = best.length - shown.length;
+  const pressed = best.findIndex((g) => g.key === shared.get("line"));
+  const chart: Chart = {
+    type: settings.type,
+    options: chartOptions(settings, { comparing: true, hasOthers: best.some(({ stats }) => stats.other.length > 0) }),
+    broughtOut: pressed === -1 ? null : pressed,
+  };
   // "And 1 more" would take up as much space as the last one.
   const listed = best.length === MEANS_LISTED + 1 ? best : best.slice(0, MEANS_LISTED);
   const means = listed.map(({ title, stats }) => `${title} ${formatGpa(stats.mean)}`);
@@ -255,19 +324,21 @@ function describeCompared(
       kind: "compare",
       heading,
       subtitle: [isCourse ? commonTitle(resolution.sections) : count, semester].filter(Boolean).join(" · "),
-      compared: shown.map(({ title, stats }) => ({ title, stats })),
-      more,
-      average: { title: isCourse ? "Course average" : "All their courses", stats: combinedStats(groups) },
+      compared: best.map(({ title, stats }) => ({ title, stats })),
+      chart,
+      average: { title: averageLabel(isCourse), stats: combinedStats(groups) },
+      showsAverage: settings.average === "on",
     },
-    alt: `Bar chart comparing the grades for ${listOf([...shown.map((g) => g.title), ...(more ? [`${more} more`] : [])])}`,
+    alt: `${describeType(chart)} comparing the grades for ${hasColors(best.length) ? listOf(names) : count}`,
   };
 }
 
+const averageLabel = (isCourse: boolean) => (isCourse ? "Course average" : "All their courses");
 const listOf = (items: string[]) => new Intl.ListFormat("en-US").format(items);
 
 /** What someone cares about decides who comes first when comparing. */
-function readPriorities(show: string | undefined): Priority[] {
-  const chosen = decodeSettings(show ?? "").get("priorities")?.split(",") ?? [];
+function readPriorities(shared: Settings): Priority[] {
+  const chosen = shared.get("priorities")?.split(",") ?? [];
   const known = PRIORITIES.map(({ key }) => key).filter((key) => chosen.includes(key));
   return known.length > 0 ? known : DEFAULT_PRIORITIES;
 }

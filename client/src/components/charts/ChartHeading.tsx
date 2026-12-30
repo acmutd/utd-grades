@@ -1,6 +1,5 @@
+import type { ChartType, GradeChartOptions } from "@/lib/chartOptions";
 import type { ReactNode } from "react";
-import type { ChartType } from "./chartType";
-import type { GradeChartOptions } from "./GradeChart";
 import { AverageSwatch, Swatch } from "./series";
 
 interface ChartHeadingProps {

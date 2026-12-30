@@ -3,6 +3,10 @@ import type { Group } from "./courses";
 import { FEW_STUDENTS, type RankedGroup } from "./rank";
 import { aggregate, formatGpa, formatPercent, semesterIndex, semesterLabel } from "./stats";
 
+export const COLORS = 8;
+/** With more than this, they'd be too hard to tell apart. */
+export const hasColors = (count: number) => count <= COLORS;
+
 /** The least a bar can take up, with the space around it, to still be easy to read. */
 const NARROWEST = 13;
 

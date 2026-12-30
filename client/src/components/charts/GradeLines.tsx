@@ -1,10 +1,11 @@
+import type { GradeChartOptions } from "@/lib/chartOptions";
+import { hasColors } from "@/lib/compare";
 import { barName, gradeBars } from "@/lib/grades";
 import { formatCount, formatPercent, type Stats } from "@/lib/stats";
 import { memo, useMemo } from "react";
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis, type DotProps } from "recharts";
 import { ChartArea, DRAW } from "./ChartArea";
-import type { GradeChartOptions } from "./GradeChart";
-import { AVERAGE, hasColors, seriesColor, SeriesTooltip } from "./series";
+import { AVERAGE, seriesColor, SeriesTooltip } from "./series";
 
 export interface Series {
   key: string;

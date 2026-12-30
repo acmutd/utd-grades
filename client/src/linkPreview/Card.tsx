@@ -1,23 +1,10 @@
 import { formatCount, formatGpa, GRADE_COLORS, gradeShares, type Stats } from "../lib/stats";
 import type { CSSProperties, ReactNode } from "react";
-import { gradeBars } from "../lib/grades";
-import type { Compared, Picture } from "./describe";
+import { hasColors } from "../lib/compare";
+import { COLORS, Graph } from "./charts";
+import type { Chart, Picture } from "./describe";
 
-const FG = "#ececec";
-const MUTED = "#a9a9a9";
-const LINE = "#3a3a3a";
-/** The dark theme's --average and --series colors, since Satori doesn't know the ones in styles.css. */
-export const AVERAGE_COLOR = "#505050";
-export const SERIES_COLORS = [
-  "#4c9df5",
-  "#f0813f",
-  "#1cc4a5",
-  "#e0a526",
-  "#ea6ba0",
-  "#a594f5",
-  "#57c462",
-  "#f07672",
-];
+const { bg: BG, fg: FG, muted: MUTED, line: LINE } = COLORS;
 
 const oneLine = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as const;
 
@@ -54,7 +41,7 @@ function Frame({ style, children }: { style?: CSSProperties; children: ReactNode
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "52px 64px 44px",
-        background: "#1b1b1b",
+        background: BG,
         color: FG,
         fontFamily: "Gilroy",
         ...style,
@@ -73,12 +60,12 @@ function Footer({ logo, children }: { logo: string; children?: ReactNode }) {
         <span style={{ fontWeight: 700, marginRight: 9 }}>UTD</span>
         <span>GRADES</span>
       </div>
-      <div style={{ color: MUTED }}>{children}</div>
+      <div style={{ display: "flex", alignItems: "center", color: MUTED }}>{children}</div>
     </div>
   );
 }
 
-function Bars({ stats, height, gap, radius }: { stats: Stats; height: number; gap: number; radius: number }) {
+function MiniBars({ stats, height, gap, radius }: { stats: Stats; height: number; gap: number; radius: number }) {
   const tallest = Math.max(...stats.counts);
   return (
     <div style={{ display: "flex", alignItems: "flex-end", width: "100%", height }}>
@@ -99,7 +86,7 @@ function Bars({ stats, height, gap, radius }: { stats: Stats; height: number; ga
 }
 
 function GradesCard({ picture, logo }: CardProps<Extract<Picture, { kind: "grades" }>>) {
-  const { name, subtitle, only, stats } = picture;
+  const { name, subtitle, only, stats, chart, average } = picture;
   return (
     <Frame>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -116,41 +103,65 @@ function GradesCard({ picture, logo }: CardProps<Extract<Picture, { kind: "grade
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column" }}>
-        {/* Shorter to make room for the extra line. */}
-        <Bars stats={stats} height={only ? 190 : 240} gap={8} radius={8} />
-        <div style={{ display: "flex", marginTop: 8 }}>
-          {gradeShares(stats).map(({ grade }) => (
-            <div
-              key={grade}
-              style={{ display: "flex", flex: 1, justifyContent: "center", fontSize: 26, color: MUTED }}
-            >
-              {grade}
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Shorter to make room for the extra line. */}
+      <Graph
+        comparing={false}
+        series={[{ title: name, stats }]}
+        average={average}
+        chart={chart}
+        width={INSIDE}
+        height={only ? 270 : 310}
+      />
 
-      <Footer logo={logo}>{`${formatCount(stats.graded)} grades`}</Footer>
+      <Footer logo={logo}>
+        <Keys chart={chart} average={average?.title} />
+        <span style={{ marginLeft: 32 }}>{`${formatCount(stats.graded)} grades`}</span>
+      </Footer>
     </Frame>
   );
 }
 
-const COMPARE_HEIGHT = 306;
-const COMPARE_WIDTH = 620;
+/** What the graph is of, if it's not the usual, and what its gray bars or dashed line are. */
+function Keys({ chart, average }: { chart: Chart; average?: string | undefined }) {
+  const { running, unit } = chart.options;
+  const unusual = running ? "This grade or better" : unit === "count" ? "Number of students" : null;
+  return (
+    <div style={{ display: "flex", alignItems: "center", fontSize: 26 }}>
+      {unusual && <span style={{ marginLeft: 32 }}>{unusual}</span>}
+      {average && (
+        <div style={{ display: "flex", alignItems: "center", marginLeft: 32 }}>
+          <AverageSwatch chart={chart} />
+          <span>{average}</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
-/** Like the graph on the page: everyone's bars side by side for each grade, with the average behind them. */
+function AverageSwatch({ chart }: { chart: Chart }) {
+  if (chart.type === "bars") return <Swatch color={COLORS.average} />;
+  return (
+    <svg width={34} height={8} viewBox="0 0 34 8" style={{ marginRight: 12 }}>
+      <line x1={3} x2={31} y1={4} y2={4} stroke={COLORS.field} strokeWidth={5} strokeDasharray="4 10" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const Swatch = ({ color }: { color: string }) => (
+  <div style={{ width: 20, height: 20, marginRight: 14, borderRadius: 5, background: color }} />
+);
+
+/** How wide the card is, without the space around everything. */
+const INSIDE = 1072;
+const COMPARE_HEIGHT = 312;
+
+/** Everyone in one graph. With too many for colors, there's no room for their names either. */
 function CompareCard({ picture, logo }: CardProps<Extract<Picture, { kind: "compare" }>>) {
-  const { heading, subtitle, compared, more, average } = picture;
-  const getBars = ({ stats }: Compared) => gradeBars(stats, { whole: true, running: false, others: false });
-  const all = compared.map(getBars);
-  const usual = getBars(average);
-  const tallest = Math.max(...[...all, usual].flat().map(({ share }) => share));
-  const barsHeight = COMPARE_HEIGHT - 44;
-  const height = (share: number) => Math.max(3, (share / tallest) * barsHeight);
-  const rows = [...compared.map((own, i) => ({ ...own, color: SERIES_COLORS[i] })), { ...average, color: AVERAGE_COLOR }];
-  const rowHeight = Math.min(50, COMPARE_HEIGHT / rows.length);
-  const gap = compared.length > 4 ? 3 : 5;
+  const { heading, subtitle, compared, chart, average, showsAverage } = picture;
+  const named = hasColors(compared.length);
+  const rowHeight = Math.min(50, COMPARE_HEIGHT / (compared.length + 1));
+  const row = { display: "flex", alignItems: "center", height: rowHeight, fontSize: rowHeight < 40 ? 25 : 29 };
+  const mean = { display: "flex", flexGrow: 1, justifyContent: "flex-end", color: FG, fontWeight: 700 };
   return (
     <Frame>
       <div style={{ display: "flex", flexDirection: "column" }}>
@@ -159,73 +170,41 @@ function CompareCard({ picture, logo }: CardProps<Extract<Picture, { kind: "comp
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, marginTop: 6, color: MUTED }}>
           <div style={{ width: 860, ...oneLine }}>{subtitle}</div>
-          <span>Mean GPA</span>
+          {named && <span>Mean GPA</span>}
         </div>
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", height: COMPARE_HEIGHT }}>
-        <div style={{ display: "flex", justifyContent: "space-between", width: COMPARE_WIDTH }}>
-          {usual.map(({ key, share }, grade) => (
-            <div key={key} style={{ display: "flex", flexDirection: "column", width: COMPARE_WIDTH / usual.length - 14 }}>
-              <div
-                style={{
-                  display: "flex",
-                  position: "relative",
-                  alignItems: "flex-end",
-                  height: barsHeight,
-                  padding: "0 5px",
-                  borderBottom: `2px solid ${MUTED}`,
-                }}
-              >
-                <div
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: height(share),
-                    background: AVERAGE_COLOR,
-                    borderRadius: "6px 6px 0 0",
-                  }}
-                />
-                {all.map((bars, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      // Or the average would be in front.
-                      position: "relative",
-                      flex: 1,
-                      height: height(bars[grade]!.share),
-                      margin: `0 ${gap / 2}px`,
-                      background: SERIES_COLORS[i],
-                      borderRadius: "4px 4px 0 0",
-                    }}
-                  />
-                ))}
+        <Graph
+          comparing
+          series={compared}
+          average={showsAverage ? average : null}
+          chart={chart}
+          width={named ? 650 : INSIDE}
+          height={COMPARE_HEIGHT}
+        />
+        {named && (
+          <div style={{ display: "flex", flexDirection: "column", width: 384 }}>
+            {compared.map(({ title, stats }, i) => (
+              <div key={title} style={row}>
+                <Swatch color={COLORS.series[i]!} />
+                <div style={{ width: 268, ...oneLine }}>{title}</div>
+                <div style={mean}>{formatGpa(stats.mean)}</div>
               </div>
-              <div style={{ display: "flex", justifyContent: "center", fontSize: 28, fontWeight: 700, marginTop: 8 }}>
-                {key}
-              </div>
+            ))}
+            <div style={{ ...row, color: MUTED }}>
+              {showsAverage && <AverageSwatch chart={chart} />}
+              <span>{average.title}</span>
+              <div style={mean}>{formatGpa(average.stats.mean)}</div>
             </div>
-          ))}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", width: 404 }}>
-          {rows.map(({ title, stats, color }) => (
-            <div
-              key={title}
-              style={{ display: "flex", alignItems: "center", height: rowHeight, fontSize: rowHeight < 40 ? 25 : 29 }}
-            >
-              <div style={{ width: 20, height: 20, marginRight: 14, borderRadius: 5, background: color }} />
-              <div style={{ width: 280, color: color === AVERAGE_COLOR ? MUTED : FG, ...oneLine }}>{title}</div>
-              <div style={{ display: "flex", flexGrow: 1, justifyContent: "flex-end", fontWeight: 700 }}>
-                {formatGpa(stats.mean)}
-              </div>
-            </div>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
 
-      <Footer logo={logo}>{more > 0 ? `and ${more} more` : ""}</Footer>
+      <Footer logo={logo}>
+        <Keys chart={chart} average={!named && showsAverage ? average.title : undefined} />
+        {!named && <span style={{ marginLeft: 32 }}>{`${compared.length} compared`}</span>}
+      </Footer>
     </Frame>
   );
 }
@@ -253,7 +232,7 @@ function CoursesCard({ picture, logo }: CardProps<Extract<Picture, { kind: "cour
             <div style={{ width: 200, fontWeight: 700 }}>{code}</div>
             <div style={{ width: 570, fontSize: 28, ...oneLine }}>{title}</div>
             <div style={{ display: "flex", width: 170, marginLeft: 32 }}>
-              <Bars stats={stats} height={42} gap={2} radius={2} />
+              <MiniBars stats={stats} height={42} gap={2} radius={2} />
             </div>
             <div style={{ display: "flex", flexGrow: 1, justifyContent: "flex-end", fontWeight: 700 }}>
               {formatGpa(stats.mean)}

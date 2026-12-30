@@ -36,10 +36,3 @@ export function useSharedState(name: string, initial: string | null = null) {
   }
   return [value, set] as const;
 }
-
-const SWITCH = ["on", "off"] as const;
-
-export function useSwitch(name: string, initial: boolean) {
-  const [value, set] = usePreference(name, SWITCH, initial ? "on" : "off");
-  return [value === "on", (on: boolean) => set(on ? "on" : "off")] as const;
-}

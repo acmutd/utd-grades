@@ -1,8 +1,6 @@
+import { COLORS, hasColors } from "@/lib/compare";
 import { ChartTooltip } from "./ChartTooltip";
 
-const COLORS = 8;
-/** With more than this, they'd be too hard to tell apart. */
-export const hasColors = (count: number) => count <= COLORS;
 export const seriesColor = (i: number) => `var(--series-${(i % COLORS) + 1})`;
 
 /** Gray, since it's only there to compare with. */

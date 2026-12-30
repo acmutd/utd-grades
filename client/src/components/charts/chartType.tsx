@@ -1,11 +1,10 @@
+import { CHART_SETTINGS, type ChartType } from "@/lib/chartOptions";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { usePreference } from "@/lib/usePreference";
 import { ChartColumn, ChartSpline } from "lucide-react";
 import type { ReactNode } from "react";
 import { FlipSwitch } from "../ui/flip-switch";
 
-const TYPES = ["bars", "lines"] as const;
-export type ChartType = (typeof TYPES)[number];
 const ICONS = [
   <ChartColumn key="bars" className="size-4.5" aria-hidden />,
   <ChartSpline key="lines" className="size-4.5" aria-hidden />,
@@ -15,7 +14,7 @@ const ROOMY_QUERY = "(min-width: 68.75rem)";
 
 /** How every chart of grades looks. It's one setting, so it stays the same from one card to the next. */
 export function useChartType() {
-  const [type, setType] = usePreference("type", TYPES, "bars");
+  const [type, setType] = usePreference<ChartType>("type", CHART_SETTINGS.type, CHART_SETTINGS.type[0]);
   const roomy = useMediaQuery(ROOMY_QUERY);
   const control = (
     <FlipSwitch
