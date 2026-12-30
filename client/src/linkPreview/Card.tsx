@@ -85,8 +85,13 @@ function MiniBars({ stats, height, gap, radius }: { stats: Stats; height: number
   );
 }
 
+/** From about here, a course's name takes up two lines. */
+const TWO_LINES = 42;
+
 function GradesCard({ picture, logo }: CardProps<Extract<Picture, { kind: "grades" }>>) {
   const { name, subtitle, only, stats, chart, average } = picture;
+  // Each extra line above it takes away from the graph, or its letters would end up on top of the logo.
+  const extraLines = Number(Boolean(only)) + Number(subtitle.length > TWO_LINES);
   return (
     <Frame>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -103,14 +108,13 @@ function GradesCard({ picture, logo }: CardProps<Extract<Picture, { kind: "grade
         </div>
       </div>
 
-      {/* Shorter to make room for the extra line. */}
       <Graph
         comparing={false}
         series={[{ title: name, stats }]}
         average={average}
         chart={chart}
         width={INSIDE}
-        height={only ? 270 : 310}
+        height={310 - 40 * extraLines}
       />
 
       <Footer logo={logo}>
