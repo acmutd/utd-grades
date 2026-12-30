@@ -19,16 +19,57 @@ export function Explain({ text, children }: { text: string; children: ReactNode 
         >
           {children}
         </Primitive.Trigger>
-        <Primitive.Portal>
-          <Primitive.Content
-            sideOffset={6}
-            collisionPadding={12}
-            className="z-50 origin-(--radix-tooltip-content-transform-origin) animate-pop-in data-[state=closed]:animate-pop-out max-w-60 rounded-lg bg-[#111] px-3 py-2 text-sm leading-snug text-white shadow-lg"
-          >
-            {text}
-          </Primitive.Content>
-        </Primitive.Portal>
+        <Content>{text}</Content>
       </Primitive.Root>
     </Primitive.Provider>
+  );
+}
+
+interface HintProps {
+  /** Null for no explanation. */
+  text: string | null;
+  side?: "top" | "bottom";
+  className: string;
+  children: ReactNode;
+}
+
+/** Like Explain, but for something inside a button, which can't have another button in it. A keyboard can't reach it. */
+export function Hint({ text, side = "top", className, children }: HintProps) {
+  const [open, setOpen] = useState(false);
+  if (text === null) return <span className={className}>{children}</span>;
+  return (
+    <Primitive.Provider delayDuration={150}>
+      <Primitive.Root open={open} onOpenChange={setOpen}>
+        <Primitive.Trigger
+          asChild
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={(event) => {
+            event.preventDefault();
+            // Touch screens can't hover. With a mouse, it's a click on the button around it.
+            if ((event.nativeEvent as PointerEvent).pointerType !== "touch") return;
+            event.stopPropagation();
+            setOpen(true);
+          }}
+        >
+          <span className={className}>{children}</span>
+        </Primitive.Trigger>
+        <Content side={side}>{text}</Content>
+      </Primitive.Root>
+    </Primitive.Provider>
+  );
+}
+
+function Content({ side = "top", children }: { side?: "top" | "bottom"; children: ReactNode }) {
+  return (
+    <Primitive.Portal>
+      <Primitive.Content
+        side={side}
+        sideOffset={6}
+        collisionPadding={12}
+        className="z-50 origin-(--radix-tooltip-content-transform-origin) animate-pop-in data-[state=closed]:animate-pop-out max-w-60 rounded-lg bg-[#111] px-3 py-2 text-sm leading-snug text-white shadow-lg"
+      >
+        {children}
+      </Primitive.Content>
+    </Primitive.Portal>
   );
 }

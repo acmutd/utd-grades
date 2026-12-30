@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useId } from "react";
 import { Checkbox } from "./ui/checkbox";
 import { SectionRows } from "./SectionRows";
-import { Explain } from "./ui/tooltip";
+import { Explain, Hint } from "./ui/tooltip";
 
 interface GroupRowProps {
   group: RankedGroup;
@@ -105,7 +105,7 @@ export function GroupRow({
       : emptyText;
   const quality = rating?.quality_rating || null;
   const comparable = graded > 0;
-  const reason = top && describeStrengths(group);
+  const reason = top ? describeStrengths(group) : null;
 
   return (
     <motion.li
@@ -145,15 +145,31 @@ export function GroupRow({
             <span className="flex items-center gap-2">
               <span className="truncate text-[17px] font-semibold group-hover:text-link">{title}</span>
               {top && (
-                <span className="shrink-0 rounded-md bg-fg px-1.5 py-0.5 text-xs font-semibold text-bg">
+                <Hint
+                  text={reason}
+                  className="shrink-0 rounded-md bg-fg px-1.5 py-0.5 text-xs font-semibold text-bg"
+                >
                   Top match
-                </span>
+                </Hint>
               )}
               {!picking && <ChevronRight className="ml-auto size-5 shrink-0 text-muted wide:hidden" aria-hidden />}
             </span>
             {subtitle && <span className="block truncate text-sm">{subtitle}</span>}
-            <span className="block text-sm text-muted">{fact}</span>
-            {reason && <span className="block text-sm">{reason}</span>}
+            {reason && <span className="sr-only">{reason}</span>}
+            <span className="block text-sm text-muted">
+              {few && comparable ? (
+                <Hint
+                  text={`Dimmed because there are fewer than ${FEW_STUDENTS} grades. One unusual class could change these numbers a lot.`}
+                  // Above, it would cover the name.
+                  side="bottom"
+                  className="underline decoration-dotted decoration-1 underline-offset-4"
+                >
+                  {fact}
+                </Hint>
+              ) : (
+                fact
+              )}
+            </span>
           </span>
           {(stats.graded > 0 || quality !== null) && (
             <>
