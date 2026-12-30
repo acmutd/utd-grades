@@ -19,7 +19,10 @@ export function Select({ value, onValueChange, options, small = false, ...props 
       <Primitive.Trigger
         className={cn(
           "group flex items-center gap-2 rounded-full border whitespace-nowrap hover:bg-raised",
-          small ? "h-9 border-field px-3 text-sm" : "h-11 border-line px-4"
+          small
+            ? "h-9 border-field px-3 text-sm"
+            : // A bit smaller on phones, but as easy to tap.
+              "relative h-11 border-line px-4 after:absolute after:inset-x-0 after:-inset-y-1 max-wide:h-10 max-wide:px-3.5 max-wide:text-[15px]"
         )}
         {...props}
       >

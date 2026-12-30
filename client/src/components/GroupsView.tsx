@@ -413,7 +413,7 @@ export function GroupsView(props: GroupsViewProps) {
 
       <div className="grid items-start gap-7 wide:grid-cols-2 wide:gap-10">
         <section aria-label={`${noun}s`} className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
             <div className="flex items-center gap-3">
               {(hasUpcoming || semesters.length > 1) && (
                 <Select
@@ -438,16 +438,16 @@ export function GroupsView(props: GroupsViewProps) {
             {!wide && shown.filter((g) => g.stats.graded > 0).length > 1 && (
               <button
                 type="button"
-                aria-pressed={picking}
-                onClick={() => (picking ? close() : setPicking(true))}
+                onClick={() => setPicking(true)}
                 className={cn(
-                  "relative flex h-11 items-center gap-2 rounded-full border px-4",
-                  picking ? "border-fg bg-fg font-semibold text-bg" : "border-line"
+                  "relative flex h-10 items-center gap-2 rounded-full border border-line px-3.5 text-[15px] transition-[opacity,visibility] duration-200 after:absolute after:inset-x-0 after:-inset-y-1",
+                  // The bar at the bottom has its own, and one to stop.
+                  picking && "invisible opacity-0"
                 )}
               >
                 <ArrowLeftRight className="size-4" aria-hidden />
                 {/* The smallest phones only have room for the icon. */}
-                <span className="max-[374px]:sr-only">Compare</span>
+                <span className="max-[359px]:sr-only">Compare</span>
               </button>
             )}
           </div>
@@ -456,7 +456,7 @@ export function GroupsView(props: GroupsViewProps) {
               Sort by
             </span>
             <Select
-              small
+              small={wide}
               aria-label="Sort by"
               value={sort}
               onValueChange={(value) => update(sortQuery(value, ranked), true)}
@@ -559,9 +559,9 @@ export function GroupsView(props: GroupsViewProps) {
             <IconButton aria-label="Stop comparing" onClick={close}>
               <X className="size-4.5" aria-hidden />
             </IconButton>
-            <p role="status" className="min-w-0 flex-1 text-sm text-muted">
+            <p role="status" className="min-w-0 flex-1 text-[15px] text-muted">
               {compared.length === 0
-                ? `Pick ${noun}s to compare`
+                ? `Pick ${noun}s`
                 : compared.length === 1
                 ? `Pick another ${noun}`
                 : compared.length > NAMES_SHOWN
@@ -570,11 +570,15 @@ export function GroupsView(props: GroupsViewProps) {
             </p>
             <button
               type="button"
-              disabled={compared.length < 2}
-              onClick={() => setCompareOpen(true)}
-              className="h-11 shrink-0 rounded-full bg-fg px-5 font-semibold text-bg disabled:opacity-40"
+              disabled={compared.length === 1}
+              onClick={() => {
+                if (compared.length === 0) setCompared(comparable);
+                setCompareOpen(true);
+              }}
+              className="h-11 shrink-0 rounded-full bg-fg px-5 font-semibold text-bg transition-opacity duration-200 disabled:opacity-40"
             >
-              Compare{compared.length > 1 && ` ${compared.length}`}
+              Compare
+              {compared.length === 0 ? ` all ${comparable.length}` : compared.length > 1 && ` ${compared.length}`}
             </button>
           </div>
         </>

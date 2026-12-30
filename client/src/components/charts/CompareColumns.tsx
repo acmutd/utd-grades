@@ -4,7 +4,7 @@ import { gradeBars } from "@/lib/grades";
 import { formatPercent, type Stats } from "@/lib/stats";
 import { useWidth } from "@/lib/useWidth";
 import { motion } from "motion/react";
-import { useState, type PointerEvent } from "react";
+import { useEffect, useEffectEvent, useState, type PointerEvent } from "react";
 import { ChartTooltip } from "./ChartTooltip";
 import type { GradeChartOptions } from "./GradeChart";
 import type { Series } from "./GradeLines";
@@ -71,16 +71,29 @@ export function CompareColumns({
     });
     onHover(all[own]!.key);
   }
-  function leave() {
+  function clear() {
     setPointed(null);
     onHover(null);
   }
+  // Lifting a finger also counts as leaving. What was tapped stays, until something else is.
+  const handleTapElsewhere = useEffectEvent((event: Event) => {
+    if (pointed && !ref.current!.contains(event.target as Node)) clear();
+  });
+  useEffect(() => {
+    document.addEventListener("pointerdown", handleTapElsewhere);
+    return () => document.removeEventListener("pointerdown", handleTapElsewhere);
+  }, []);
 
   const who = pointed && all[pointed.own];
   return (
     <div>
       <figure aria-label={COLUMNS_LABEL}>
-        <div ref={ref} aria-hidden className="relative" onPointerLeave={leave}>
+        <div
+          ref={ref}
+          aria-hidden
+          className="relative"
+          onPointerLeave={(event) => event.pointerType === "mouse" && clear()}
+        >
           {width > 0 && (
             <div
               className="grid items-end gap-y-4"
@@ -122,7 +135,7 @@ export function CompareColumns({
                       style={{ bottom: usually * scale }}
                     />
                   </div>
-                  {!colored && slot >= FITS_NUMBER && (
+                  {!colored && (
                     <div className="relative mt-0.5 h-3.5 text-[10px] text-muted tabular-nums">
                       {all.map(({ key: own }, i) => (
                         <span
@@ -134,7 +147,8 @@ export function CompareColumns({
                           )}
                           style={{ left: slot * i, width: slot }}
                         >
-                          {i + 1}
+                          {/* With thin bars, there's only room for some. */}
+                          {(slot >= FITS_NUMBER || i === 0 || (i + 1) % 5 === 0) && i + 1}
                         </span>
                       ))}
                     </div>

@@ -1,6 +1,7 @@
 import { findStandouts, sortByBest } from "@/lib/compare";
 import { newestFirst, type Newest } from "@/lib/courses";
 import type { Best, RankedGroup } from "@/lib/rank";
+import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import { usePreference, useSharedState } from "@/lib/usePreference";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
@@ -14,7 +15,7 @@ import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ExternalLink, X } from "lucide-react";
 import { motion } from "motion/react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useChartType } from "./charts/chartType";
 import { ChartHeading } from "./charts/ChartHeading";
 import { COLUMNS_LABEL, CompareColumns } from "./charts/CompareColumns";
@@ -326,6 +327,13 @@ export function ComparePanel({
   );
   const [pressed, setPressed] = useSharedState("line");
   const [hovered, setHovered] = useState<string | null>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
+  const wide = useMediaQuery(WIDE_QUERY);
+  function press(key: string | null) {
+    setPressed(key);
+    // On phones, the graph has usually scrolled away by the time someone gets to the names.
+    if (key !== null && !wide) chartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   const series = useMemo(
     () => groups.map(({ key, title, stats }, color) => ({ key, title, stats, color })),
     [groups]
@@ -351,7 +359,7 @@ export function ComparePanel({
     >
       <Standouts facts={standouts} />
       {/* These move along when there's more or less above them. */}
-      <motion.div layout="position">
+      <motion.div ref={chartRef} layout="position" className="scroll-mt-18">
         <ChartHeading label={type === "bars" ? COLUMNS_LABEL : chartLabel(chartOptions)} action={atChart} />
         {type === "bars" ? (
           <CompareColumns {...chart} onHover={setHovered} />
@@ -367,7 +375,7 @@ export function ComparePanel({
         newest={newest}
         averageLabel={averageLabel}
         pressed={pressed}
-        onPress={setPressed}
+        onPress={press}
         onHover={setHovered}
         onRemove={onRemove}
       />

@@ -34,6 +34,9 @@ interface GroupRowProps {
 }
 
 const COLUMNS = "grid-cols-4 wide:grid-cols-[minmax(0,1fr)_repeat(4,50px)]";
+/** While picking on phones, each one is a single line, so that more of them fit. */
+const pickingColumns = (rated: boolean) =>
+  rated ? "grid-cols-[minmax(0,1fr)_repeat(3,46px)]" : "grid-cols-[minmax(0,1fr)_repeat(2,46px)]";
 
 const DFW = "Got a D or F, or withdrew.";
 const RMP = "Quality out of 5 on Rate My Professors.";
@@ -69,20 +72,23 @@ export function GroupHeader({ rated, compared, picking, onCompareAll }: GroupHea
           onCheckedChange={(checked) => onCompareAll(checked === true)}
         />
       )}
-      <div className={cn("col-start-2 grid items-center gap-x-2 wide:text-center", COLUMNS)}>
+      <div
+        className={cn(
+          "col-start-2 grid items-center gap-x-1 text-center wide:gap-x-2",
+          picking ? pickingColumns(rated) : COLUMNS
+        )}
+      >
         {compared ? (
-          <label htmlFor={id} className="col-span-full cursor-pointer py-2 text-left wide:col-span-1">
+          <label htmlFor={id} className="cursor-pointer py-2 text-left">
             Select all
           </label>
         ) : (
           <span />
         )}
-        <span className="contents max-wide:hidden">
-          <Explain text="Average GPA of students who got a letter grade.">GPA</Explain>
-          <Explain text="A+, A or A-, out of everyone who got a letter grade.">A&apos;s</Explain>
-          <Explain text={DFW}>D/F/W</Explain>
-          {rated && <Explain text={RMP}>RMP</Explain>}
-        </span>
+        <Explain text="Average GPA of students who got a letter grade.">GPA</Explain>
+        {!picking && <Explain text="A+, A or A-, out of everyone who got a letter grade.">A&apos;s</Explain>}
+        <Explain text={DFW}>D/F/W</Explain>
+        {rated && <Explain text={RMP}>RMP</Explain>}
       </div>
     </div>
   );
@@ -96,16 +102,18 @@ interface CellProps {
   mark: Mark | null;
   /** Dims numbers that only a few students are behind. */
   shaky?: boolean;
+  /** Without its label, for under a header. */
+  bare?: boolean;
 }
 
-function Cell({ label, explain = null, text, mark, shaky = false }: CellProps) {
+function Cell({ label, explain = null, text, mark, shaky = false, bare = false }: CellProps) {
   return (
-    <span className="flex flex-col-reverse items-start wide:items-center">
+    <span className={cn("flex flex-col-reverse wide:items-center", bare ? "items-center" : "items-start")}>
       <Hint
         text={explain}
         side="bottom"
         className={cn(
-          "text-xs text-muted wide:sr-only",
+          bare ? "sr-only" : "text-xs text-muted wide:sr-only",
           explain && "underline decoration-dotted decoration-1 underline-offset-4"
         )}
       >
@@ -182,15 +190,17 @@ export function GroupRow({
           disabled={picking && !comparable}
           onClick={picking ? () => onCompare(!compared) : onSelect}
           className={cn(
-            "group grid gap-x-2 gap-y-2 py-3.5 text-left wide:items-center wide:py-3",
-            picking && !comparable && "opacity-50",
-            COLUMNS
+            "group grid text-left wide:items-center wide:gap-x-2 wide:py-3",
+            picking
+              ? cn("min-h-15 items-center gap-x-1 py-2", pickingColumns(rated))
+              : cn("gap-x-2 gap-y-2 py-3.5", COLUMNS),
+            picking && !comparable && "opacity-50"
           )}
         >
-          <span className="col-span-full min-w-0 wide:col-span-1">
+          <span className={cn("min-w-0", !picking && "col-span-full wide:col-span-1")}>
             <span className="flex items-center gap-2">
-              <span className="truncate text-[17px] font-semibold group-hover:text-link">{title}</span>
-              {top && (
+              <span className={cn("truncate font-semibold group-hover:text-link", !picking && "text-[17px]")}>{title}</span>
+              {top && !picking && (
                 <Hint
                   text={reason}
                   className="shrink-0 animate-[fade-in_300ms] rounded-md bg-fg px-1.5 py-0.5 text-xs font-semibold text-bg"
@@ -200,7 +210,7 @@ export function GroupRow({
               )}
               {!picking && <ChevronRight className="ml-auto size-5 shrink-0 text-muted wide:hidden" aria-hidden />}
             </span>
-            {subtitle && <span className="block truncate text-sm">{subtitle}</span>}
+            {subtitle && !picking && <span className="block truncate text-sm">{subtitle}</span>}
             {reason && <span className="sr-only">{reason}</span>}
             <span className="block text-sm text-muted">
               {few && comparable ? (
@@ -221,19 +231,23 @@ export function GroupRow({
             <>
               <Cell
                 label="GPA"
+                bare={picking}
                 text={formatGpa(mean)}
                 mark={few ? null : markBest(mean, best.mean, average.mean)}
                 shaky={few}
               />
-              <Cell
-                label="A's"
-                text={group.a === null ? "—" : formatPercent(group.a)}
-                mark={few ? null : markBest(group.a, best.a, average.a)}
-                shaky={few}
-              />
+              {!picking && (
+                <Cell
+                  label="A's"
+                  text={group.a === null ? "—" : formatPercent(group.a)}
+                  mark={few ? null : markBest(group.a, best.a, average.a)}
+                  shaky={few}
+                />
+              )}
               <Cell
                 label="D/F/W"
-                explain={first ? DFW : null}
+                bare={picking}
+                explain={first && !picking ? DFW : null}
                 text={group.dfw === null ? "—" : formatPercent(group.dfw)}
                 mark={few ? null : markBest(group.dfw, best.dfw, average.dfw, true)}
                 shaky={few}
@@ -241,7 +255,8 @@ export function GroupRow({
               {rated && (
                 <Cell
                   label="RMP"
-                  explain={first ? RMP : null}
+                  bare={picking}
+                  explain={first && !picking ? RMP : null}
                   text={quality?.toFixed(1) ?? "—"}
                   mark={markBest(quality, best.rating, average.rating)}
                 />
