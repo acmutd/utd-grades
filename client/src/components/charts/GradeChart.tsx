@@ -186,7 +186,8 @@ const GradeBars = memo(function GradeBars({
             radius={[4, 4, 0, 0]}
             // It's kept while the bars move, unlike what's in their shape.
             background={<Behind bars={bars} unit={unit} top={top} />}
-            shape={usual ? <NarrowBar /> : undefined}
+            // Without one, the chart leaves out grades that nobody got, and the numbers after them end up at the wrong bar.
+            shape={usual ? <NarrowBar /> : <Rectangle />}
             {...DRAW}
           />
         </BarChart>
