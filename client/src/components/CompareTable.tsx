@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { Fragment, useMemo, type ReactNode } from "react";
 import { BestMark } from "./BestMark";
+import type { ChartType } from "./charts/chartType";
 import { AverageSwatch, hasColors, Swatch } from "./charts/series";
 import { RowHeading } from "./RowHeading";
 import { Explain } from "./ui/tooltip";
@@ -23,6 +24,8 @@ interface CompareTableProps {
   everyone: RankedGroup[];
   newest: Newest | null;
   averageLabel: string;
+  /** The type of chart that has the average, for its mark to be the same. Null if it's hidden. */
+  averageIn: ChartType | null;
   /** The one that was pressed, which stands out in the graph. */
   pressed: string | null;
   onPress: (key: string | null) => void;
@@ -40,6 +43,7 @@ export function CompareTable({
   everyone,
   newest,
   averageLabel,
+  averageIn,
   pressed,
   onPress,
   onHover,
@@ -76,7 +80,7 @@ export function CompareTable({
         className="rounded-xl bg-raised px-3 -mx-3 mb-1"
         title={
           <span className="flex items-center gap-2 font-semibold">
-            <AverageSwatch />
+            {averageIn ? <AverageSwatch bar={averageIn === "bars"} /> : <span className="w-3 shrink-0" />}
             {averageLabel}
           </span>
         }

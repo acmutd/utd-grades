@@ -2,7 +2,7 @@ import { findStandouts, sortByBest } from "@/lib/compare";
 import { newestFirst, type Newest } from "@/lib/courses";
 import type { Best, RankedGroup } from "@/lib/rank";
 import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
-import { usePreference, useSharedState } from "@/lib/usePreference";
+import { useSharedState } from "@/lib/usePreference";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
   aggregate,
@@ -19,14 +19,12 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useChartType } from "./charts/chartType";
 import { ChartHeading } from "./charts/ChartHeading";
 import { CompareColumns } from "./charts/CompareColumns";
-import { GradeChart, useGradeChartOptions, type GradeChartOptions } from "./charts/GradeChart";
+import { GradeChart, useGradeChartOptions } from "./charts/GradeChart";
 import { GradeLines } from "./charts/GradeLines";
 import { CompareTable } from "./CompareTable";
 import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { IconButton } from "./ui/icon-button";
-import { OptionRow, Options } from "./ui/options";
-import { Segmented } from "./ui/segmented";
 
 interface PanelProps {
   title: string;
@@ -123,7 +121,11 @@ export function DetailPanel({
   ...panel
 }: DetailPanelProps) {
   const { type, atTop, atChart } = useChartType();
-  const { options, button } = useGradeChartOptions((elsewhere ?? stats).other.length > 0, type);
+  const { options, button, showsAverage } = useGradeChartOptions({
+    type,
+    hasOthers: (elsewhere ?? stats).other.length > 0,
+    averageLabel: stats.graded > 0 ? average?.label : undefined,
+  });
   const buttons = (
     <>
       {atTop}
@@ -144,7 +146,7 @@ export function DetailPanel({
       {stats.graded > 0 ? (
         <GradeChart
           stats={stats}
-          average={average}
+          average={showsAverage ? average : undefined}
           type={type}
           options={options}
           action={atChart}
@@ -310,7 +312,6 @@ export function ComparePanel({
   const are = noun === "professor" ? "professors" : "courses";
   const groups = useMemo(() => newestFirst(sortByBest(picked, are), newest), [picked, are, newest]);
   const { type, atTop, atChart } = useChartType();
-  const [letters, setLetters] = usePreference("compareLetters", ["all", "whole"], "whole");
   const averageLabel = noun === "professor" ? "Course average" : "All their courses";
   // Courses don't have ratings, only professors do.
   const rating = groups.find((g) => g.rating?.quality_rating)?.rating;
@@ -321,10 +322,12 @@ export function ComparePanel({
   );
 
   const total = useMemo(() => aggregate(everyone.flatMap((g) => g.sections)), [everyone]);
-  const chartOptions = useMemo(
-    (): GradeChartOptions => ({ whole: letters === "whole", unit: "share", running: false, others: false }),
-    [letters]
-  );
+  const { options, button, showsAverage } = useGradeChartOptions({
+    type,
+    hasOthers: groups.some(({ stats }) => stats.other.length > 0),
+    averageLabel,
+    comparing: true,
+  });
   const [pressed, setPressed] = useSharedState("line");
   const [hovered, setHovered] = useState<string | null>(null);
   const chartRef = useRef<HTMLDivElement>(null);
@@ -338,11 +341,14 @@ export function ComparePanel({
     () => groups.map(({ key, title, stats }, color) => ({ key, title, stats, color })),
     [groups]
   );
-  const averageLine = useMemo(() => ({ label: averageLabel, stats: total }), [averageLabel, total]);
+  const averageLine = useMemo(
+    () => (showsAverage ? { label: averageLabel, stats: total } : null),
+    [showsAverage, averageLabel, total]
+  );
   const chart = {
     series,
     average: averageLine,
-    options: chartOptions,
+    options,
     broughtOut: [hovered, pressed].find((key) => groups.some((g) => g.key === key)) ?? null,
   };
 
@@ -352,7 +358,7 @@ export function ComparePanel({
       options={
         <>
           {atTop}
-          <LetterOptions value={letters} onChange={setLetters} />
+          {button}
         </>
       }
       onClose={onClose}
@@ -360,7 +366,7 @@ export function ComparePanel({
       <Standouts facts={standouts} />
       {/* These move along when there's more or less above them. */}
       <motion.div ref={chartRef} layout="position" className="scroll-mt-18">
-        <ChartHeading options={chartOptions} average={averageLabel} action={atChart} />
+        <ChartHeading type={type} options={options} average={averageLine?.label} action={atChart} />
         {type === "bars" ? (
           <CompareColumns {...chart} onHover={setHovered} />
         ) : (
@@ -374,6 +380,7 @@ export function ComparePanel({
         everyone={everyone}
         newest={newest}
         averageLabel={averageLabel}
+        averageIn={showsAverage ? type : null}
         pressed={pressed}
         onPress={press}
         onHover={setHovered}
@@ -381,27 +388,6 @@ export function ComparePanel({
       />
       {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}
     </Panel>
-  );
-}
-
-type Letters = "all" | "whole";
-
-function LetterOptions({ value, onChange }: { value: Letters; onChange: (value: Letters) => void }) {
-  return (
-    <Options aria-label="Chart options">
-      <OptionRow label="Grades">
-        <Segmented
-          small
-          aria-label="Grades"
-          value={value}
-          onValueChange={(next) => onChange(next as Letters)}
-          options={[
-            { value: "all", label: "A+ A A−" },
-            { value: "whole", label: "A B C" },
-          ]}
-        />
-      </OptionRow>
-    </Options>
   );
 }
 

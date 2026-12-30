@@ -39,6 +39,8 @@
   --muted: #a9a9a9;
   --line: #ffffff1f;
   --field: #8c8c8c;
+  /* Behind the colored bars. */
+  --average: #505050;
   --link: #9db1f0;
   /* Tell lines apart. They don't mean anything, unlike the grades' colors. */
   --series-1: #4c9df5;
@@ -61,6 +63,7 @@
   --muted: #595959;
   --line: #0000001f;
   --field: #767676;
+  --average: #c9c9cb;
   --link: #1e40af;
   --series-1: #1f6fd0;
   --series-2: #cf5410;

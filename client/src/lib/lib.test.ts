@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { CORE_AREAS, getCoreCourses } from "./core";
 import { findStandouts, fitGrades, sortByBest } from "./compare";
 import { groupCourses, groupProfessors, groupsOf, newestFirst, newestHeading, newestSemester, pastSemesters, sharedCourses } from "./courses";
-import { gradeBars, measure } from "./grades";
+import { alignBars, gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_COMPARE_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
 import { FACTS_SHOWN, getRecap } from "./recap";
@@ -534,6 +534,21 @@ describe("comparing", () => {
     const past = newestSemester(groups, null)!;
     expect(past).toEqual({ semester: { season: "Spring", year: 2026 }, upcoming: false });
     expect(newestFirst(groups, past)[0]!.sections[0]!.semester).toEqual(past.semester);
+  });
+
+  test("everyone has the same bars, also for what only some have", () => {
+    const all = groupProfessors(db, resolve("CS 1337", "course").sections).filter((g) => g.stats.graded > 0);
+    const bars = all.map((g) => gradeBars(g.stats, { whole: true, running: false, others: true }));
+    expect(new Set(bars.map((own) => own.length)).size).toBeGreaterThan(1);
+    const aligned = alignBars(bars);
+    const keys = aligned.map((own) => own.map(({ key }) => key).join());
+    expect(new Set(keys).size).toBe(1);
+    expect(keys[0]).toMatch(/^A,B,C,D,F,W,/);
+    const total = (own: typeof bars) => own.flat().reduce((sum, { count }) => sum + count, 0);
+    expect(total(aligned)).toBe(total(bars));
+    // The average doesn't add any that no one has.
+    const onlyLetters = bars[0]!.slice(0, 5);
+    expect(alignBars([onlyLetters], [bars[1]!]).map((own) => own.length)).toEqual([5, 5]);
   });
 
   test("the graph always has room for everyone", () => {

@@ -54,6 +54,26 @@ export function gradeBars(stats: Stats, { whole, running, others }: BarOptions):
   return [...letters, ...extra].map((bar) => ({ ...bar, share: base ? bar.count / base : 0 }));
 }
 
+/** What a bar is, like "B or better" when they add up. */
+export const barName = (key: string, { running }: Pick<BarOptions, "running">) =>
+  running && key !== "F" && key !== "A+" ? `${key} or better` : key;
+
+/**
+ * Gives everyone the same bars, in the same order. Not everyone has withdrawals, pass/fail and so on, and the average
+ * only has them if someone does.
+ */
+export function alignBars(all: GradeBar[][], average: GradeBar[][] = []): GradeBar[][] {
+  const others = Object.values(OTHER_LABELS);
+  const extra = others.flatMap((key) => {
+    const bar = all.flat().find((b) => b.key === key);
+    return bar ? [{ ...bar, count: 0, share: 0 }] : [];
+  });
+  return [...all, ...average].map((bars) => [
+    ...bars.filter(({ key }) => !others.includes(key)),
+    ...extra.map((empty) => bars.find(({ key }) => key === empty.key) ?? empty),
+  ]);
+}
+
 /** semesterIndex() of the semesters with no withdrawals on record. */
 export type Missing = ReadonlySet<number>;
 

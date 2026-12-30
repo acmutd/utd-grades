@@ -2,7 +2,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { usePreference } from "@/lib/usePreference";
 import { ChartColumn, ChartSpline } from "lucide-react";
 import type { ReactNode } from "react";
-import { IconSwitch } from "../ui/icon-switch";
+import { FlipSwitch } from "../ui/flip-switch";
 
 const TYPES = ["bars", "lines"] as const;
 export type ChartType = (typeof TYPES)[number];
@@ -18,12 +18,12 @@ export function useChartType() {
   const [type, setType] = usePreference("type", TYPES, "bars");
   const roomy = useMediaQuery(ROOMY_QUERY);
   const control = (
-    <IconSwitch
+    <FlipSwitch
       aria-label="Show as lines"
       title={type === "lines" ? "Show as bars" : "Show as lines"}
       on={type === "lines"}
       onChange={(on) => setType(on ? "lines" : "bars")}
-      icons={ICONS}
+      options={ICONS}
     />
   );
   // One of them is null: it's either at the top of the card, or right above the chart.

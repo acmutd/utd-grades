@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import { fitGrades } from "@/lib/compare";
-import { gradeBars } from "@/lib/grades";
+import { alignBars, barName, gradeBars } from "@/lib/grades";
 import { formatPercent, type Stats } from "@/lib/stats";
 import { useWidth } from "@/lib/useWidth";
 import { motion } from "motion/react";
@@ -13,7 +13,7 @@ import { AverageSwatch, hasColors, seriesColor } from "./series";
 interface CompareColumnsProps {
   /** Best first. */
   series: Series[];
-  average: { label: string; stats: Stats };
+  average: { label: string; stats: Stats } | null;
   options: GradeChartOptions;
   /** The key of the one that stands out. */
   broughtOut: string | null;
@@ -38,7 +38,7 @@ interface Pointed {
 }
 
 /**
- * For each grade, everyone's bars next to each other, with a line for the average. The bars are always wide enough to
+ * For each grade, everyone's bars next to each other, with the average behind them in gray. The bars are always wide enough to
  * read: with more of them, the grades take up several rows. All rows have the same scale.
  */
 export function CompareColumns({
@@ -51,16 +51,21 @@ export function CompareColumns({
   const [ref, fullWidth] = useWidth<HTMLDivElement>();
   const width = Math.max(0, fullWidth - AXIS);
   const [pointed, setPointed] = useState<Pointed | null>(null);
-  const all = series.map((own) => ({ ...own, bars: gradeBars(own.stats, options) }));
-  const usual = gradeBars(average.stats, options);
-  const highest = usual.map(({ share }, grade) =>
-    Math.max(share, ...all.map(({ bars }) => bars[grade]!.share))
+  const aligned = alignBars(
+    series.map(({ stats }) => gradeBars(stats, options)),
+    average ? [gradeBars(average.stats, options)] : []
+  );
+  const all = series.map((own, i) => ({ ...own, bars: aligned[i]! }));
+  const usual = average && aligned.at(-1)!;
+  const grades = aligned[0]?.map(({ key }) => key) ?? [];
+  const highest = grades.map((_, grade) =>
+    Math.max(usual?.[grade]!.share ?? 0, ...all.map(({ bars }) => bars[grade]!.share))
   );
 
-  const { perRow, gap } = fitGrades(width, usual.length, all.length);
+  const { perRow, gap } = fitGrades(width, grades.length, all.length);
   const slot = (width - gap * (perRow - 1)) / perRow / all.length;
   const space = slot > 8 ? 2 : slot > 4 ? 1 : 0;
-  const scale = (perRow === usual.length ? 224 : 170) / Math.max(0.2, ...highest);
+  const scale = (perRow === grades.length ? 224 : 170) / Math.max(0.2, ...highest);
   const colored = hasColors(all.length);
   const step = Math.max(...highest) > 0.4 ? 0.2 : 0.1;
   /** The percentages next to a row of grades, up to its highest bar. */
@@ -112,7 +117,7 @@ export function CompareColumns({
                 paddingLeft: AXIS,
               }}
             >
-              {usual.map(({ key, share: usually }, grade) => (
+              {grades.map((key, grade) => (
                 <motion.div key={key} layout="position">
                   <div
                     className="relative border-b border-muted transition-[height] duration-300 ease-out"
@@ -130,6 +135,12 @@ export function CompareColumns({
                           </span>
                         </span>
                       ))}
+                    {usual && (
+                      <i
+                        className="pointer-events-none absolute bottom-0 origin-bottom animate-[grow_500ms_var(--ease-smooth)] rounded-t-[4px] bg-(--average) transition-[height] duration-300 ease-out"
+                        style={{ insetInline: -gap / 4, height: usual[grade]!.share * scale }}
+                      />
+                    )}
                     {all.map(({ key: own, color, bars }, i) => (
                       <span
                         key={own}
@@ -142,7 +153,7 @@ export function CompareColumns({
                         onPointerEnter={(event) => point(event, i, grade)}
                       >
                         {slot >= FITS_NUMBER && (
-                          <span className="relative z-10 mx-auto animate-[fade-in_300ms_200ms_backwards] bg-card text-[10px] leading-tight text-muted tabular-nums wide:text-[11px]">
+                          <span className="relative z-10 mx-auto animate-[fade-in_300ms_200ms_backwards] text-[10px] leading-tight tabular-nums wide:text-[11px]">
                             {Math.round(bars[grade]!.share * 100)}
                           </span>
                         )}
@@ -155,10 +166,6 @@ export function CompareColumns({
                         />
                       </span>
                     ))}
-                    <i
-                      className="pointer-events-none absolute inset-x-0 animate-[fade-in_300ms_250ms_backwards] border-t-2 border-dotted border-fg transition-[bottom] duration-300 ease-out"
-                      style={{ bottom: usually * scale }}
-                    />
                   </div>
                   {!colored && (
                     <div className="relative mt-0.5 h-3.5 text-[10px] text-muted tabular-nums">
@@ -181,7 +188,7 @@ export function CompareColumns({
                   <p
                     className={cn(
                       "pt-1 text-center font-semibold",
-                      usual.length > 5 && perRow > 7 && "text-[13px]"
+                      grades.length > 5 && perRow > 7 && "text-[13px]"
                     )}
                   >
                     {key}
@@ -201,11 +208,13 @@ export function CompareColumns({
               }}
             >
               <ChartTooltip title={who.title}>
-                {usual[pointed.grade]!.key}: {formatPercent(who.bars[pointed.grade]!.share)}
-                <span className="flex items-center gap-2 opacity-75">
-                  <AverageSwatch />
-                  {average.label}: {formatPercent(usual[pointed.grade]!.share)}
-                </span>
+                {barName(grades[pointed.grade]!, options)}: {formatPercent(who.bars[pointed.grade]!.share)}
+                {average && usual && (
+                  <span className="flex items-center gap-2 opacity-75">
+                    <AverageSwatch bar />
+                    {average.label}: {formatPercent(usual[pointed.grade]!.share)}
+                  </span>
+                )}
               </ChartTooltip>
             </div>
           )}
@@ -219,17 +228,17 @@ export function CompareColumns({
                 {all.map(({ key, title }) => (
                   <th key={key}>{title}</th>
                 ))}
-                <th>{average.label}</th>
+                {average && <th>{average.label}</th>}
               </tr>
             </thead>
             <tbody>
-              {usual.map(({ key, share }, grade) => (
+              {grades.map((key, grade) => (
                 <tr key={key}>
                   <th>{key}</th>
                   {all.map(({ key: own, bars }) => (
                     <td key={own}>{formatPercent(bars[grade]!.share)}</td>
                   ))}
-                  <td>{formatPercent(share)}</td>
+                  {usual && <td>{formatPercent(usual[grade]!.share)}</td>}
                 </tr>
               ))}
             </tbody>

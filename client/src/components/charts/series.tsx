@@ -13,7 +13,9 @@ export const AVERAGE = {
   strokeLinecap: "round",
 } as const;
 
-export function AverageSwatch() {
+/** Ties the average to its line, or to the bars behind the others. */
+export function AverageSwatch({ bar = false }: { bar?: boolean }) {
+  if (bar) return <i aria-hidden className="size-3 shrink-0 rounded-[3px] bg-(--average)" />;
   return (
     <svg aria-hidden width="22" height="6" className="shrink-0">
       <line x1="1.5" x2="20.5" y1="3" y2="3" {...AVERAGE} />

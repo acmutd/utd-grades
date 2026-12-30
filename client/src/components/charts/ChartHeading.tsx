@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
+import type { ChartType } from "./chartType";
 import type { GradeChartOptions } from "./GradeChart";
 import { AverageSwatch, Swatch } from "./series";
 
 interface ChartHeadingProps {
+  type: ChartType;
   options: GradeChartOptions;
   /** Whose line it is, if it's only one. */
   line?: string | undefined;
-  /** What the dotted line is. */
+  /** What the dashed line or the gray bars are. */
   average?: string | undefined;
   /** The switch between bars and lines, if there's no room for it higher up. */
   action: ReactNode;
@@ -16,7 +18,7 @@ interface ChartHeadingProps {
  * What's in a chart. The numbers explain themselves, unless they're not the usual ones. It's not part of the charts, so
  * that the switch is still there after changing to the other one, and can slide.
  */
-export function ChartHeading({ options, line, average, action }: ChartHeadingProps) {
+export function ChartHeading({ type, options, line, average, action }: ChartHeadingProps) {
   const unusual = options.running
     ? "This grade or better"
     : options.unit === "count"
@@ -35,7 +37,7 @@ export function ChartHeading({ options, line, average, action }: ChartHeadingPro
         )}
         {average && (
           <Key>
-            <AverageSwatch />
+            <AverageSwatch bar={type === "bars"} />
             {average}
           </Key>
         )}

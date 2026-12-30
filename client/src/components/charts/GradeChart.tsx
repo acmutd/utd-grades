@@ -1,10 +1,10 @@
-import { gradeBars, type BarOptions, type GradeBar } from "@/lib/grades";
+import { barName, gradeBars, type BarOptions, type GradeBar } from "@/lib/grades";
 import { formatCount, formatPercent, pluralize, type Stats } from "@/lib/stats";
 import { usePreference, useSwitch } from "@/lib/usePreference";
 import { memo, useMemo, type ReactNode } from "react";
-import { Bar, BarChart, LabelList, Rectangle, Tooltip, XAxis, YAxis, type BarShapeProps } from "recharts";
+import { Bar, BarChart, Rectangle, Tooltip, XAxis, YAxis, type BarShapeProps } from "recharts";
 import { OptionRow, Options, OptionSwitch } from "../ui/options";
-import { Segmented } from "../ui/segmented";
+import { FlipSwitch } from "../ui/flip-switch";
 import { ChartArea, DRAW } from "./ChartArea";
 import { ChartHeading } from "./ChartHeading";
 import { ChartTooltip } from "./ChartTooltip";
@@ -16,12 +16,31 @@ export interface GradeChartOptions extends BarOptions {
   unit: "share" | "count";
 }
 
+/** Whether charts have the average in them. The same for all of them, also when comparing. */
+const useShowsAverage = () => useSwitch("average", true);
+
+interface OptionsFor {
+  type: ChartType;
+  /** Whether there are withdrawals, pass/fail and so on. */
+  hasOthers: boolean;
+  /** What the average is of, if there is one. */
+  averageLabel?: string | undefined;
+  comparing?: boolean;
+}
+
 /** The chart's settings, and the button that holds them. */
-export function useGradeChartOptions(hasOthers: boolean, type: ChartType) {
-  const [letters, setLetters] = usePreference("letters", ["all", "whole"], "all");
-  const [unit, setUnit] = usePreference("unit", ["share", "count"], "share");
+export function useGradeChartOptions({ type, hasOthers, averageLabel, comparing = false }: OptionsFor) {
+  const [letters, setLetters] = usePreference(
+    comparing ? "compareLetters" : "letters",
+    ["all", "whole"],
+    comparing ? "whole" : "all"
+  );
+  const [chosenUnit, setUnit] = usePreference("unit", ["share", "count"], "share");
+  // Numbers of students would only compare how many each of them has taught.
+  const unit = comparing ? "share" : chosenUnit;
   const [running, setRunning] = useSwitch("running", false);
   const [others, setOthers] = useSwitch("others", false);
+  const [showsAverage, setShowsAverage] = useShowsAverage();
   const whole = letters === "whole";
   // They come after the grades, but aren't worse than an F, so a line can't go through them.
   const canAddOthers = hasOthers && !running && type === "bars";
@@ -33,36 +52,36 @@ export function useGradeChartOptions(hasOthers: boolean, type: ChartType) {
   const button = (
     <Options aria-label="Chart options">
       <OptionRow label="Grades">
-        <Segmented
-          small
-          aria-label="Grades"
-          value={letters}
-          onValueChange={(value) => setLetters(value as typeof letters)}
-          options={[
-            { value: "all", label: "A+ A A−" },
-            { value: "whole", label: "A B C" },
-          ]}
+        <FlipSwitch
+          aria-label="Whole letters"
+          title={letters === "whole" ? "Show A+ A A−" : "Show A B C"}
+          on={letters === "whole"}
+          onChange={(on) => setLetters(on ? "whole" : "all")}
+          options={["A+ A A−", "A B C"]}
         />
       </OptionRow>
-      <OptionRow label="Show">
-        <Segmented
-          small
-          aria-label="Show"
-          value={unit}
-          onValueChange={(value) => setUnit(value as typeof unit)}
-          options={[
-            { value: "share", label: "%" },
-            { value: "count", label: "Students" },
-          ]}
-        />
-      </OptionRow>
+      {!comparing && (
+        <OptionRow label="Show">
+          <FlipSwitch
+            aria-label="Number of students"
+            title={unit === "count" ? "Show %" : "Show students"}
+            on={unit === "count"}
+            onChange={(on) => setUnit(on ? "count" : "share")}
+            options={["%", "Students"]}
+          />
+        </OptionRow>
+      )}
       <OptionSwitch label="Add up: this grade or better" on={running} onChange={setRunning} />
       {canAddOthers && (
         <OptionSwitch label="Withdrew and pass/fail" on={others} onChange={setOthers} />
       )}
+      {/* It's never there with numbers of students. */}
+      {averageLabel && unit === "share" && (
+        <OptionSwitch label={averageLabel} on={showsAverage} onChange={setShowsAverage} />
+      )}
     </Options>
   );
-  return { options, button };
+  return { options, button, showsAverage };
 }
 
 interface GradeBarsProps {
@@ -90,6 +109,7 @@ export function GradeChart({ type, title, action, ...props }: GradeChartProps) {
   return (
     <>
       <ChartHeading
+        type={type}
         options={options}
         line={type === "lines" && compares ? title : undefined}
         average={compares ? average?.label : undefined}
@@ -112,7 +132,7 @@ const GradeBars = memo(function GradeBars({
   label,
   height,
 }: GradeBarsProps) {
-  const { unit, running } = options;
+  const { unit } = options;
   // Everyone together always has more students, which says nothing.
   const usual = unit === "share" ? average : undefined;
   const bars = useMemo((): AverageBar[] => {
@@ -123,7 +143,7 @@ const GradeBars = memo(function GradeBars({
     }));
   }, [stats, usual, options]);
   const top = Math.max(unit === "share" ? 0.2 : 1, ...bars.map((bar) => Math.max(bar[unit], bar.usual ?? 0)));
-  const name = ({ key }: GradeBar) => (running && key !== "F" && key !== "A+" ? `${key} or better` : key);
+  const name = ({ key }: GradeBar) => barName(key, options);
   return (
     <figure aria-label={label} className="relative">
       <ChartArea style={{ height }}>
@@ -147,7 +167,7 @@ const GradeBars = memo(function GradeBars({
                   {pluralize(bar.count, "student")}, {(bar.share * 100).toFixed(1)}%
                   {usual && bar.usual !== undefined && (
                     <span className="flex items-center gap-2 opacity-75">
-                      <AverageSwatch />
+                      <AverageSwatch bar />
                       {usual.label}: {(bar.usual * 100).toFixed(1)}%
                     </span>
                   )}
@@ -158,23 +178,11 @@ const GradeBars = memo(function GradeBars({
           <Bar
             dataKey={unit}
             radius={[4, 4, 0, 0]}
-            shape={(props: BarShapeProps) => <BarWithAverage {...props} top={top} />}
+            // It's kept while the bars move, unlike what's in their shape.
+            background={<Behind bars={bars} unit={unit} top={top} />}
+            shape={usual ? <NarrowBar /> : undefined}
             {...DRAW}
-          >
-            <LabelList
-              dataKey={unit}
-              position="top"
-              fill="var(--muted)"
-              // Stays readable where the average goes through it.
-              stroke="var(--card)"
-              strokeWidth={4}
-              paintOrder="stroke"
-              className="animate-[fade-in_250ms] text-[11px] wide:text-[13px]"
-              formatter={(value) =>
-                !value ? "" : unit === "share" ? formatPercent(Number(value)) : formatCount(Number(value))
-              }
-            />
-          </Bar>
+          />
         </BarChart>
       </ChartArea>
       <div className="sr-only">
@@ -208,27 +216,65 @@ interface AverageBar extends GradeBar {
   usual: number | undefined;
 }
 
-/** A bar with a line for how high it usually is. */
-function BarWithAverage({ top, ...bar }: BarShapeProps & { top: number }) {
-  const { usual } = bar.payload as AverageBar;
-  const { x, width, background: plot } = bar;
-  const y = usual !== undefined && plot ? (plot.y ?? 0) + (plot.height ?? 0) * (1 - usual / top) : null;
+/** How much of the space a bar takes up if there's another one behind it. */
+const IN_FRONT = 0.66;
+const LABEL_GAP = 6;
+const ROUND = 4;
+
+interface BehindProps {
+  bars: AverageBar[];
+  unit: GradeChartOptions["unit"];
+  /** What the full height stands for. */
+  top: number;
+  /** Which one it is, and the space it has. The chart passes these. */
+  index?: number;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+
+/** What's usual, as a gray bar behind the colored one, and the colored one's number. */
+function Behind({ bars, unit, top, index = -1, x = 0, y = 0, width = 0, height = 0 }: BehindProps) {
+  const bar = bars[index];
+  if (!bar) return null;
+  const usually = bar.usual === undefined ? null : (height * bar.usual) / top;
+  const own = (height * bar[unit]) / top;
+  const label = unit === "share" ? formatPercent(bar.share) : formatCount(bar.count);
   return (
-    <>
-      <Rectangle {...bar} />
-      {y !== null && (
-        <line
-          x1={x}
-          x2={x + width}
-          y1={0}
-          y2={0}
-          className="animate-[fade-in_300ms_250ms_backwards] transition-transform duration-500 ease-out"
-          style={{ transform: `translateY(${y}px)` }}
-          stroke="var(--fg)"
-          strokeWidth={2}
-          strokeDasharray="2 3"
+    <g>
+      {usually !== null && (
+        <rect
+          x={x}
+          y={y + height - usually}
+          width={width}
+          // Only the top is round: the rest of it is cut off.
+          height={usually + ROUND}
+          rx={ROUND}
+          fill="var(--average)"
+          className="origin-bottom animate-[grow_500ms_var(--ease-smooth)] transition-[y,height] duration-500 ease-out [transform-box:fill-box]"
+          style={{ clipPath: `inset(0 0 ${ROUND}px)` }}
         />
       )}
-    </>
+      {bar[unit] > 0 && (
+        <text
+          key={label}
+          x={x + width / 2}
+          // On the colored one, also with the gray one behind it. Above that, it would look like the average's.
+          y={y + height - own - LABEL_GAP}
+          textAnchor="middle"
+          fill={usually === null ? "var(--muted)" : "var(--fg)"}
+          className="animate-[fade-in_300ms_250ms_backwards] text-[11px] wide:text-[13px]"
+        >
+          {label}
+        </text>
+      )}
+    </g>
   );
+}
+
+/** Leaves some of the gray one visible on both sides. The chart passes the rest. */
+function NarrowBar(props: Partial<BarShapeProps>) {
+  const { x = 0, width = 0 } = props;
+  return <Rectangle {...props} x={x + (width * (1 - IN_FRONT)) / 2} width={width * IN_FRONT} />;
 }

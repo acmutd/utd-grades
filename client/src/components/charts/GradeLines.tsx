@@ -1,4 +1,4 @@
-import { gradeBars } from "@/lib/grades";
+import { barName, gradeBars } from "@/lib/grades";
 import { formatCount, formatPercent, type Stats } from "@/lib/stats";
 import { memo, useMemo } from "react";
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis, type DotProps } from "recharts";
@@ -126,7 +126,7 @@ export const GradeLines = memo(function GradeLines({
                 if (!point) return null;
                 return (
                   <SeriesTooltip
-                    title={point.key}
+                    title={barName(point.key, options)}
                     rows={series
                       .map(({ key, title, color }, i) => ({ key, title, color, value: point.values[i]! }))
                       .filter(({ key }) => hasColors(series.length) || broughtOut === null || broughtOut === key)}
