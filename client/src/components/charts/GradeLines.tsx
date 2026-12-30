@@ -1,7 +1,7 @@
 import { gradeBars } from "@/lib/grades";
 import { formatCount, formatPercent, type Stats } from "@/lib/stats";
 import { memo, useMemo } from "react";
-import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis, type DotProps } from "recharts";
 import { ChartArea, DRAW } from "./ChartArea";
 import type { GradeChartOptions } from "./GradeChart";
 import { AVERAGE, hasColors, seriesColor, SeriesTooltip } from "./series";
@@ -23,6 +23,33 @@ interface Point {
 // The same function every time, or the chart would think there's something new to draw.
 const readers: ((point: Point) => number)[] = [];
 const readValue = (i: number) => (readers[i] ??= (point) => point.values[i]!);
+
+/** How long it takes to move to another grade. The point, the line through it and the tooltip do so together. */
+const MOVE_MS = 200;
+const moveTo = (x: number, y: number) => ({
+  transform: `translate(${x}px, ${y}px)`,
+  transition: `transform ${MOVE_MS}ms ease-out`,
+});
+
+const movingDot = ({ cx = 0, cy = 0, fill }: DotProps) => (
+  <circle r={4.5} fill={typeof fill === "string" ? fill : undefined} stroke="#fff" strokeWidth={2} style={moveTo(cx, cy)} />
+);
+
+/** Where the mouse is. The chart passes the points. */
+function MovingLine({ points }: { points?: { x: number; y: number }[] }) {
+  const [top, bottom] = points ?? [];
+  if (!top || !bottom) return null;
+  return (
+    <line
+      y1={top.y}
+      y2={bottom.y}
+      stroke="var(--field)"
+      pointerEvents="none"
+      className="animate-[fade-in_150ms]"
+      style={moveTo(top.x, 0)}
+    />
+  );
+}
 
 interface GradeLinesProps {
   series: Series[];
@@ -90,8 +117,9 @@ export const GradeLines = memo(function GradeLines({
               tick={{ fill: "var(--muted)", fontSize: 13 }}
             />
             <Tooltip
-              cursor={{ stroke: "var(--field)" }}
-              isAnimationActive={false}
+              cursor={<MovingLine />}
+              animationDuration={MOVE_MS}
+              animationEasing="ease-out"
               wrapperStyle={{ zIndex: 20 }}
               content={({ payload }) => {
                 const point = payload[0]?.payload as Point | undefined;
@@ -135,7 +163,7 @@ export const GradeLines = memo(function GradeLines({
                 fillOpacity={
                   broughtOut === key ? 0.18 : broughtOut === null && series.length <= 3 ? 0.1 : 0
                 }
-                activeDot={(broughtOut === null ? hasColors(series.length) : broughtOut === key) && { r: 4 }}
+                activeDot={(broughtOut === null ? hasColors(series.length) : broughtOut === key) && movingDot}
                 {...DRAW}
               />
             ))}
