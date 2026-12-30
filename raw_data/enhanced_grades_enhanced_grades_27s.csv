@@ -5,8 +5,8 @@ EERF,6355,001,,,,,,,,,,,,,,,,,,,Ricardo Saad,,,,,,rsaad,ricardo saad,RF and Micr
 EERF,6395,001,,,,,,,,,,,,,,,,,,,Randall Lehmann,,,,,,rel041000,randall lehmann,RF and Microwave Systems Engineering
 EERF,6330,001,,,,,,,,,,,,,,,,,,,Kenneth O,,,,,,kxo091000,kenneth,RF Integrated Circuit Design
 EERF,6311,001,,,,,,,,,,,,,,,,,,,Rashaunda Henderson,,,,,,rmh072000,rashaunda henderson,RF and Microwave Circuits
-SGNL,1301,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Beginning American Sign Language I
-SGNL,1302,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Beginning American Sign Language II
+SGNL,1301,001,,,,,,,,,,,,,,,,,,,Christina Haslage,,,,,,dal506331,christina haslage,Beginning American Sign Language I
+SGNL,1302,001,,,,,,,,,,,,,,,,,,,Christina Haslage,,,,,,dal506331,christina haslage,Beginning American Sign Language II
 OB,7300,001,,,,,,,,,,,,,,,,,,,Jun Xia,,,,,,jxx132030,jun xia,Organization Theory
 OB,7312,001,,,,,,,,,,,,,,,,,,,Zhiang Lin,,,,,,zlin,john zhiang lin,Social Network Theory
 OB,6332,0w1,,,,,,,,,,,,,,,,,,,Junfeng Wu,,,,,,jxw175430,junfeng wu,Negotiation and Dispute Resolution
@@ -78,7 +78,7 @@ CS,4141,601,,,,,,,,,,,,,,,,,,,Eric Becker,,,,,,ewb160130,eric becker,Digital Sys
 CS,3354,001,,,,,,,,,,,,,,,,,,,Ranran Feng,,,,,,rxf090020,ranran feng,Software Engineering
 CS,2340,003,,,,,,,,,,,,,,,,,,,Yi Zhao,,,,,,zhao,yi zhao,Computer Architecture
 CS,4341,006,,,,,,,,,,,,,,,,,,,Bingzhe Li,,,,,,bxl230006,bingzhe li,Digital Logic and Computer Design
-CS,1325,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Introduction to Programming
+CS,1325,501,,,,,,,,,,,,,,,,,,,Mohamed Amine Belkoura,,,,,,mxb135330,mohamed amine belkoura,Introduction to Programming
 CS,6349,001,,,,,,,,,,,,,,,,,,,Abusayeed Saifullah,,,,,,dal012580,,Network Security
 CS,6320,002,,,,,,,,,,,,,,,,,,,Zhiyu Chen,,,,,,zxc230011,zhiyu chen,Natural Language Processing
 CS,4391,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Foundations of Computer Vision
@@ -205,7 +205,7 @@ CS,2340,005,,,,,,,,,,,,,,,,,,,Alice Wang,,,,,,axw230018,alice wang,Computer Arch
 CS,4337,004,,,,,,,,,,,,,,,,,,,Gity Karami,,,,,,gxk180009,gity karami,Programming Language Paradigms
 CS,2340,004,,,,,,,,,,,,,,,,,,,Yvo Desmedt,,,,,,ygd120030,yvo desmedt,Computer Architecture
 CS,4375,005,,,,,,,,,,,,,,,,,,,Nicholas Ruozzi,,,,,,nrr150130,nicholas ruozzi,Foundations of Machine Learning
-CS,6375,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Machine Learning
+CS,6375,001,,,,,,,,,,,,,,,,,,,Nicholas Ruozzi,,,,,,nrr150130,nicholas ruozzi,Machine Learning
 CS,4384,501,,,,,,,,,,,,,,,,,,,Simeon Ntafos,,,,,,ntafos,simeon ntafos,Automata Theory
 CS,6350,001,,,,,,,,,,,,,,,,,,,Anurag Nagar,,,,,,axn112530,anurag nagar,Big Data Management and Analytics
 CS,2v95,001,,,,,,,,,,,,,,,,,,,Sadi Seker,,,,,,sxs138030,sadi seker,Undergraduate Topics in Computer Science  - Career Ready AI Skills for All
@@ -480,14 +480,14 @@ HCS,6323,001,,,,,,,,,,,,,,,,,,,Crystal Engineer,,,,,,novitski,crystal engineer,N
 HCS,6390,001,,,,,,,,,,,,,,,,,,,Steven McWilliams,,,,,,sxm127330,steven mcwilliams,Forensic Neuroscience
 HCS,6313,501,,,,,,,,,,,,,,,,,,,Herve Abdi,,,,,,herve,herve abdi,Intermediate Research Methods in Behavioral and Brain Sciences - Part II
 HCS,7310,001,,,,,,,,,,,,,,,,,,,Robert Ackerman,,,,,,raa110030,robert ackerman,Advanced Research Methods  - Dyadic Data Analysis
-GISC,2307,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Digital Earth
+GISC,2307,001,,,,,,,,,,,,,,,,,,,Muhammad Rahman,,,,,,mtr018000,muhammad rahman,Digital Earth
 GISC,6368,001,,,,,,,,,,,,,,,,,,,John Fell,,,,,,jfell,john fell,GIS Analysis for Real Estate
 GISC,6323,501,,,,,,,,,,,,,,,,,,,Michael Tiefelsdorf,,,,,,mrt052000,michael tiefelsdorf,AI for Socio-Economic Data
 GISC,4386,001,,,,,,,,,,,,,,,,,,,Erin Litzow,,,,,,exl240015,erin litzow,Climate Change and Sustainable Solutions
 GISC,2309,001,,,,,,,,,,,,,,,,,,,May Yuan,,,,,,mxy141230,,Principles of Geospatial Information Sciences
 GISC,6389,0w1,,,,,,,,,,,,,,,,,,,Yongwan Chun,,,,,,yxc070300,,Geospatial Information Sciences Master s Research
 GISC,7387,501,,,,,,,,,,,,,,,,,,,May Yuan,,,,,,mxy141230,,GIS Research Design
-GISC,2326,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Computer Mapping and Geovisualization
+GISC,2326,001,,,,,,,,,,,,,,,,,,,Kwadwo Frimpong,,,,,,dal764608,kwadwo frimpong,Computer Mapping and Geovisualization
 GISC,6338,0w1,,,,,,,,,,,,,,,,,,,,,,,,,,,Hazard and Disaster Management
 GISC,6328,0w1,,,,,,,,,,,,,,,,,,,Fang Qiu,,,,,,ffqiu,fang qiu,Drone and Remote Sensing
 GISC,4v96,0s2,,,,,,,,,,,,,,,,,,,David Lary,,,,,,djl101000,david lary,"Special Topics in Geospatial Information Science  - Air, Environment & Health"
@@ -816,7 +816,7 @@ PSY,2314,001,,,,,,,,,,,,,,,,,,,Melissa Heinrich,,,,,,mdh190005,melissa heinrich,
 ACN,6331,001,,,,,,,,,,,,,,,,,,,Candice Mills,,,,,,cxm056000,candice mills,Cognitive Development
 PSY,4359,001,,,,,,,,,,,,,,,,,,,Bart Rypma,,,,,,bpr061000,bart rypma,Cognitive Neuroscience
 NSC,4354,002,,,,,,,,,,,,,,,,,,,Siham Raboune,,,,,,sxr180071,siham raboune,Integrative Neuroscience
-PSY,2364,0w1,,,,,,,,,,,,,,,,,,,,,,,,,,,Animal Communication
+PSY,2364,0w1,,,,,,,,,,,,,,,,,,,Karen Jesch,,,,,,dal124567,karen jesch,Animal Communication
 NSC,3361,hn3,,,,,,,,,,,,,,,,,,,Eva LaDow,,,,,,esl130130,eva ladow,Introduction to Neuroscience  - CV Honors
 NSC,4383,001,,,,,,,,,,,,,,,,,,,Faisal Jahangiri,,,,,,frj190000,faisal jahangiri,Human Neurophysiology Lab
 NSC,4v90,004,,,,,,,,,,,,,,,,,,,Steven McWilliams,,,,,,sxm127330,steven mcwilliams,Special Topics in Neuroscience  - Forensic Neuroscience
@@ -1106,7 +1106,7 @@ MATH,2419,004,,,,,,,,,,,,,,,,,,,Diarisoa Mihaja Andriamanisa Rakotomalala,,,,,,d
 BIMS,3455,hn1,,,,,,,,,,,,,,,,,,,Jennifer Painter,,,,,,dal966738,,Human Anatomy and Physiology with Lab I  - CV Honors
 MATH,2418,007,,,,,,,,,,,,,,,,,,,Cheyu Wu,,,,,,cxw153530,cheyu wu,Linear Algebra
 BIOL,3303,002,,,,,,,,,,,,,,,,,,,Jon Sin,Nicholas Dillon,,,,,dal112948,,Introduction to Microbiology
-GEOS,2307,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Digital Earth
+GEOS,2307,001,,,,,,,,,,,,,,,,,,,Muhammad Rahman,,,,,,mtr018000,muhammad rahman,Digital Earth
 CHEM,5342,001,,,,,,,,,,,,,,,,,,,Jie Zheng,,,,,,jxz087000,jie zheng,Nanomedicine  Fundamentals and Applications
 MATH,2417,002,,,,,,,,,,,,,,,,,,,Joselle Kehoe,,,,,,jxk061000,joselle kehoe,Calculus I
 PHYS,1302,001,,,,,,,,,,,,,,,,,,,,,,,,,,,College Physics II
@@ -1154,7 +1154,7 @@ BIMS,3337,001,,,,,,,,,,,,,,,,,,,Min Chen,,,,,,mxc136030,min chen,Elements of Bio
 PHYS,2325,001,,,,,,,,,,,,,,,,,,,Lloyd Lumata,,,,,,lxl143230,lloyd lumata,Mechanics
 BIMS,4338,001,,,,,,,,,,,,,,,,,,,Jiayi Wang,,,,,,jxw220029,jiayi wang,Biostatistics and Machine Learning Lab
 MATH,2417,004,,,,,,,,,,,,,,,,,,,Diarisoa Mihaja Andriamanisa Rakotomalala,,,,,,dmr150130,diarisoa rakotomalala,Calculus I
-GEOS,2302,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,The Global Environment
+GEOS,2302,001,,,,,,,,,,,,,,,,,,,Mahbubur Rahman,,,,,,mxr230075,mahbubur rahman,The Global Environment
 MATH,2420,002,,,,,,,,,,,,,,,,,,,Saikat Biswas,,,,,,sxb230137,saikat biswas,Differential Equations with Applications
 PHYS,2126,102,,,,,,,,,,,,,,,,,,,Paul Macalevey,Lamya Saleh,,,,,paulmac,paul macalevey,Physics Laboratory II
 BIOL,2281,303,,,,,,,,,,,,,,,,,,,Narges Salamat,,,,,,nxs158730,narges salamat,Introductory Biology Laboratory
@@ -1322,7 +1322,7 @@ CHEM,1112,135,,,,,,,,,,,,,,,,,,,,,,,,,,,General Chemistry Laboratory II
 PHYS,2125,109,,,,,,,,,,,,,,,,,,,Roger Kadala,Amena Khan,,,,,rxk220001,roger kadala,Physics Laboratory I
 BIOL,2281,318,,,,,,,,,,,,,,,,,,,Xiaoke Zhou,,,,,,dal426939,xiaoke zhou,Introductory Biology Laboratory
 BIOL,6111,014,,,,,,,,,,,,,,,,,,,Tian Hong,,,,,,txh240018,,Graduate Research Presentation
-NATS,4100,051,,,,,,,,,,,,,,,,,,,,,,,,,,,Professional Development in the Natural Sciences and Mathematics
+NATS,4100,051,,,,,,,,,,,,,,,,,,,Paul Krawietz,,,,,,pxk210042,paul krawietz,Professional Development in the Natural Sciences and Mathematics
 BIOL,3455,307,,,,,,,,,,,,,,,,,,,Ramesh Padmanabhan,,,,,,rxp104120,ramesh padmanabhan,Human Anatomy and Physiology with Lab I
 PHYS,2126,111,,,,,,,,,,,,,,,,,,,Paul Macalevey,Lamya Saleh,,,,,paulmac,paul macalevey,Physics Laboratory II
 MATH,2413,314,,,,,,,,,,,,,,,,,,,,,,,,,,,Differential Calculus  - Problem Section 0 Credit Hours
@@ -1353,7 +1353,7 @@ PHYS,1102,602,,,,,,,,,,,,,,,,,,,Lamya Saleh,Paul Macalevey,,,,,lxs190019,lamya s
 MATH,2312,701,,,,,,,,,,,,,,,,,,,Irina Martynova,,,,,,ixm140930,irina martynova,Precalculus
 PHYS,2125,119,,,,,,,,,,,,,,,,,,,Roger Kadala,Amena Khan,,,,,rxk220001,roger kadala,Physics Laboratory I
 CHEM,1112,141,,,,,,,,,,,,,,,,,,,,,,,,,,,General Chemistry Laboratory II
-NATS,5100,051,,,,,,,,,,,,,,,,,,,,,,,,,,,Professional Development in the Natural Sciences and Mathematics
+NATS,5100,051,,,,,,,,,,,,,,,,,,,Paul Krawietz,,,,,,pxk210042,paul krawietz,Professional Development in the Natural Sciences and Mathematics
 BIOL,6111,009,,,,,,,,,,,,,,,,,,,Alonso Morcos Gonzalez,,,,,,afg150230,,Graduate Research Presentation
 BIOL,2281,803,,,,,,,,,,,,,,,,,,,Kellee Murayama-Sin,,,,,,dal870554,kellee murayama sin,Introductory Biology Laboratory
 NATS,1143,004,,,,,,,,,,,,,,,,,,,Denise Gregory,,,,,,dxg200019,denise gregory,UTeach STEP 2
@@ -1720,7 +1720,7 @@ BIMS,4379,305,,,,,,,,,,,,,,,,,,,Li Liu,,,,,,lliu,,Advanced Research in Biomedica
 CHEM,3461,002,,,,,,,,,,,,,,,,,,,Sheel Dodani,Sandhya Gavva,,,,,scd023000,sheel dodani,Biochemistry I
 MATH,3310,002,,,,,,,,,,,,,,,,,,,Malgorzata Dabkowska,,,,,,mxd066000,malgorzata dabkowska,Theoretical Concepts of Calculus
 CHEM,5370,001,,,,,,,,,,,,,,,,,,,Mario Wriedt,,,,,,mxw230016,,Carbon Capture and Sequestration
-BIMS,5371,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Biomedical Case Studies in Artificial Intelligence
+BIMS,5371,001,,,,,,,,,,,,,,,,,,,Peng Jiang,,,,,,dal492721,peng jiang,Biomedical Case Studies in Artificial Intelligence
 PHYS,5313,001,,,,,,,,,,,,,,,,,,,Fan Zhang,,,,,,fxz140930,fan zhang,Statistical Physics
 BIOL,4461,001,,,,,,,,,,,,,,,,,,,Duane Winkler,,,,,,ddw130330,duane winkler,Biophysical Chemistry
 BIMS,3306,001,,,,,,,,,,,,,,,,,,,Amy Jo Gomez,,,,,,amh240001,amy macbey gomez,Parasitology
@@ -1732,7 +1732,7 @@ GEOS,5300,003,,,,,,,,,,,,,,,,,,,Yujie Zheng,,,,,,yxz230020,yujie zheng,Special T
 BIMS,4389,001,,,,,,,,,,,,,,,,,,,Nikki Delk,,,,,,nad140230,nikki delk,Cancer Therapy  From Bench to Bedside  - Xlist W/ Bims/biol6389
 MATH,6312,001,,,,,,,,,,,,,,,,,,,Theodosios Douvropoulos,,,,,,dal326158,,Combinatorics and Graph Theory
 PHYS,5320,001,,,,,,,,,,,,,,,,,,,Qingyu Zhu,,,,,,qxz230002,qingyu zhu,Electromagnetism I
-BIOL,5371,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Biomedical Case Studies in Artificial Intelligence
+BIOL,5371,001,,,,,,,,,,,,,,,,,,,Peng Jiang,,,,,,dal492721,peng jiang,Biomedical Case Studies in Artificial Intelligence
 GEOS,3470,001,,,,,,,,,,,,,,,,,,,Steven Pirouz,,,,,,mxp180004,mortaza pirouz,Structural Geology
 GEOS,1303,501,,,,,,,,,,,,,,,,,,,Nicholas Mueller,,,,,,njm043000,,Physical Geology
 ACTS,4301,001,,,,,,,,,,,,,,,,,,,Neha Makhijani,,,,,,nxm165130,neha makhijani,Long Term Actuarial Mathematics I
@@ -1918,7 +1918,7 @@ BUAN,3301,013,,,,,,,,,,,,,,,,,,,Sarat Varanasi,,,,,,dal805388,sarat varanasi,AI 
 BUAN,6392,001,,,,,,,,,,,,,,,,,,,Jose Alvarez,,,,,,jaa010600,,Causal Analytics and A B Testing
 BUAN,3301,006,,,,,,,,,,,,,,,,,,,,,,,,,none,,AI in Business
 BUAN,4351,002,,,,,,,,,,,,,,,,,,,Thiru Pandian,,,,,,txp190010,thiru pandian,Foundations of Business Intelligence
-BUAN,6341,501,,,,,,,,,,,,,,,,,,,,,,,,,none,,Applied Machine Learning
+BUAN,6341,501,,,,,,,,,,,,,,,,,,,Md Mujibur Rahman Chowdhury,,,,,,mxc153030,md mujibur rahman chowdhury,Applied Machine Learning
 BUAN,6359,0w1,,,,,,,,,,,,,,,,,,,Aysegul Toptal,,,,,,axt083100,aysegul toptal,Advanced Statistics for Data Science
 BUAN,6346,001,,,,,,,,,,,,,,,,,,,Gasan Elkhodari,,,,,,gxe051000,gasan elkhodari,Big Data
 BUAN,4381,001,,,,,,,,,,,,,,,,,,,Zhaokun Xue,,,,,,zxx210010,,Object Oriented Programming with Python
@@ -1947,7 +1947,7 @@ BUAN,4337,002,,,,,,,,,,,,,,,,,,,Nanda Kumar,,,,,,nkumar,nanda kumar,Marketing An
 BUAN,6340,001,,,,,,,,,,,,,,,,,,,Rabih Neouchi,,,,,,rxn200012,rabih neouchi,Programming for Data Science
 BUAN,6390,501,,,,,,,,,,,,,,,,,,,Mandar Samant,,,,,,mss190002,,Analytics Practicum
 BUAN,6335,001,,,,,,,,,,,,,,,,,,,Mandar Samant,,,,,,mss190002,,Organizing for Business Analytics Platforms
-BUAN,6347,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Advanced Big Data Analytics
+BUAN,6347,001,,,,,,,,,,,,,,,,,,,Waseem Shadid,,,,,,wgs230000,waseem shadid,Advanced Big Data Analytics
 BUAN,6324,0w1,,,,,,,,,,,,,,,,,,,Syam Menon,,,,,,sxm021300,syam menon,Business Analytics With SAS
 BUAN,6341,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Applied Machine Learning
 BUAN,4351,001,,,,,,,,,,,,,,,,,,,Timothy Stephens,,,,,,tgs170130,timothy stephens,Foundations of Business Intelligence
@@ -2001,7 +2001,7 @@ REAL,4321,501,,,,,,,,,,,,,,,,,,,Blake Hedgecock,,,,,,bxh132030,blake hedgecock,R
 REAL,4332,001,,,,,,,,,,,,,,,,,,,Ricardo Vicente,,,,,,dal277736,,Commercial Property Risk Management and Insurance
 REAL,6321,0w2,,,,,,,,,,,,,,,,,,,Julie Lynch,,,,,,jxl180030,julie lynch,Introduction to Real Estate
 REAL,3365,501,,,,,,,,,,,,,,,,,,,Daniel Zale,,,,,,dxz230002,daniel zale,Real Estate Finance and Principles
-REAL,4328,501,,,,,,,,,,,,,,,,,,,,,,,,,,,Real Estate Valuation
+REAL,4328,501,,,,,,,,,,,,,,,,,,,James Harbur,,,,,,jwh035000,james harbur,Real Estate Valuation
 REAL,3305,001,,,,,,,,,,,,,,,,,,,Michael Ogden,,,,,,dal286480,,Real Estate Principles
 THEA,1310,003,,,,,,,,,,,,,,,,,,,Damian Enyaosah,,,,,,dpe190000,,Understanding Theatre
 THEA,3324,001,,,,,,,,,,,,,,,,,,,Alex Lorrain-Hill,,,,,,axl055000,alex lorrain hill,Technical Theatre 2
@@ -2189,28 +2189,28 @@ ED,3342,501,,,,,,,,,,,,,,,,,,,Meredith Friedman,,,,,,mxk116530,meredith friedman
 TE,7001,091,,,,,,,,,,,,,,,,,,,Jung Lee,,,,,,jls032000,jung lee,Seminar
 TE,7001,001,,,,,,,,,,,,,,,,,,,Jung Lee,,,,,,jls032000,jung lee,Seminar
 BPS,6310,0w1,,,,,,,,,,,,,,,,,,,Jun Xia,,,,,,jxx132030,jun xia,Strategic Management
-BPS,4395,006,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
+BPS,4395,006,,,,,,,,,,,,,,,,,,,Senthilnatha Velayudham,,,,,,sxv230155,senthilnatha velayudham,Capstone Senior Project - Business
 BPS,4305,501,,,,,,,,,,,,,,,,,,,Nicole West,,,,,,nxw230005,nicole west,Strategic Management
-BPS,4395,009,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
-BPS,4395,007,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
-BPS,4395,502,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
-BPS,4395,010,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
-BPS,4395,501,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
+BPS,4395,009,,,,,,,,,,,,,,,,,,,Kimia Penton,,,,,,kpenton,kimia penton,Capstone Senior Project - Business
+BPS,4395,007,,,,,,,,,,,,,,,,,,,Parag Lalsare,,,,,,dal000791,parag lalsare,Capstone Senior Project - Business
+BPS,4395,502,,,,,,,,,,,,,,,,,,,Aaron Galloway,,,,,,axg200068,aaron galloway,Capstone Senior Project - Business
+BPS,4395,010,,,,,,,,,,,,,,,,,,,Steven Soares,,,,,,dal756385,steven soares,Capstone Senior Project - Business
+BPS,4395,501,,,,,,,,,,,,,,,,,,,Matthew Ramsay,,,,,,dal787807,matthew ramsay,Capstone Senior Project - Business
 BPS,6360,501,,,,,,,,,,,,,,,,,,,Jeffrey Hicks,,,,,,jnh061000,jeffrey hicks,Management and Organizational Consulting  Theory and Practice
 BPS,4395,005,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
-BPS,4395,002,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
+BPS,4395,002,,,,,,,,,,,,,,,,,,,Jon Segelhorst,,,,,,jps210007,jon segelhorst,Capstone Senior Project - Business
 BPS,4305,002,,,,,,,,,,,,,,,,,,,Nicole West,,,,,,nxw230005,nicole west,Strategic Management
-BPS,4395,003,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
-BPS,4395,008,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
-BPS,4395,004,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
+BPS,4395,003,,,,,,,,,,,,,,,,,,,Uma Kymal,,,,,,dal384275,uma kymal,Capstone Senior Project - Business
+BPS,4395,008,,,,,,,,,,,,,,,,,,,Adrian Terry,,,,,,dal280919,adrian terry,Capstone Senior Project - Business
+BPS,4395,004,,,,,,,,,,,,,,,,,,,Arun Kumar,,,,,,dal340664,arun kumar,Capstone Senior Project - Business
 BPS,6310,501,,,,,,,,,,,,,,,,,,,Gregory Dess,,,,,,ggd021000,gregory dess,Strategic Management
 BPS,4305,001,,,,,,,,,,,,,,,,,,,Nicole West,,,,,,nxw230005,nicole west,Strategic Management
-BPS,4395,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Business
+BPS,4395,001,,,,,,,,,,,,,,,,,,,Siva Kadiresan,,,,,,dal894773,siva kadiresan,Capstone Senior Project - Business
 EPPS,3350,001,,,,,,,,,,,,,,,,,,,James Harrington,,,,,,jxh134630,james harrington,AI Ethics
 EPPS,3352,001,,,,,,,,,,,,,,,,,,,Mae Hutchison,,,,,,mah230002,mae hutchison,Geospatial Intelligence Concepts and Applications
 EPPS,2302,002,,,,,,,,,,,,,,,,,,,,,,,,,none,,Methods of Quantitative Analysis in the Social and Policy Sciences
 EPPS,6334,0w1,,,,,,,,,,,,,,,,,,,Ryun Jung Lee,,,,,,dal537439,ryun jung lee,Urban Planning
-EPPS,2301,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Research Design in the Social and Policy Sciences
+EPPS,2301,001,,,,,,,,,,,,,,,,,,,Solbee Kim,,,,,,dal460230,solbee kim,Research Design in the Social and Policy Sciences
 EPPS,6354,001,,,,,,,,,,,,,,,,,,,Karl Ho,,,,,,kxh022100,karl ho,Information Management
 EPPS,3310,001,,,,,,,,,,,,,,,,,,,Leilani Dodgen,,,,,,dal780807,leilani dodgen,Community-Based Service Learning
 EPPS,7v81,001,,,,,,,,,,,,,,,,,,,Patrick Brandt,,,,,,pxb054000,patrick brandt,Special Topics in Social Science Research Methodology  - Replication in Policy Research
@@ -2221,13 +2221,13 @@ EPPS,2302,003,,,,,,,,,,,,,,,,,,,Timothy Bray,,,,,,tmb021000,timothy bray,Methods
 EPPS,4386,001,,,,,,,,,,,,,,,,,,,Erin Litzow,,,,,,exl240015,erin litzow,Climate Change and Sustainable Solutions
 EPPS,3111,001,,,,,,,,,,,,,,,,,,,Amy Kendall,,,,,,alk210000,amy kendall,Careers in the Social Sciences
 EPPS,6323,001,,,,,,,,,,,,,,,,,,,Karl Ho,,,,,,kxh022100,karl ho,Knowledge Mining
-EPPS,2301,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,Research Design in the Social and Policy Sciences
+EPPS,2301,0w1,,,,,,,,,,,,,,,,,,,Sean McCandless,,,,,,sxm230080,sean mccandless,Research Design in the Social and Policy Sciences
 EPPS,6338,0w1,,,,,,,,,,,,,,,,,,,,,,,,,,,Hazard and Disaster Management
-EPPS,2307,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Digital Earth
+EPPS,2307,001,,,,,,,,,,,,,,,,,,,Muhammad Rahman,,,,,,mtr018000,muhammad rahman,Digital Earth
 EPPS,6342,001,,,,,,,,,,,,,,,,,,,Natalia Lamberova,,,,,,nxl210021,,Research Design II
 EPPS,7316,001,,,,,,,,,,,,,,,,,,,Jie Lian,,,,,,dal004923,jie lian,Regression and Multivariate Analysis
 EPPS,6316,501,,,,,,,,,,,,,,,,,,,Andrew Krajewski,,,,,,axk210064,andrew krajewski,Applied Regression
-EPPS,2301,002,,,,,,,,,,,,,,,,,,,,,,,,,none,,Research Design in the Social and Policy Sciences
+EPPS,2301,002,,,,,,,,,,,,,,,,,,,Morgan Dodson,,,,,,dal904156,morgan dodson,Research Design in the Social and Policy Sciences
 EPPS,2302,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Methods of Quantitative Analysis in the Social and Policy Sciences
 EPPS,6334,001,,,,,,,,,,,,,,,,,,,Ryun Jung Lee,,,,,,dal537439,ryun jung lee,Urban Planning
 BMEN,6373,001,,,,,,,,,,,,,,,,,,,Fang Bian,,,,,,fxb180003,,Physiology and Immunology for Engineers
@@ -2298,9 +2298,9 @@ BMEN,4389,001,,,,,,,,,,,,,,,,,,,Todd Polk,Bogdan Antohe,,,,,twp017000,todd polk,
 BMEN,3399,0w1,,,,,,,,,,,,,,,,,,,Gu Eon Kang,,,,,,gxk210018,,Introductory Biomechanics
 ATCM,3395,001,,,,,,,,,,,,,,,,,,,Ahmad Khoshniat,,,,,,axk220012,,Topics in Media Arts and Design  - Film & Animation Inquiry
 ATCM,6326,001,,,,,,,,,,,,,,,,,,,Dean Terry,,,,,,dxt023000,,Sound Art
-ATCM,2350,002,,,,,,,,,,,,,,,,,,,,,,,,,,,Time-Based Media
+ATCM,2350,002,,,,,,,,,,,,,,,,,,,Gia Kirk,,,,,,ghk170001,gia kirk,Time-Based Media
 ATCM,2335,502,,,,,,,,,,,,,,,,,,,Kenneth Starzer,,,,,,kws042000,ken starzer,Internet Studio I
-ATCM,2350,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Time-Based Media
+ATCM,2350,001,,,,,,,,,,,,,,,,,,,Alan Yu,,,,,,yxy180033,alan yu,Time-Based Media
 ATCM,3337,001,,,,,,,,,,,,,,,,,,,Isi Barreiro,,,,,,ijg190000,isi gonzalez,Interaction Design I
 ATCM,3301,001,,,,,,,,,,,,,,,,,,,Audra Heaslip,,,,,,axh027000,audra heaslip,Writing for Media Arts and Design
 ATCM,2340,0s1,,,,,,,,,,,,,,,,,,,John Gooch,,,,,,jcg053000,john gooch,Visual Communication  - Germany
@@ -2377,7 +2377,7 @@ ATCM,2302,501,,,,,,,,,,,,,,,,,,,,,,,,,,,Design I
 ATCM,6321,001,,,,,,,,,,,,,,,,,,,Andrew Scott,,,,,,afs140330,andrew scott,Digital Fabrication
 ATCM,6395,001,,,,,,,,,,,,,,,,,,,Anne Balsamo,,,,,,axb161831,anne balsamo,Special Topics in Arts  Technology  and Emerging Communication  - Digital Cultural Heritage
 ATCM,3372,001,,,,,,,,,,,,,,,,,,,Harold Fitzgerald,,,,,,hxf170830,hal fitzgerald,Sound Design for Games
-ATCM,2350,501,,,,,,,,,,,,,,,,,,,,,,,,,,,Time-Based Media
+ATCM,2350,501,,,,,,,,,,,,,,,,,,,Kristen Duong,,,,,,txd240004,kristen duong,Time-Based Media
 ATCM,6327,501,,,,,,,,,,,,,,,,,,,Roger Malina,,,,,,rxm116130,,Experimental Publishing
 ATCM,2321,002,,,,,,,,,,,,,,,,,,,,,,,,,,,Reading Media Critically
 ATCM,6377,001,,,,,,,,,,,,,,,,,,,Diana Rojas Ponce,,,,,,dsr240003,,Art as Social Practice
@@ -2402,7 +2402,7 @@ ENTP,6310,501,,,,,,,,,,,,,,,,,,,Gregory Dess,,,,,,ggd021000,gregory dess,Strateg
 ENTP,6377,001,,,,,,,,,,,,,,,,,,,Bryan Chambers,,,,,,bdc160330,,Venture Capital Seed Fund
 ENTP,6355,501,,,,,,,,,,,,,,,,,,,James Harbur,,,,,,jwh035000,,Financial Modeling for Valuation
 ENTP,6375,501,,,,,,,,,,,,,,,,,,,Rajiv Shah,,,,,,rxs079000,rajiv shah,Technology Strategies and New Product Development
-ENTP,4v00,501,,,,,,,,,,,,,,,,,,,,,,,,,,,Special Topics in Entrepreneurship  - Innov & Entrepren Scholars
+ENTP,4v00,501,,,,,,,,,,,,,,,,,,,Tahir Hussain,,,,,,dal203954,tahir hussain,Special Topics in Entrepreneurship  - Innov & Entrepren Scholars
 ENTP,3301,0w2,,,,,,,,,,,,,,,,,,,Madison Pedigo,,,,,,mfp013000,madison pedigo,Innovation and Entrepreneurship
 ENTP,6360,001,,,,,,,,,,,,,,,,,,,Robert Wright,,,,,,rgw091000,robert wright,Startup Launch I
 ENTP,6310,0w1,,,,,,,,,,,,,,,,,,,Jun Xia,,,,,,jxx132030,jun xia,Strategic Management
@@ -2414,7 +2414,7 @@ ENTP,4340,501,,,,,,,,,,,,,,,,,,,Robert Wright,Mary Fickel,,,,,rgw091000,robert w
 ENTP,3301,001,,,,,,,,,,,,,,,,,,,Qingqing Chen,,,,,,qxc230004,qingqing chen,Innovation and Entrepreneurship
 ENTP,6378,001,,,,,,,,,,,,,,,,,,,Haemin Park,,,,,,hxp174230,haemin park,Scaling New Ventures
 ENTP,4335,0w2,,,,,,,,,,,,,,,,,,,Alexander Edsel,,,,,,ade012000,alexander edsel,Digital and Internet Marketing
-ENTP,4311,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Entrepreneurial Strategy and Business Models
+ENTP,4311,001,,,,,,,,,,,,,,,,,,,Kimberly Wright,,,,,,kes054000,kimberly wright,Entrepreneurial Strategy and Business Models
 ENTP,6361,001,,,,,,,,,,,,,,,,,,,Jackie Kimzey,,,,,,jxk092000,jackie kimzey,Startup Launch II
 ENTP,6370,0w1,,,,,,,,,,,,,,,,,,,Jackie Kimzey,,,,,,jxk092000,jackie kimzey,Innovation and Entrepreneurship
 ENTP,4335,001,,,,,,,,,,,,,,,,,,,Wesley Durow,,,,,,wxd240005,wesley durrow,Digital and Internet Marketing
@@ -2554,7 +2554,7 @@ MIS,6356,5w1,,,,,,,,,,,,,,,,,,,Zixuan Meng,,,,,,zxm200005,zixuan meng,Business A
 ITSS,3320,001,,,,,,,,,,,,,,,,,,,John Trevino,,,,,,jxt230028,,Operating Systems and Networking
 FIN,4300,002,,,,,,,,,,,,,,,,,,,Vikram Nanda,,,,,,vkn150030,vikram nanda,Investment Management
 MKT,4337,001,,,,,,,,,,,,,,,,,,,Nanda Kumar,,,,,,nkumar,nanda kumar,Marketing Analytics
-ITSS,4357,501,,,,,,,,,,,,,,,,,,,,,,,,,none,,Digital Forensics and Incident Management
+ITSS,4357,501,,,,,,,,,,,,,,,,,,,Samuel Brandt,,,,,,dal951072,samuel brandt,Digital Forensics and Incident Management
 IMS,4350,001,,,,,,,,,,,,,,,,,,,Hubert Zydorek,,,,,,hxz120930,hubert zydorek,Global Market Entry Strategies
 OPRE,4310,501,,,,,,,,,,,,,,,,,,,Kannan Ramanathan,,,,,,kxr087000,kannan ramanathan,Lean and Six Sigma Processes
 CYBR,4360,502,,,,,,,,,,,,,,,,,,,Satish More,,,,,,spm240001,satish more,Network and Information Security
@@ -2597,7 +2597,7 @@ FIN,3320,005,,,,,,,,,,,,,,,,,,,Steven Xiao,,,,,,sxx150930,steven xiao,Business F
 OBHR,4342,001,,,,,,,,,,,,,,,,,,,Rhonda Green,,,,,,rxg180032,rhonda green,People Relations
 OPRE,3360,008,,,,,,,,,,,,,,,,,,,Anyan Qi,,,,,,axq140430,anyan qi,Managerial Methods in Decision Making Under Uncertainty
 BA,1320,503,,,,,,,,,,,,,,,,,,,Timothy Reazor,,,,,,tjr160430,,Business in a Global World
-CYBR,4357,501,,,,,,,,,,,,,,,,,,,,,,,,,none,,Digital Forensics and Incident Management
+CYBR,4357,501,,,,,,,,,,,,,,,,,,,Samuel Brandt,,,,,,dal951072,samuel brandt,Digital Forensics and Incident Management
 MKT,3300,014,,,,,,,,,,,,,,,,,,,Sanjay Jain,,,,,,sxj164830,sanjay jain,Principles of Marketing
 FIN,3320,002,,,,,,,,,,,,,,,,,,,Pingle Wang,,,,,,pxw200007,pingle wang,Business Finance
 OPRE,4340,001,,,,,,,,,,,,,,,,,,,Bin Hu,,,,,,bxh180009,bin hu,Purchasing and Sourcing Management
@@ -2678,7 +2678,7 @@ BA,1105,552,,,,,,,,,,,,,,,,,,,,,,,,,,,Professional Development
 FIN,3358,501,,,,,,,,,,,,,,,,,,,James Harbur,,,,,,jwh035000,,Real Estate Markets and Investments
 BA,1105,551,,,,,,,,,,,,,,,,,,,,,,,,,,,Professional Development
 OPRE,4330,001,,,,,,,,,,,,,,,,,,,Chonghuan Wang,,,,,,dal343393,,Global Logistics and Inventory Management
-ACCT,4336,501,,,,,,,,,,,,,,,,,,,,,,,,,none,,Financial Statement Analysis
+ACCT,4336,501,,,,,,,,,,,,,,,,,,,Harrison Benedict,,,,,,dal093752,harrison benedict,Financial Statement Analysis
 OPRE,6304,001,,,,,,,,,,,,,,,,,,,Ahmet Simsek,,,,,,axs158032,ahmet simsek,Analytics for Innovation in Demand and Supply Management
 BA,1105,051,,,,,,,,,,,,,,,,,,,Jason Cirilo,,,,,,jmc180002,jason cirilo,Professional Development
 ITSS,4v95,001,,,,,,,,,,,,,,,,,,,Geeta Menon,,,,,,dal806842,geeta menon,Seminar Series in Information Systems  - Harnessing AI for A Sust Futur
@@ -2725,7 +2725,7 @@ MKT,4395,001,,,,,,,,,,,,,,,,,,,Wesley Durow,,,,,,wxd240005,wesley durrow,Capston
 CYBR,4354,001,,,,,,,,,,,,,,,,,,,Renita Murimi,,,,,,dal699595,renita murimi,Cybersecurity Risk Management
 ITSS,4340,001,,,,,,,,,,,,,,,,,,,Luell Thompson,,,,,,lot013000,luell thompson,Enterprise Resource Planning
 ITSS,4360,501,,,,,,,,,,,,,,,,,,,Nambi Thirumalai,,,,,,ndt180001,nambi thirumalai,Network and Information Security
-MKT,6339,501,,,,,,,,,,,,,,,,,,,,,,,,,,,Capstone Marketing Decision Making
+MKT,6339,501,,,,,,,,,,,,,,,,,,,Upender Subramanian,,,,,,uxs092000,upender subramanian,Capstone Marketing Decision Making
 MKT,6337,002,,,,,,,,,,,,,,,,,,,Shervin Tehrani,,,,,,sst180003,shervin tehrani,Predictive Analytics for Data Science
 OPRE,6398,501,,,,,,,,,,,,,,,,,,,Rasoul Ramezani,,,,,,rxr145930,rasoul ramezani,Prescriptive Analytics
 ITSS,4355,001,,,,,,,,,,,,,,,,,,,Naser Islam,,,,,,nxi110630,naser islam,Data Visualization
@@ -2753,11 +2753,11 @@ CYBR,4360,001,,,,,,,,,,,,,,,,,,,Rostislav Ginevich,,,,,,rxg172930,rostislav gine
 CYBR,3370,002,,,,,,,,,,,,,,,,,,,Jennifer Allen,,,,,,dal329734,,Principles of Risk Management and Insurance
 BA,1105,058,,,,,,,,,,,,,,,,,,,,,,,,,,,Professional Development
 BA,1105,092,,,,,,,,,,,,,,,,,,,Jason Cirilo,,,,,,jmc180002,jason cirilo,Professional Development
-ITSS,4395,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Information Systems
+ITSS,4395,001,,,,,,,,,,,,,,,,,,,Robert Stogsdill,,,,,,rws180002,robert stogsdill,Capstone Senior Project - Information Systems
 OPRE,3360,002,,,,,,,,,,,,,,,,,,,Aysegul Toptal,,,,,,axt083100,aysegul toptal,Managerial Methods in Decision Making Under Uncertainty
 CYBR,4362,001,,,,,,,,,,,,,,,,,,,Renita Murimi,,,,,,dal699595,renita murimi,Cybersecurity Governance
 OPRE,7351,001,,,,,,,,,,,,,,,,,,,Suresh Sethi,,,,,,sethi,,Seminar in Operations Management
-ITSS,4395,002,,,,,,,,,,,,,,,,,,,,,,,,,none,,Capstone Senior Project - Information Systems
+ITSS,4395,002,,,,,,,,,,,,,,,,,,,Gerald Mecca,,,,,,dal506405,gerald mecca,Capstone Senior Project - Information Systems
 BA,1105,052,,,,,,,,,,,,,,,,,,,,,,,,,none,,Professional Development
 IMS,3310,011,,,,,,,,,,,,,,,,,,,Xiaowen Tan,,,,,,xxt210006,,International Business
 ITSS,3300,503,,,,,,,,,,,,,,,,,,,Atanas Hansen,,,,,,ayt061000,atanas hansen,Information Technology for Business
@@ -2842,7 +2842,7 @@ ITSS,4352,001,,,,,,,,,,,,,,,,,,,Vatsal Maru,,,,,,vkm220000,vatsal maru,Introduct
 FIN,3365,501,,,,,,,,,,,,,,,,,,,Daniel Zale,,,,,,dxz230002,daniel zale,Real Estate Finance and Principles
 BA,1320,001,,,,,,,,,,,,,,,,,,,Moran Blueshtein,,,,,,mxb135230,moran blueshtein,Business in a Global World
 MIS,7420,001,,,,,,,,,,,,,,,,,,,Syam Menon,Sumit Sarkar,,,,,sxm021300,syam menon,Seminar in Management Information Systems
-MIS,6349,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Digital Consulting Project
+MIS,6349,001,,,,,,,,,,,,,,,,,,,Florence Lowe,,,,,,fxl210009,florence lowe,Digital Consulting Project
 FIN,3320,004,,,,,,,,,,,,,,,,,,,Christopher Reilly,,,,,,cxr220013,christopher reilly,Business Finance
 OBHR,4352,002,,,,,,,,,,,,,,,,,,,Linda Swindling,,,,,,dal431729,linda swindling,Negotiation and Dispute Resolution
 OBHR,4395,001,,,,,,,,,,,,,,,,,,,Dale Albrecht,,,,,,dja180003,dale albrecht,Capstone Senior Project - Human Resource Management
@@ -2885,7 +2885,7 @@ OPRE,3360,501,,,,,,,,,,,,,,,,,,,Ahmet Simsek,,,,,,axs158032,ahmet simsek,Manager
 OPRE,4350,001,,,,,,,,,,,,,,,,,,,Awanti Sethi,,,,,,asethi,awanti sethi,Spreadsheet Modeling and Analytics with AI
 ITSS,3311,004,,,,,,,,,,,,,,,,,,,Rabih Neouchi,,,,,,rxn200012,rabih neouchi,Introduction to Programming
 ITSS,4370,501,,,,,,,,,,,,,,,,,,,Masudal Khan,,,,,,mhk190001,masudal khan,Information Technology Infrastructure
-FIN,4328,501,,,,,,,,,,,,,,,,,,,,,,,,,,,Real Estate Valuation
+FIN,4328,501,,,,,,,,,,,,,,,,,,,James Harbur,,,,,,jwh035000,james harbur,Real Estate Valuation
 BA,1105,057,,,,,,,,,,,,,,,,,,,,,,,,,,,Professional Development
 MECO,6350,001,,,,,,,,,,,,,,,,,,,Kyle Hyndman,,,,,,tdp062000,kyle hyndman,Game Theory
 MIS,6399,001,,,,,,,,,,,,,,,,,,,Ashim Bose,,,,,,axb230208,ashim bose,AI in Business
@@ -2922,7 +2922,7 @@ BCOM,3300,501,,,,,,,,,,,,,,,,,,,,,,,,,,,Business Communication
 OPRE,6366,501,,,,,,,,,,,,,,,,,,,Sonia Leach,,,,,,sel120030,sonia leach,Global Supply Chain Management
 ITSS,4362,501,,,,,,,,,,,,,,,,,,,Taimur Khan,,,,,,txk123530,taimur khan,Cybersecurity Governance
 FIN,6316,501,,,,,,,,,,,,,,,,,,,Richard Davis,,,,,,rld170030,richard davis,Private Equity Finance
-MIS,6341,501,,,,,,,,,,,,,,,,,,,,,,,,,none,,Applied Machine Learning
+MIS,6341,501,,,,,,,,,,,,,,,,,,,Md Mujibur Rahman Chowdhury,,,,,,mxc153030,md mujibur rahman chowdhury,Applied Machine Learning
 ACCT,3331,501,,,,,,,,,,,,,,,,,,,Junyoung Jeong,,,,,,dal524126,,Intermediate Financial Accounting I
 OPRE,4391,001,,,,,,,,,,,,,,,,,,,Monica Brussolo,,,,,,meb049000,monica brussolo,Social Impact and Sustainable Community Engagement
 OPRE,3310,501,,,,,,,,,,,,,,,,,,,,,,,,,none,,Supply Chain and Operations Management
@@ -2944,7 +2944,7 @@ OPRE,3310,003,,,,,,,,,,,,,,,,,,,Sarmann Kennedyd,,,,,,sik220001,sarmann kennedyd
 MAS,6102,552,,,,,,,,,,,,,,,,,,,Keith Herl,,,,,,kah130330,,Professional Development
 ACCT,6356,5w1,,,,,,,,,,,,,,,,,,,Sandy Frost,,,,,,sms151730,sandy frost,Tax Research
 BA,1104,001,,,,,,,,,,,,,,,,,,,Kyndle Iannuzzi,,,,,,kkc200003,kyndle iannuzzi,First-Year Seminar in Management
-OPRE,6343,501,,,,,,,,,,,,,,,,,,,,,,,,,none,,Applied Machine Learning
+OPRE,6343,501,,,,,,,,,,,,,,,,,,,Md Mujibur Rahman Chowdhury,,,,,,mxc153030,md mujibur rahman chowdhury,Applied Machine Learning
 FIN,3390,001,,,,,,,,,,,,,,,,,,,Dupinderjeet Kaur,,,,,,dxk110730,dupinderjeet kaur,Introduction to Financial Modeling
 ACCT,4334,501,,,,,,,,,,,,,,,,,,,Christopher Hes,,,,,,cah041000,christopher hess,Auditing
 OPRE,3360,007,,,,,,,,,,,,,,,,,,,Mingliu Chen,,,,,,mxc230032,mingliu chen,Managerial Methods in Decision Making Under Uncertainty
@@ -3048,7 +3048,7 @@ MKT,3330,003,,,,,,,,,,,,,,,,,,,Semiramis Amirpour,,,,,,sxa130731,semiramis amirp
 ACCT,3332,001,,,,,,,,,,,,,,,,,,,Tiffany Bortz,,,,,,tabortz,tiffany bortz,Intermediate Financial Accounting II
 OBHR,3330,502,,,,,,,,,,,,,,,,,,,,,,,,,,,Human Resource Management in Business
 BCOM,4300,501,,,,,,,,,,,,,,,,,,,Alexander Olshansky,,,,,,axo037000,,Advanced Professional Communication
-ENGY,3302,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Managing Power and Renewable Energy Assets  Sustainability
+ENGY,3302,001,,,,,,,,,,,,,,,,,,,Kevin Frank,,,,,,kcf150330,kevin frank,Managing Power and Renewable Energy Assets  Sustainability
 BCOM,4300,003,,,,,,,,,,,,,,,,,,,Julie Stewart,,,,,,jxs210043,julie stewart,Advanced Professional Communication
 IMS,3310,002,,,,,,,,,,,,,,,,,,,Habte Woldu,,,,,,wolduh,habte woldu,International Business
 MKT,3300,501,,,,,,,,,,,,,,,,,,,Nanda Kumar,,,,,,nkumar,nanda kumar,Principles of Marketing
@@ -3501,8 +3501,8 @@ PA,3391,0w1,,,,,,,,,,,,,,,,,,,Galen Dickey,,,,,,gld190001,galen dickey laprocido
 PA,4336,001,,,,,,,,,,,,,,,,,,,Hannah Lebovitz,,,,,,,hannah lebovitz,Civic Engagement and Participation
 PA,6382,501,,,,,,,,,,,,,,,,,,,Allison Russell,,,,,,axr210032,allison russell,Nonprofit Management
 PA,3381,001,,,,,,,,,,,,,,,,,,,Brenda Gambol Gavigan,,,,,,bxg210008,brenda gambol,Field Research Methods
-PA,6319,0w1,,,,,,,,,,,,,,,,,,,,,,,,,,,Topics in Public Affairs  - Strategic Public Communication
-PA,4357,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Measuring Social Impact
+PA,6319,0w1,,,,,,,,,,,,,,,,,,,Lauren Loyless,,,,,,lxl190018,lauren loyless,Topics in Public Affairs  - Strategic Public Communication
+PA,4357,001,,,,,,,,,,,,,,,,,,,Sah-Jay Stevens,,,,,,sxs240068,sah jay stevens,Measuring Social Impact
 PA,4385,0w1,,,,,,,,,,,,,,,,,,,Dorothy Kalanzi,,,,,,dal115445,,Global Health and Society
 PA,4385,001,,,,,,,,,,,,,,,,,,,Yingyi Lin,,,,,,dal626499,,Global Health and Society
 PA,3314,0w1,,,,,,,,,,,,,,,,,,,John McCaskill,,,,,,jrm094020,john mccaskill,Financial Management
@@ -3643,7 +3643,7 @@ ARTS,4305,0w1,,,,,,,,,,,,,,,,,,,Tara Lyon,,,,,,tll190000,,The Art of Graphic Des
 ARTS,3374,001,,,,,,,,,,,,,,,,,,,Stephanie Durant,,,,,,ddm043000,,Documentary Photography
 ARTS,3364,501,,,,,,,,,,,,,,,,,,,Thomas Williams,,,,,,tew210002,,Silkscreen Printmaking
 ARTS,2316,001,,,,,,,,,,,,,,,,,,,Trey Egan,,,,,,tte150130,trey egan,Painting Foundations
-ARTS,2318,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Mobile Photography
+ARTS,2318,001,,,,,,,,,,,,,,,,,,,Fatemeh Baigmoradi,,,,,,fxb220000,fatemeh baigmoradi,Mobile Photography
 ARTS,2380,001,,,,,,,,,,,,,,,,,,,Trey Egan,,,,,,tte150130,trey egan,Visual Design Foundations
 ARTS,1316,501,,,,,,,,,,,,,,,,,,,Inki Min,,,,,,iam140230,inki min,Drawing Foundations
 ARTS,2315,001,,,,,,,,,,,,,,,,,,,Kristen Cochran,,,,,,knc103020,kristen cochran,Topics in Visual Art  - Life Support
@@ -3715,7 +3715,7 @@ SOC,4372,001,,,,,,,,,,,,,,,,,,,Jeannine Rios,,,,,,dal690687,,Health and Illness
 SOC,3393,0s1,,,,,,,,,,,,,,,,,,,Carol Lanham,,,,,,ccl054000,carol lanham,Public Health in Socio-Historical Perspective  - France
 SOC,4396,0s2,,,,,,,,,,,,,,,,,,,David Lary,,,,,,djl101000,david lary,"Selected Topics in Sociology  - Air, Environment & Health"
 SOC,6315,0w1,,,,,,,,,,,,,,,,,,,James Harrington,,,,,,jxh134630,james harrington,Evaluating Program and Organizational Performance
-SOC,4327,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Measuring Social Impact
+SOC,4327,001,,,,,,,,,,,,,,,,,,,Sah-Jay Stevens,,,,,,sxs240068,sah jay stevens,Measuring Social Impact
 SOC,4384,0w1,,,,,,,,,,,,,,,,,,,Jeannine Rios,,,,,,dal690687,,Social Epidemiology
 SOC,3303,001,,,,,,,,,,,,,,,,,,,Carol Lanham,,,,,,ccl054000,carol lanham,Classical Social Theory
 SOC,4306,001,,,,,,,,,,,,,,,,,,,Sheryl Skaggs,,,,,,slskaggs,sheryl skaggs,Advanced Sociological Research
@@ -3741,9 +3741,9 @@ SOC,4385,001,,,,,,,,,,,,,,,,,,,Yingyi Lin,,,,,,dal626499,,Global Health and Soci
 GEOG,3357,001,,,,,,,,,,,,,,,,,,,Michael Tiefelsdorf,,,,,,mrt052000,michael tiefelsdorf,Spatial Dimensions of Health and Disease
 GEOG,2309,001,,,,,,,,,,,,,,,,,,,May Yuan,,,,,,mxy141230,,Principles of Geospatial Information Sciences
 GEOG,4338,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Hazard and Disaster Management
-GEOG,2302,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,The Global Environment
-GEOG,2302,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,The Global Environment
-GEOG,2303,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,World Regional Geography
+GEOG,2302,0w1,,,,,,,,,,,,,,,,,,,Nicholas Aboagye,,,,,,nxa230079,nicholas aboagye,The Global Environment
+GEOG,2302,001,,,,,,,,,,,,,,,,,,,Mahbubur Rahman,,,,,,mxr230075,mahbubur rahman,The Global Environment
+GEOG,2303,0w1,,,,,,,,,,,,,,,,,,,M Shahriar Sonet,,,,,,mxs240007,m shahriar sonet,World Regional Geography
 MECO,6312,0w1,,,,,,,,,,,,,,,,,,,Moran Blueshtein,,,,,,mxb135230,moran blueshtein,Statistical Data Science for Business Decisions
 MECO,6303,0w1,,,,,,,,,,,,,,,,,,,Peter Lewin,,,,,,plewin,peter lewin,Business Economics
 MECO,6352,0w1,,,,,,,,,,,,,,,,,,,Junfeng Wu,,,,,,jxw175430,junfeng wu,Negotiation and Dispute Resolution
@@ -3935,18 +3935,18 @@ PPOL,4329,001,,,,,,,,,,,,,,,,,,,Memduh Tura,,,,,,mxt115230,,Cybersecurity Law an
 PPOL,4314,0w1,,,,,,,,,,,,,,,,,,,Denise Boots,,,,,,dpb062000,denise boots,Family Violence and Public Policy
 PPOL,4325,001,,,,,,,,,,,,,,,,,,,Pengfei Zhang,,,,,,pxz220003,pengfei zhang,Digital Economics and the Law
 PPOL,4302,001,,,,,,,,,,,,,,,,,,,Marcelo Leal,,,,,,mxl240026,marcelo leal,Data and Policy
-ENVR,2302,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,The Global Environment
+ENVR,2302,0w1,,,,,,,,,,,,,,,,,,,Nicholas Aboagye,,,,,,nxa230079,nicholas aboagye,The Global Environment
 ENVR,4386,001,,,,,,,,,,,,,,,,,,,Erin Litzow,,,,,,exl240015,erin litzow,Climate Change and Sustainable Solutions
-ENVR,2302,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,The Global Environment
+ENVR,2302,001,,,,,,,,,,,,,,,,,,,Mahbubur Rahman,,,,,,mxr230075,mahbubur rahman,The Global Environment
 ENVR,4338,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Hazard and Disaster Management
-NATS,5v10,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Internship in the Natural Sciences and Mathematics
+NATS,5v10,001,,,,,,,,,,,,,,,,,,,Paul Krawietz,,,,,,pxk210042,paul krawietz,Internship in the Natural Sciences and Mathematics
 NATS,4694,001,,,,,,,,,,,,,,,,,,,Floyd Dorsey,James McConnell,,,,,fzd110020,floyd dorsey,UTeach Apprentice Teaching  7-12 Science and Mathematics
-NATS,4v10,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Internship in the Natural Sciences and Mathematics
+NATS,4v10,001,,,,,,,,,,,,,,,,,,,Paul Krawietz,,,,,,pxk210042,paul krawietz,Internship in the Natural Sciences and Mathematics
 NATS,4696,001,,,,,,,,,,,,,,,,,,,James McConnell,Floyd Dorsey,,,,,jsm019600,james mcconnell,UTeach Apprentice Teaching  4-8 Science and Mathematics
 MUSI,3328,001,,,,,,,,,,,,,,,,,,,Katrina Rushing,,,,,,kxr220042,katrina rushing,Advanced Theory and Keyboard Skills
 KORE,2311,001,,,,,,,,,,,,,,,,,,,Julia Kim,,,,,,dal184849,julia kim,Intermediate Korean I
 KORE,1312,001,,,,,,,,,,,,,,,,,,,Hyejeong Jeong,,,,,,hxj210002,hyejeong jeong,Beginning Korean II
-MUSI,3322,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Music in Historical Context  - Guitar Heroes Through the Ages
+MUSI,3322,001,,,,,,,,,,,,,,,,,,,Sungmin Shin,,,,,,dal703027,sungmin shin,Music in Historical Context  - Guitar Heroes Through the Ages
 MUSI,2318,101,,,,,,,,,,,,,,,,,,,Artem Arutyunyan,,,,,,axa210132,artem arutyunyan,Piano II
 KORE,1311,001,,,,,,,,,,,,,,,,,,,Hyejeong Jeong,,,,,,hxj210002,hyejeong jeong,Beginning Korean I
 MUSI,2315,501,,,,,,,,,,,,,,,,,,,Vanessa Corder,,,,,,vxc220036,vanessa corder,Guitar I
@@ -3960,7 +3960,7 @@ MUSI,2315,002,,,,,,,,,,,,,,,,,,,James Wilder,,,,,,jew042000,james wilder,Guitar 
 ARAB,3351,001,,,,,,,,,,,,,,,,,,,Zafar Anjum,,,,,,zxa110730,zafar anjum,Introduction to Islamic Culture
 MUSI,2328,002,,,,,,,,,,,,,,,,,,,Katrina Rushing,,,,,,kxr220042,katrina rushing,Music Theory I
 MUSI,2317,003,,,,,,,,,,,,,,,,,,,,,,,,,,,Piano I
-MUSI,3122,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Brass Ensemble I
+MUSI,3122,001,,,,,,,,,,,,,,,,,,,Glenn Lambert,,,,,,dal137515,glenn lambert,Brass Ensemble I
 FILM,2332,005,,,,,,,,,,,,,,,,,,,,,,,,,,,Understanding Film
 FILM,2332,001,,,,,,,,,,,,,,,,,,,,,,,,,,,Understanding Film
 FILM,1303,006,,,,,,,,,,,,,,,,,,,Mazyar Mahan,,,,,,mxm200090,mazyar mahan,Transnational Film and Video
@@ -4030,11 +4030,11 @@ FILM,2332,0w3,,,,,,,,,,,,,,,,,,,,,,,,,,,Understanding Film
 FILM,1303,0w4,,,,,,,,,,,,,,,,,,,,,,,,,,,Transnational Film and Video
 FILM,1303,0w1,,,,,,,,,,,,,,,,,,,Angelica Martinez Ochoa,,,,,,amm180028,,Transnational Film and Video
 FILM,2332,0w4,,,,,,,,,,,,,,,,,,,,,,,,,,,Understanding Film
-CRIM,3319,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,Comparative Justice Systems
+CRIM,3319,0w1,,,,,,,,,,,,,,,,,,,Meeghan Gross,,,,,,mag230017,meeghan gross,Comparative Justice Systems
 ECON,3310,001,,,,,,,,,,,,,,,,,,,Anne Burton,,,,,,axb210050,anne burton,Intermediate Microeconomic Theory
-CRIM,3310,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Youth Crime and Justice
+CRIM,3310,001,,,,,,,,,,,,,,,,,,,Jaebom Lee,,,,,,jxl230009,jaebom lee,Youth Crime and Justice
 PSCI,3190,001,,,,,,,,,,,,,,,,,,,Heather White,,,,,,hcw032000,heather white,Law School Admissions 101
-CRIM,3303,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Advanced Criminal Justice
+CRIM,3303,001,,,,,,,,,,,,,,,,,,,Insang Lee,,,,,,ixl240000,insang lee,Advanced Criminal Justice
 PSCI,4302,001,,,,,,,,,,,,,,,,,,,Marcelo Leal,,,,,,mxl240026,marcelo leal,Data and Policy
 CRIM,2306,501,,,,,,,,,,,,,,,,,,,Clifford Duke,,,,,,cxd230042,,Criminal Law
 CRIM,6332,0w1,,,,,,,,,,,,,,,,,,,Alexander Michels,,,,,,dal384425,,GIS Applications in Criminology
@@ -4059,22 +4059,22 @@ ECON,2301,502,,,,,,,,,,,,,,,,,,,Tong Jin,,,,,,txj230001,,Principles of Macroecon
 ECON,3330,001,,,,,,,,,,,,,,,,,,,Luba Ketsler,,,,,,lxk010300,luba ketsler,Economics of Health
 PSCI,4325,001,,,,,,,,,,,,,,,,,,,Pengfei Zhang,,,,,,pxz220003,pengfei zhang,Digital Economics and the Law
 ECON,2302,501,,,,,,,,,,,,,,,,,,,Hao Mou,,,,,,hxm220038,,Principles of Microeconomics
-CRIM,1307,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Introduction to Crime and Criminology
+CRIM,1307,001,,,,,,,,,,,,,,,,,,,Sijie Huang,,,,,,dal165051,sijie huang,Introduction to Crime and Criminology
 ECON,2302,502,,,,,,,,,,,,,,,,,,,Maryam Ahmadi,,,,,,mxa143930,maryam ahmadi,Principles of Microeconomics
 CRIM,4396,0h1,,,,,,,,,,,,,,,,,,,Lynne Vieraitis,,,,,,lmv071000,lynne vieraitis,Selected Topics in Criminology  - Inside-out Prison Exchange
-CRIM,3301,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,Theories of Justice
+CRIM,3301,0w1,,,,,,,,,,,,,,,,,,,Eustace Chidozie,,,,,,exc230041,eustace chidozie,Theories of Justice
 ECON,2302,005,,,,,,,,,,,,,,,,,,,,,,,,,none,,Principles of Microeconomics
 PSCI,6328,501,,,,,,,,,,,,,,,,,,,Marcelo Leal,,,,,,mxl240026,marcelo leal,Capstone in Cyber Security and Policy
 PSCI,3333,001,,,,,,,,,,,,,,,,,,,Katie Sanchez,,,,,,kxw200020,katie widner,Political Behavior
-CRIM,2316,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Corrections
+CRIM,2316,001,,,,,,,,,,,,,,,,,,,Hailey Olszewski,,,,,,hxo230001,hailey olszewski,Corrections
 PSCI,4v67,hn1,,,,,,,,,,,,,,,,,,,Joanne Joiner,,,,,,jxj220036,joanne joiner,Moot Court  - CV Honors
 ECON,3315,001,,,,,,,,,,,,,,,,,,,Jonathan Kaufman,,,,,,jak170000,,Sports Economics
 ECON,4302,001,,,,,,,,,,,,,,,,,,,Seth Giertz,,,,,,sxg154831,seth giertz,Urban and Regional Economics
 ECON,3310,501,,,,,,,,,,,,,,,,,,,Dong Li,,,,,,dxl145430,dong li,Intermediate Microeconomic Theory
 ECON,4382,001,,,,,,,,,,,,,,,,,,,Camilo Granados,,,,,,cxg220001,,International Finance
 CRIM,3325,0w1,,,,,,,,,,,,,,,,,,,Jessica Garcia,,,,,,dal544577,,Victimology
-CRIM,4315,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Race  Ethnicity  and Justice
-CRIM,3300,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,Crime and Civil Liberties
+CRIM,4315,001,,,,,,,,,,,,,,,,,,,Marvin Mcchriston,,,,,,mxm230053,marvin mcchriston,Race  Ethnicity  and Justice
+CRIM,3300,0w1,,,,,,,,,,,,,,,,,,,Anthony Papageorgiou,,,,,,ajp220004,anthony papageorgiou,Crime and Civil Liberties
 PSCI,4398,hn1,,,,,,,,,,,,,,,,,,,Joshua Montgomery,,,,,,jpm130430,joshua montgomery,Texas Legislative Fellowship  - CV Honors
 PSCI,4396,0s1,,,,,,,,,,,,,,,,,,,Thomas Gray,,,,,,txg171430,thomas gray,Selected Topics in Government and Politics  - Comparative Civil Rights Law
 ECON,2302,003,,,,,,,,,,,,,,,,,,,Maryam Ahmadi,,,,,,mxa143930,maryam ahmadi,Principles of Microeconomics
@@ -4095,13 +4095,13 @@ PSCI,4398,hn2,,,,,,,,,,,,,,,,,,,Joshua Montgomery,,,,,,jpm130430,joshua montgome
 ECON,6309,001,,,,,,,,,,,,,,,,,,,Donggyu Sul,,,,,,dxs093000,donggyu sul,Econometrics I
 CRIM,3311,501,,,,,,,,,,,,,,,,,,,Danny Barton,,,,,,dal090186,,American Crime  Truths  Half-Truths  and Lies
 ECON,4320,001,,,,,,,,,,,,,,,,,,,Seth Giertz,,,,,,sxg154831,seth giertz,Public Sector Economics
-CRIM,2317,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,Criminal Prosecution and Court Process
-CRIM,4311,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,Crime and Justice Policy
+CRIM,2317,0w1,,,,,,,,,,,,,,,,,,,Adam Perry,,,,,,axp200048,adam perry,Criminal Prosecution and Court Process
+CRIM,4311,0w1,,,,,,,,,,,,,,,,,,,Minyeong Yoon,,,,,,mxy230003,minyeong yoon,Crime and Justice Policy
 PSCI,4326,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Political Parties and Interest Groups
-CRIM,3307,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Immigration and Crime
-CRIM,1307,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,Introduction to Crime and Criminology
+CRIM,3307,001,,,,,,,,,,,,,,,,,,,Gurmessa Jiru,,,,,,gbj240000,gurmessa jiru,Immigration and Crime
+CRIM,1307,0w1,,,,,,,,,,,,,,,,,,,Sage Hart,,,,,,dal509989,sage hart,Introduction to Crime and Criminology
 ECON,2302,004,,,,,,,,,,,,,,,,,,,Maryam Ahmadi,,,,,,mxa143930,maryam ahmadi,Principles of Microeconomics
-PSCI,3328,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,International Relations
+PSCI,3328,001,,,,,,,,,,,,,,,,,,,Kelvin Chun Man Chan,,,,,,cxc220008,kelvin chun man chan,International Relations
 ECON,3311,001,,,,,,,,,,,,,,,,,,,Irina Panovska,,,,,,ixp190001,irina panovska,Intermediate Macroeconomic Theory
 CRIM,3312,001,,,,,,,,,,,,,,,,,,,,,,,,,none,,Drugs and Crime
 PSCI,4v66,501,,,,,,,,,,,,,,,,,,,Tony Seagroves,,,,,,tas064000,tony seagroves,Mock Trial
@@ -4177,7 +4177,7 @@ MUSI,1306,0w1,,,,,,,,,,,,,,,,,,,Jason Bennett,,,,,,jxb230049,,Understanding Musi
 MUSI,1306,0w2,,,,,,,,,,,,,,,,,,,Rodger Bennett,,,,,,rxb180025,rodger bennett,Understanding Music
 GEOS,6381,0w1,,,,,,,,,,,,,,,,,,,Yongwan Chun,,,,,,yxc070300,,Geographic Information Systems Fundamentals
 GEOS,6384,0w1,,,,,,,,,,,,,,,,,,,Fang Qiu,,,,,,ffqiu,fang qiu,Advanced Geographic Information Systems
-GEOS,2302,0w1,,,,,,,,,,,,,,,,,,,,,,,,,none,,The Global Environment
+GEOS,2302,0w1,,,,,,,,,,,,,,,,,,,Nicholas Aboagye,,,,,,nxa230079,nicholas aboagye,The Global Environment
 GEOS,1303,0w1,,,,,,,,,,,,,,,,,,,Ignacio Pujana,,,,,,pujana,ignacio pujana,Physical Geology
 GEOS,1303,0w2,,,,,,,,,,,,,,,,,,,Siloa Willis,,,,,,sbw140030,,Physical Geology
 GEOS,2310,0w1,,,,,,,,,,,,,,,,,,,Katharine Sink,,,,,,kos180000,,Environmental Geosciences
