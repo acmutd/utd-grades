@@ -54,6 +54,24 @@ beforeAll(async () => {
   index = buildSuggestionIndex(db);
 });
 
+/** How many professors next semester's file has for a course. Its schedule changes until the semester starts. */
+async function countScheduled(code: string) {
+  const { season, year } = db.upcomingSemester!;
+  const name = `${year % 100}${{ Spring: "s", Summer: "u", Fall: "f" }[season]}`;
+  const file = new URL(`../../../raw_data/enhanced_grades_enhanced_grades_${name}.csv`, import.meta.url);
+  const [header, ...rows] = (await readFile(file, "utf8")).split("\n").map((line) => line.split(","));
+  const id = header!.indexOf("instructor_id");
+  const own = rows.filter(([subject, number]) => `${subject} ${number}` === code);
+  return new Set(own.map((row) => row[id]).filter(Boolean)).size;
+}
+
+/** A big course with someone who's new to it, but has taught others. */
+function findNewcomer() {
+  const find = (code: string) => groupProfessors(db, resolve(code, "course").sections).find((g) => g.elsewhere);
+  const code = db.getBiggestCourses(60).map((c) => `${c.subject} ${c.catalogNumber}`).find(find)!;
+  return { code, newcomer: find(code)! };
+}
+
 function resolve<K extends string>(search: string, kind: K, who?: string) {
   const resolution = resolveSearch(db, search, who);
   if (resolution.kind !== kind) throw new Error(`${search}: expected ${kind}, got ${resolution.kind}`);
@@ -211,9 +229,9 @@ describe("core classes", () => {
 describe("stats", () => {
   // Worked out separately from the raw CSVs, with classes listed under several subjects combined.
   test.each([
-    { code: "CS 3345", mean: 3.2, median: "B+", students: 9991, sections: 179, professors: 23, upcoming: 7 },
-    { code: "MATH 2413", mean: 2.33, median: "B-", students: 13400, sections: 324, professors: 36, upcoming: 5 },
-  ])("$code matches the raw data", (expected) => {
+    { code: "CS 3345", mean: 3.2, median: "B+", students: 9991, sections: 179, professors: 23 },
+    { code: "MATH 2413", mean: 2.33, median: "B-", students: 13400, sections: 324, professors: 36 },
+  ])("$code matches the raw data", async (expected) => {
     const groups = groupProfessors(db, resolve(expected.code, "course").sections);
     const sections = groups.flatMap((g) => g.sections);
     const stats = aggregate(sections);
@@ -222,7 +240,7 @@ describe("stats", () => {
     expect(stats.median).toBe(expected.median);
     expect(stats.students).toBe(expected.students);
     expect(groups.length).toBe(expected.professors);
-    expect(groups.filter((g) => g.upcoming).length).toBe(expected.upcoming);
+    expect(groups.filter((g) => g.upcoming).length).toBe(await countScheduled(expected.code));
   });
 
   test("one section matches the database's own stats", () => {
@@ -462,11 +480,12 @@ describe("rankGroups", () => {
   });
 
   test("professors who are new to a course go last, with their grades from elsewhere", () => {
-    const groups = sortRows(rank("CS 4349"), { search: "" }, true);
+    const { code, newcomer } = findNewcomer();
+    const groups = sortRows(rank(code), { search: "" }, true);
     const isNew = groups.map((g) => g.match === null);
     expect(isNew).toContain(true);
     expect(isNew).toEqual(isNew.toSorted((a, b) => Number(a) - Number(b)));
-    expect(groups.find((g) => g.title === "Dung Huynh")!.elsewhere!.mean).toBeGreaterThan(0);
+    expect(groups.find((g) => g.key === newcomer.key)!.elsewhere!.mean).toBeGreaterThan(0);
   });
 
   test("the best number is only marked as good if it beats the average", () => {
@@ -683,9 +702,7 @@ describe("link previews", () => {
     });
 
     test("say when someone's new", () => {
-      const findNew = (code: string) => groupProfessors(db, resolve(code, "course").sections).find((g) => g.elsewhere);
-      const code = db.getBiggestCourses(60).map((c) => `${c.subject} ${c.catalogNumber}`).find(findNew)!;
-      const isNew = findNew(code)!;
+      const { code, newcomer: isNew } = findNewcomer();
       const { description, picture } = open(`search=${code}&pick=${isNew.key}`);
       expect(description).toMatch(new RegExp(`^New to ${code}\\. Mean GPA .* in their other courses\\.$`));
       expect(picture).toMatchObject({ stats: isNew.elsewhere });
