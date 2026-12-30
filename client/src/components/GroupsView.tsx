@@ -33,7 +33,7 @@ import type { RMPInstructor, Semester } from "@utd-grades/db";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowLeftRight, X } from "lucide-react";
-import { Fragment, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { GroupHeader, GroupRow } from "./GroupRow";
 import { OverviewCard } from "./OverviewCard";
 import { ComparePanel, DetailPanel, PanelHeading } from "./Panels";
@@ -244,11 +244,6 @@ export function GroupsView(props: GroupsViewProps) {
   const { visible, start, pager } = usePager(shown, PER_PAGE, (g) => g.key, picked?.key);
   const allSections = useMemo(() => groups.flatMap((g) => g.sections), [groups]);
 
-  // Someone who's new may not have any grades to draw.
-  const drawn = sectionPanel?.stats ?? picked?.stats;
-  const detailHasGraph =
-    compared.length > 0 || (drawn?.graded ?? 0) > 0 || Boolean(!section && picked?.elsewhere);
-
   const overview = (
     <DetailPanel
       title={title}
@@ -257,10 +252,9 @@ export function GroupsView(props: GroupsViewProps) {
       sections={allSections}
       rating={rating}
       showStats={false}
-      controlsHidden={detailHasGraph}
     />
   );
-  // On wide screens, the title is right next to it.
+  // Next to the list, the title would only repeat what's right above it.
   const overviewSheet = (
     <DetailPanel
       title={title}
@@ -367,37 +361,15 @@ export function GroupsView(props: GroupsViewProps) {
       );
   }
 
-  // On wide screens, the list makes room for the details, which start below the course's graph.
-  const opened = wide && detail !== null;
-  const listRef = useRef<HTMLDivElement>(null);
-  const wasOpened = useRef(false);
-  useEffect(() => {
-    const before = wasOpened.current;
-    wasOpened.current = opened;
-    if (!opened || before) return;
-    // The router puts the page where it was first, after going back to it.
-    const frame = requestAnimationFrame(() => {
-      const top = listRef.current?.getBoundingClientRect().top ?? 0;
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (top > 0) scrollBy({ top, behavior: still ? "auto" : "smooth" });
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      wasOpened.current = before;
-    };
-  }, [opened]);
-
   const sort = sortValue(query, ranked);
   const hasRatings = groups.some((g) => g.rating?.quality_rating);
   const canRankBy = PRIORITIES.filter(({ key }) => hasRatings || (key !== "reviews" && key !== "easy"));
   const rankedBy = canRankBy.filter(({ key }) => priorities.has(key)).map(({ short }) => short);
 
   return (
-    // The padding of the graphs reaches a little past the edge of smaller windows, which would make the page scroll sideways.
-    <div className="mx-auto max-w-[1240px] animate-rise px-4 pt-4 pb-7 wide:overflow-x-clip wide:px-6 wide:py-10">
-      <div className="mb-3.5 wide:mb-10 wide:grid wide:grid-cols-2 wide:items-center wide:gap-10">
-        {/* With reviews below the graph, the middle would be too far down. */}
-        <div className={cn("min-w-0", rating && "wide:self-start wide:pt-28")}>
+    <div className="mx-auto max-w-[1240px] animate-rise px-4 pt-4 pb-7 wide:px-6 wide:py-10">
+      <div className="mb-3.5 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 wide:mb-9">
+        <div className="max-wide:w-full">
           <div className="flex items-start justify-between gap-5">
             <h1 className="text-[30px] leading-tight font-bold wide:text-[44px]">{title}</h1>
             <ShareButton />
@@ -426,12 +398,8 @@ export function GroupsView(props: GroupsViewProps) {
               </Link>
             </p>
           )}
-          {wide && (
-            <StatRow key={semester ?? ALL} items={statItems(stats)} className="mt-9 animate-[fade-in_400ms]" />
-          )}
         </div>
-        {/* Part of the page instead of a card. Its padding goes outside, so that it lines up with what's below it. */}
-        {wide && <div className="-mr-6 min-w-0 [--card:var(--bg)] min-[960px]:-mr-6.5">{overview}</div>}
+        {wide && <StatRow key={semester ?? ALL} items={statItems(stats)} className="animate-[fade-in_400ms]" />}
       </div>
       {!wide && stats.graded > 0 && (
         <div key={semester ?? ALL} className="mb-5 animate-[fade-in_400ms]">
@@ -439,13 +407,7 @@ export function GroupsView(props: GroupsViewProps) {
         </div>
       )}
 
-      <div
-        ref={listRef}
-        className={cn(
-          "grid items-start wide:border-t wide:border-line wide:pt-10 wide:transition-[grid-template-columns] wide:duration-500 wide:ease-smooth",
-          opened ? "wide:grid-cols-[1fr_1fr]" : "wide:grid-cols-[1fr_0fr]"
-        )}
-      >
+      <div className="grid items-start gap-7 wide:grid-cols-2 wide:gap-10">
         <section aria-label={`${noun}s`} className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
             <div className="flex items-center gap-3">
@@ -576,15 +538,9 @@ export function GroupsView(props: GroupsViewProps) {
         <motion.div
           ref={panelRef}
           // On phones, all of this opens in a sheet instead.
-          className={cn(
-            "sticky top-0 -mt-6.5 max-h-dvh min-w-0 overflow-x-hidden overflow-y-auto [--card:var(--bg)] [scrollbar-width:none] max-wide:hidden",
-            opened && "-mr-6 min-[960px]:-mr-6.5"
-          )}
+          className="sticky top-6 max-h-[calc(100dvh-3rem)] min-w-0 overflow-y-auto rounded-2xl [scrollbar-width:thin] max-wide:hidden"
         >
-          {opened && (
-            // As wide as it ends up, so that nothing in it moves while the list makes room.
-            <div className="w-[calc(min(100vw,1240px)/2)] animate-[fade-in_400ms_150ms_backwards] pl-4">{detail}</div>
-          )}
+          {wide && (detail || overview)}
         </motion.div>
       </div>
 
