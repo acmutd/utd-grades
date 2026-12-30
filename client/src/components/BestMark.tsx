@@ -15,7 +15,7 @@ export function BestMark({ mark, className, children }: BestMarkProps) {
     <Hint
       text={mark === "worse" ? "Best here, but worse than average." : null}
       className={cn(
-        "rounded-md tabular-nums",
+        "rounded-md tabular-nums transition-colors duration-300",
         mark && "px-1.5",
         mark === "better" && "bg-[#6bd40f] text-[#111]",
         mark === "worse" && "ring-1 ring-muted ring-inset",

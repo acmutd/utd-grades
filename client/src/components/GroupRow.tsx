@@ -193,7 +193,7 @@ export function GroupRow({
               {top && (
                 <Hint
                   text={reason}
-                  className="shrink-0 rounded-md bg-fg px-1.5 py-0.5 text-xs font-semibold text-bg"
+                  className="shrink-0 animate-[fade-in_300ms] rounded-md bg-fg px-1.5 py-0.5 text-xs font-semibold text-bg"
                 >
                   Top match
                 </Hint>

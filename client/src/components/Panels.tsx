@@ -13,11 +13,13 @@ import {
 import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ExternalLink, X } from "lucide-react";
+import { motion } from "motion/react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useChartType } from "./charts/chartType";
-import { CompareColumns } from "./charts/CompareColumns";
+import { ChartHeading } from "./charts/ChartHeading";
+import { COLUMNS_LABEL, CompareColumns } from "./charts/CompareColumns";
 import { GradeChart, useGradeChartOptions, type GradeChartOptions } from "./charts/GradeChart";
-import { GradeLines } from "./charts/GradeLines";
+import { chartLabel, GradeLines } from "./charts/GradeLines";
 import { CompareTable } from "./CompareTable";
 import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
@@ -328,12 +330,12 @@ export function ComparePanel({
     () => groups.map(({ key, title, stats }, color) => ({ key, title, stats, color })),
     [groups]
   );
+  const averageLine = useMemo(() => ({ label: averageLabel, stats: total }), [averageLabel, total]);
   const chart = {
     series,
-    average: { label: averageLabel, stats: total },
+    average: averageLine,
     options: chartOptions,
     broughtOut: [hovered, pressed].find((key) => groups.some((g) => g.key === key)) ?? null,
-    action: atChart,
   };
 
   return (
@@ -348,11 +350,15 @@ export function ComparePanel({
       onClose={onClose}
     >
       <Standouts facts={standouts} />
-      {type === "bars" ? (
-        <CompareColumns {...chart} onHover={setHovered} />
-      ) : (
-        <GradeLines {...chart} legend={false} height={270} />
-      )}
+      {/* These move along when there's more or less above them. */}
+      <motion.div layout="position">
+        <ChartHeading label={type === "bars" ? COLUMNS_LABEL : chartLabel(chartOptions)} action={atChart} />
+        {type === "bars" ? (
+          <CompareColumns {...chart} onHover={setHovered} />
+        ) : (
+          <GradeLines {...chart} legend={false} height={270} />
+        )}
+      </motion.div>
       <CompareTable
         groups={groups}
         order={are === "professors" ? "Best match first" : "Highest GPA first"}
@@ -398,7 +404,9 @@ function Standouts({ facts }: { facts: string[] }) {
       <h3 className="mb-1 text-sm text-muted">What stands out</h3>
       <ul className="list-disc space-y-1 pl-4.5 text-[15px] leading-snug marker:text-muted">
         {facts.map((fact) => (
-          <li key={fact}>{fact}</li>
+          <li key={fact} className="animate-[fade-in_400ms]">
+            {fact}
+          </li>
         ))}
       </ul>
     </section>

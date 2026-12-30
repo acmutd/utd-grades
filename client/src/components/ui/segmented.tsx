@@ -1,13 +1,12 @@
 import { cn } from "@/lib/cn";
 import { motion } from "motion/react";
 import { ToggleGroup } from "radix-ui";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
 
 interface SegmentedProps {
   value: string;
   onValueChange: (value: string) => void;
-  /** With an icon, the label only shows up on hover. */
-  options: { value: string; label: string; icon?: ReactNode }[];
+  options: { value: string; label: string }[];
   /** For settings of a chart, on top of a card. */
   small?: boolean;
   "aria-label": string;
@@ -36,16 +35,11 @@ export function Segmented({ value, onValueChange, options, small = false, ...pro
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
-          {...(option.icon && { "aria-label": option.label, title: option.label })}
           // Touch screens would leave it behind after a tap.
           onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(option.value)}
           className={cn(
             "relative rounded-full whitespace-nowrap transition-colors duration-200 data-[state=on]:font-semibold data-[state=on]:text-bg",
-            option.icon
-              ? "grid size-9.5 place-items-center" // As tall as the round buttons, with the space around it.
-              : small
-              ? "h-7.5 px-3"
-              : "h-10 px-1 max-wide:flex-auto max-wide:text-[15px] wide:px-4"
+            small ? "h-7.5 px-3" : "h-10 px-1 max-wide:flex-auto max-wide:text-[15px] wide:px-4"
           )}
         >
           {hovered === option.value && (
@@ -64,7 +58,7 @@ export function Segmented({ value, onValueChange, options, small = false, ...pro
               className={cn(PILL, "bg-fg")}
             />
           )}
-          <span className="relative">{option.icon ?? option.label}</span>
+          <span className="relative">{option.label}</span>
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>

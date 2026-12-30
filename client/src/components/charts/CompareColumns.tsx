@@ -3,7 +3,8 @@ import { fitGrades } from "@/lib/compare";
 import { gradeBars } from "@/lib/grades";
 import { formatPercent, type Stats } from "@/lib/stats";
 import { useWidth } from "@/lib/useWidth";
-import { useState, type PointerEvent, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { useState, type PointerEvent } from "react";
 import { ChartTooltip } from "./ChartTooltip";
 import type { GradeChartOptions } from "./GradeChart";
 import type { Series } from "./GradeLines";
@@ -17,13 +18,13 @@ interface CompareColumnsProps {
   /** The key of the one that stands out. */
   broughtOut: string | null;
   onHover: (key: string | null) => void;
-  /** Goes next to what the chart is about. */
-  action: ReactNode;
 }
 
-const LABEL = "% who got each grade";
+export const COLUMNS_LABEL = "% who got each grade";
 /** How wide a bar has to be for a number on it. */
 const FITS_NUMBER = 13;
+/** Bars make room when someone's added, and trade places when the order changes. */
+const SLIDE = "transition-[left,width,opacity]";
 const percent = (share: number) => `${(share * 100).toFixed(2)}%`;
 
 interface Pointed {
@@ -44,7 +45,6 @@ export function CompareColumns({
   options,
   broughtOut,
   onHover,
-  action,
 }: CompareColumnsProps) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [pointed, setPointed] = useState<Pointed | null>(null);
@@ -79,11 +79,7 @@ export function CompareColumns({
   const who = pointed && all[pointed.own];
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{LABEL}</p>
-        {action}
-      </div>
-      <figure aria-label={LABEL}>
+      <figure aria-label={COLUMNS_LABEL}>
         <div ref={ref} aria-hidden className="relative" onPointerLeave={leave}>
           {width > 0 && (
             <div
@@ -91,28 +87,29 @@ export function CompareColumns({
               style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))`, columnGap: gap }}
             >
               {usual.map(({ key, share: usually }, grade) => (
-                <div key={key}>
+                <motion.div key={key} layout="position">
                   <div
-                    className="relative flex border-b border-muted"
+                    className="relative border-b border-muted transition-[height] duration-300 ease-out"
                     style={{ height: highest[grade]! * scale + 20 }}
                   >
                     {all.map(({ key: own, color, bars }, i) => (
                       <span
                         key={own}
                         className={cn(
-                          "flex min-w-0 flex-1 flex-col justify-end transition-opacity duration-200",
+                          "absolute bottom-0 flex h-full flex-col justify-end duration-300 ease-out",
+                          SLIDE,
                           broughtOut !== null && broughtOut !== own && "opacity-25"
                         )}
-                        style={{ paddingInline: space / 2 }}
+                        style={{ left: slot * i, width: slot, paddingInline: space / 2 }}
                         onPointerEnter={(event) => point(event, i, grade)}
                       >
                         {slot >= FITS_NUMBER && (
-                          <span className="relative z-10 mx-auto bg-card text-[10px] leading-tight text-muted tabular-nums wide:text-[11px]">
+                          <span className="relative z-10 mx-auto animate-[fade-in_300ms_200ms_backwards] bg-card text-[10px] leading-tight text-muted tabular-nums wide:text-[11px]">
                             {Math.round(bars[grade]!.share * 100)}
                           </span>
                         )}
                         <i
-                          className="block rounded-t-[3px] transition-[height] duration-300 ease-out"
+                          className="block origin-bottom animate-[grow_500ms_var(--ease-smooth)] rounded-t-[3px] transition-[height,background-color] duration-300 ease-out"
                           style={{
                             height: bars[grade]!.share * scale,
                             background: colored ? seriesColor(color) : bars[grade]!.fill,
@@ -121,19 +118,21 @@ export function CompareColumns({
                       </span>
                     ))}
                     <i
-                      className="pointer-events-none absolute inset-x-0 border-t-2 border-dotted border-fg"
+                      className="pointer-events-none absolute inset-x-0 animate-[fade-in_300ms_250ms_backwards] border-t-2 border-dotted border-fg transition-[bottom] duration-300 ease-out"
                       style={{ bottom: usually * scale }}
                     />
                   </div>
                   {!colored && slot >= FITS_NUMBER && (
-                    <div className="flex pt-0.5 text-[10px] text-muted tabular-nums">
+                    <div className="relative mt-0.5 h-3.5 text-[10px] text-muted tabular-nums">
                       {all.map(({ key: own }, i) => (
                         <span
                           key={own}
                           className={cn(
-                            "min-w-0 flex-1 text-center",
+                            "absolute text-center duration-300 ease-out",
+                            SLIDE,
                             broughtOut === own && "font-bold text-fg"
                           )}
+                          style={{ left: slot * i, width: slot }}
                         >
                           {i + 1}
                         </span>
@@ -148,13 +147,13 @@ export function CompareColumns({
                   >
                     {key}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </div>
           )}
           {pointed && who && (
             <div
-              className="pointer-events-none absolute z-20"
+              className="pointer-events-none absolute z-20 animate-[fade-in_150ms]"
               // Over the bar, but never past the sides of the chart.
               style={{
                 left: percent(pointed.x),
@@ -174,7 +173,7 @@ export function CompareColumns({
         </div>
         <div className="sr-only">
           <table>
-            <caption>{LABEL}</caption>
+            <caption>{COLUMNS_LABEL}</caption>
             <thead>
               <tr>
                 <th>Grade</th>

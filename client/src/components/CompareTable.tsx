@@ -54,7 +54,7 @@ export function CompareTable({
     rated ? "grid-cols-[minmax(0,1fr)_repeat(3,46px)]" : "grid-cols-[minmax(0,1fr)_repeat(2,46px)]"
   );
   return (
-    <div className="mt-5">
+    <motion.div layout="position" className="mt-5">
       <p className="mb-2 text-sm text-muted">
         {order}
       </p>
@@ -181,7 +181,7 @@ export function CompareTable({
           );
         })}
       </ul>
-    </div>
+    </motion.div>
   );
 }
 

@@ -6,6 +6,7 @@ import { Bar, BarChart, LabelList, Rectangle, Tooltip, XAxis, YAxis, type BarSha
 import { OptionRow, Options, OptionSwitch } from "../ui/options";
 import { Segmented } from "../ui/segmented";
 import { ChartArea, DRAW } from "./ChartArea";
+import { ChartHeading } from "./ChartHeading";
 import { ChartTooltip } from "./ChartTooltip";
 import type { ChartType } from "./chartType";
 import { chartLabel, GradeLines } from "./GradeLines";
@@ -85,26 +86,14 @@ interface GradeChartProps extends GradeBarsProps {
 export function GradeChart({ type, title, action, ...props }: GradeChartProps) {
   const { stats, average, options, height } = props;
   const series = useMemo(() => [{ key: title, title, stats, color: 0 }], [title, stats]);
-  if (type === "lines") {
-    return (
-      <GradeLines
-        series={series}
-        average={average ?? null}
-        options={options}
-        action={action}
-        height={height}
-      />
-    );
-  }
   return (
     <>
-      {action && (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted">{chartLabel(options)}</p>
-          {action}
-        </div>
+      {(action || type === "lines") && <ChartHeading label={chartLabel(options)} action={action} />}
+      {type === "lines" ? (
+      <GradeLines series={series} average={average ?? null} options={options} height={height} />
+      ) : (
+        <GradeBars {...props} />
       )}
-      <GradeBars {...props} />
     </>
   );
 }
@@ -231,8 +220,10 @@ function BarWithAverage({ top, ...bar }: BarShapeProps & { top: number }) {
         <line
           x1={x}
           x2={x + width}
-          y1={y}
-          y2={y}
+          y1={0}
+          y2={0}
+          className="animate-[fade-in_300ms_250ms_backwards] transition-transform duration-500 ease-out"
+          style={{ transform: `translateY(${y}px)` }}
           stroke="var(--fg)"
           strokeWidth={2}
           strokeDasharray="2 3"

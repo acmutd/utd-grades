@@ -1,6 +1,6 @@
 import { gradeBars } from "@/lib/grades";
 import { formatCount, formatPercent, type Stats } from "@/lib/stats";
-import { memo, useMemo, type ReactNode } from "react";
+import { memo, useMemo } from "react";
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartArea, DRAW } from "./ChartArea";
 import type { GradeChartOptions } from "./GradeChart";
@@ -20,6 +20,10 @@ interface Point {
   average: number;
 }
 
+// The same function every time, or the chart would think there's something new to draw.
+const readers: ((point: Point) => number)[] = [];
+const readValue = (i: number) => (readers[i] ??= (point) => point.values[i]!);
+
 interface GradeLinesProps {
   series: Series[];
   /** What to compare them with. */
@@ -29,8 +33,6 @@ interface GradeLinesProps {
   broughtOut?: string | null;
   /** Whether to name the lines. Comparing has a table for that. */
   legend?: boolean;
-  /** Goes next to what the chart is about. */
-  action?: ReactNode;
   height: number;
 }
 
@@ -41,7 +43,6 @@ export const GradeLines = memo(function GradeLines({
   options,
   broughtOut = null,
   legend = true,
-  action,
   height,
 }: GradeLinesProps) {
   const { unit } = options;
@@ -65,12 +66,12 @@ export const GradeLines = memo(function GradeLines({
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{label}</p>
-        {action}
-      </div>
       <figure aria-label={label}>
-        <ChartArea style={{ height }}>
+        <ChartArea
+          style={{ height }}
+          // For when one is brought out.
+          className="[&_path]:transition-[stroke-opacity,stroke-width,fill-opacity] [&_path]:duration-200"
+        >
           <AreaChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis
@@ -127,7 +128,7 @@ export const GradeLines = memo(function GradeLines({
                 key={key}
                 type="monotone"
                 name={title}
-                dataKey={(point: Point) => point.values[i]}
+                dataKey={readValue(i)}
                 stroke={lineColor(key, color)}
                 strokeWidth={broughtOut === key ? 3.5 : 2}
                 strokeOpacity={broughtOut === key ? 1 : broughtOut !== null ? 0.15 : hasColors(series.length) ? 1 : 0.5}

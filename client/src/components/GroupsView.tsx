@@ -96,9 +96,14 @@ export function GroupsView(props: GroupsViewProps) {
   const navigate = useNavigate();
   const wide = useMediaQuery(WIDE_QUERY);
 
-  const compared = [...new Set(query.compare?.split(","))]
-    .map((key) => groups.find((g) => g.key === key && g.stats.graded > 0))
-    .filter((g) => g !== undefined);
+  // Kept between renders, or the charts would think there's something new to draw, and stop drawing.
+  const compared = useMemo(
+    () =>
+      [...new Set(query.compare?.split(","))]
+        .map((key) => groups.find((g) => g.key === key && g.stats.graded > 0))
+        .filter((g) => g !== undefined),
+    [query.compare, groups]
+  );
   // "none" is what closing the details leaves behind, so that a default pick stays closed.
   const pickKey = query.pick ?? defaultPick;
   const picked =
@@ -374,7 +379,9 @@ export function GroupsView(props: GroupsViewProps) {
             <ShareButton />
           </div>
           <p className="text-muted wide:text-lg">
-            {subtitle}
+            <span key={subtitle} className="animate-[fade-in_400ms]">
+              {subtitle}
+            </span>
             {/* Wide screens have it with the other stats. */}
             {!wide && stats.students > 0 && (
               <span className="whitespace-nowrap"> · {pluralize(stats.students, "student")}</span>
@@ -396,10 +403,10 @@ export function GroupsView(props: GroupsViewProps) {
             </p>
           )}
         </div>
-        {wide && <StatRow items={statItems(stats)} />}
+        {wide && <StatRow key={semester ?? ALL} items={statItems(stats)} className="animate-[fade-in_400ms]" />}
       </div>
       {!wide && stats.graded > 0 && (
-        <div className="mb-5">
+        <div key={semester ?? ALL} className="mb-5 animate-[fade-in_400ms]">
           <OverviewCard stats={stats} rating={rating} onOpen={() => setOverviewOpen(true)} />
         </div>
       )}
@@ -423,7 +430,9 @@ export function GroupsView(props: GroupsViewProps) {
                 />
               )}
               <p role="status" className="text-muted max-wide:hidden">
-                {pluralize(shown.length, noun)}
+                <span key={shown.length} className="animate-[fade-in_300ms]">
+                  {pluralize(shown.length, noun)}
+                </span>
               </p>
             </div>
             {!wide && shown.filter((g) => g.stats.graded > 0).length > 1 && (
@@ -454,7 +463,7 @@ export function GroupsView(props: GroupsViewProps) {
               options={sortOptions(hasRatings, ranked)}
             />
             {sort === "match" && (
-              <p className="min-w-0 text-muted">
+              <p className="min-w-0 animate-[fade-in_300ms] text-muted">
                 <span className="max-[374px]:hidden">by </span>
                 <Options
                   text={rankedBy.length > 0 ? new Intl.ListFormat("en-US").format(rankedBy) : "nothing yet"}
