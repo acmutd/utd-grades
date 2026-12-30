@@ -1,78 +1,71 @@
-import { cn } from "@/lib/cn";
-import { useSharedState } from "@/lib/usePreference";
-import { useState } from "react";
+import { ChartTooltip } from "./ChartTooltip";
 
 const COLORS = 8;
-/** The colors repeat with other dashes, so that no two lines look the same until there are 32. */
-const DASHES = ["0", "7 5", "2 5", "12 4 2 4"];
-
+/** With more than this, they'd be too hard to tell apart. */
+export const hasColors = (count: number) => count <= COLORS;
 export const seriesColor = (i: number) => `var(--series-${(i % COLORS) + 1})`;
-export const lineStyle = (i: number) => ({
-  stroke: seriesColor(i),
-  strokeDasharray: DASHES[Math.floor(i / COLORS) % DASHES.length]!,
-});
 
-interface Named {
-  key: string;
-  title: string;
-}
+/** Gray, since it's only there to compare with. */
+export const AVERAGE = {
+  stroke: "var(--field)",
+  strokeWidth: 2.5,
+  strokeDasharray: "3 6",
+  strokeLinecap: "round",
+} as const;
 
-/** Which one stands out: the one pointed at, or else the one that was pressed. */
-export function useBroughtOut(groups: Named[]) {
-  const [pressed, setPressed] = useSharedState("line");
-  const [hovered, setHovered] = useState<string | null>(null);
-  const broughtOut = [hovered, pressed].find((key) => groups.some((g) => g.key === key)) ?? null;
-  return { broughtOut, legend: { groups, pressed, onPress: setPressed, onHover: setHovered } };
-}
-
-type LegendProps = ReturnType<typeof useBroughtOut>["legend"];
-
-/** Everyone's name and color. Pressing or pointing at one brings it out. */
-export function Legend({ groups, pressed, onPress, onHover }: LegendProps) {
-  return (
-    <div role="group" aria-label="Bring one out" className="mt-3 mb-4 flex flex-wrap gap-1.5">
-      {groups.map(({ key, title }, i) => (
-        <button
-          key={key}
-          type="button"
-          aria-pressed={pressed === key}
-          onClick={() => onPress(pressed === key ? null : key)}
-          onPointerEnter={(event) => event.pointerType === "mouse" && onHover(key)}
-          onPointerLeave={() => onHover(null)}
-          className={cn(
-            "flex min-h-9 items-center gap-2 rounded-full border px-3 text-sm",
-            pressed === key ? "border-fg font-semibold" : "border-line hover:bg-raised"
-          )}
-        >
-          <Swatch i={i} />
-          {title}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function Swatch({ i }: { i: number }) {
+export function AverageSwatch() {
   return (
     <svg aria-hidden width="22" height="6" className="shrink-0">
-      <line
-        x1="1.5"
-        x2="20.5"
-        y1="3"
-        y2="3"
-        strokeWidth="3"
-        strokeLinecap="round"
-        {...lineStyle(i)}
-      />
+      <line x1="1.5" x2="20.5" y1="3" y2="3" {...AVERAGE} />
     </svg>
   );
 }
 
-/** How a line looks, depending on which one stands out. */
-export function lineProps(key: string, broughtOut: string | null) {
-  return {
-    strokeWidth: broughtOut === key ? 3.5 : 2,
-    strokeOpacity: broughtOut === null || broughtOut === key ? 1 : 0.15,
-    strokeLinecap: "round" as const,
-  };
+/** The square that ties a name to its bars or line. */
+export function Swatch({ color }: { color: number }) {
+  return (
+    <i
+      aria-hidden
+      className="size-3 shrink-0 rounded-[3px]"
+      style={{ background: seriesColor(color) }}
+    />
+  );
+}
+
+/** With more names than this, the tooltip would cover the chart. */
+const MOST_NAMES = 8;
+
+interface SeriesTooltipProps {
+  title: string;
+  rows: { title: string; color: number; value: number }[];
+  average: { label: string; value: number } | null;
+  format: (value: number) => string;
+}
+
+/** Everyone's number for one grade, from high to low. */
+export function SeriesTooltip({ title, rows, average, format }: SeriesTooltipProps) {
+  return (
+    <ChartTooltip title={title}>
+      {rows
+        .toSorted((a, b) => b.value - a.value)
+        .slice(0, MOST_NAMES)
+        .map(({ title, color, value }) => (
+          <span key={color} className="flex items-center gap-2">
+            {hasColors(rows.length) && <Swatch color={color} />}
+            {title}
+            <span className="ml-auto pl-3 tabular-nums">{format(value)}</span>
+          </span>
+        ))}
+      {average && (
+        <span className="flex items-center gap-2 opacity-75">
+          <AverageSwatch />
+          {average.label}
+          <span className="ml-auto pl-3 tabular-nums">{format(average.value)}</span>
+        </span>
+      )}
+      {rows.length > MOST_NAMES && (
+        <span className="opacity-75">and {rows.length - MOST_NAMES} more</span>
+      )}
+    </ChartTooltip>
+  );
 }

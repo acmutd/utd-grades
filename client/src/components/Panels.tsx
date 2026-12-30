@@ -1,6 +1,7 @@
-import { findStandouts } from "@/lib/compare";
+import { findStandouts, sortByBest } from "@/lib/compare";
+import { newestFirst, type Newest } from "@/lib/courses";
 import type { Best, RankedGroup } from "@/lib/rank";
-import { usePreference } from "@/lib/usePreference";
+import { usePreference, useSharedState } from "@/lib/usePreference";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
   aggregate,
@@ -12,11 +13,12 @@ import {
 import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ExternalLink, X } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useChartType } from "./charts/chartType";
+import { CompareColumns } from "./charts/CompareColumns";
 import { GradeChart, useGradeChartOptions, type GradeChartOptions } from "./charts/GradeChart";
 import { GradeLines } from "./charts/GradeLines";
-import { CompareBars } from "./CompareBars";
+import { CompareTable } from "./CompareTable";
 import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { IconButton } from "./ui/icon-button";
@@ -285,6 +287,8 @@ interface ComparePanelProps {
   average: Best;
   /** All that could be compared. */
   everyone: RankedGroup[];
+  /** Whoever teaches then goes first. */
+  newest: Newest | null;
   /** What each one is, like "professor". */
   noun: string;
   onRemove: (key: string) => void;
@@ -292,29 +296,45 @@ interface ComparePanelProps {
 }
 
 export function ComparePanel({
-  groups,
+  groups: picked,
   average,
   everyone,
+  newest,
   noun,
   onRemove,
   onClose,
 }: ComparePanelProps) {
+  const are = noun === "professor" ? "professors" : "courses";
+  const groups = useMemo(() => newestFirst(sortByBest(picked, are), newest), [picked, are, newest]);
   const { type, atTop, atChart } = useChartType();
   const [letters, setLetters] = usePreference("compareLetters", ["all", "whole"], "whole");
   const averageLabel = noun === "professor" ? "Course average" : "All their courses";
   // Courses don't have ratings, only professors do.
   const rating = groups.find((g) => g.rating?.quality_rating)?.rating;
-  const date = type === "bars" && rating && ratingDate(rating);
+  const date = rating && ratingDate(rating);
   const standouts = useMemo(
-    () => findStandouts(groups, everyone, noun === "professor" ? "professors" : "courses"),
-    [groups, everyone, noun]
+    () => findStandouts(groups, everyone, are),
+    [groups, everyone, are]
   );
 
   const total = useMemo(() => aggregate(everyone.flatMap((g) => g.sections)), [everyone]);
-  const lineOptions = useMemo(
+  const chartOptions = useMemo(
     (): GradeChartOptions => ({ whole: letters === "whole", unit: "share", running: false, others: false }),
     [letters]
   );
+  const [pressed, setPressed] = useSharedState("line");
+  const [hovered, setHovered] = useState<string | null>(null);
+  const series = useMemo(
+    () => groups.map(({ key, title, stats }, color) => ({ key, title, stats, color })),
+    [groups]
+  );
+  const chart = {
+    series,
+    average: { label: averageLabel, stats: total },
+    options: chartOptions,
+    broughtOut: [hovered, pressed].find((key) => groups.some((g) => g.key === key)) ?? null,
+    action: atChart,
+  };
 
   return (
     <Panel
@@ -327,27 +347,24 @@ export function ComparePanel({
       }
       onClose={onClose}
     >
+      <Standouts facts={standouts} />
       {type === "bars" ? (
-        <>
-          <Standouts facts={standouts} action={atChart} />
-          <CompareBars
-            groups={groups}
-            average={average}
-            everyone={everyone}
-            averageLabel={averageLabel}
-            whole={letters === "whole"}
-            onRemove={onRemove}
-          />
-        </>
+        <CompareColumns {...chart} onHover={setHovered} />
       ) : (
-        <GradeLines
-          series={groups}
-          average={{ label: averageLabel, stats: total }}
-          options={lineOptions}
-          action={atChart}
-          height={300}
-        />
+        <GradeLines {...chart} legend={false} height={270} />
       )}
+      <CompareTable
+        groups={groups}
+        order={are === "professors" ? "Best match first" : "Highest GPA first"}
+        average={average}
+        everyone={everyone}
+        newest={newest}
+        averageLabel={averageLabel}
+        pressed={pressed}
+        onPress={setPressed}
+        onHover={setHovered}
+        onRemove={onRemove}
+      />
       {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}
     </Panel>
   );
@@ -374,14 +391,11 @@ function LetterOptions({ value, onChange }: { value: Letters; onChange: (value: 
   );
 }
 
-function Standouts({ facts, action }: { facts: string[]; action: ReactNode }) {
-  if (facts.length === 0) return action && <div className="mb-3 flex justify-end">{action}</div>;
+function Standouts({ facts }: { facts: string[] }) {
+  if (facts.length === 0) return null;
   return (
-    <section className="mb-4">
-      <div className="mb-1 flex items-center justify-between gap-3">
-        <h3 className="text-sm text-muted">What stands out</h3>
-        {action}
-      </div>
+    <section className="mb-5">
+      <h3 className="mb-1 text-sm text-muted">What stands out</h3>
       <ul className="list-disc space-y-1 pl-4.5 text-[15px] leading-snug marker:text-muted">
         {facts.map((fact) => (
           <li key={fact}>{fact}</li>

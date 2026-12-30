@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
 import { CORE_AREAS, getCoreCourses } from "./core";
-import { describePlace, findStandouts } from "./compare";
-import { groupCourses, groupProfessors, groupsOf, pastSemesters, sharedCourses } from "./courses";
+import { describePlace, findStandouts, fitGrades, sortByBest } from "./compare";
+import { groupCourses, groupProfessors, groupsOf, newestFirst, newestHeading, newestSemester, pastSemesters, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";
@@ -517,6 +517,40 @@ describe("shared links", () => {
 });
 
 describe("comparing", () => {
+  test("puts whoever teaches in the newest semester first", () => {
+    const groups = groupProfessors(db, resolve("CS 1337", "course").sections);
+    const newest = newestSemester(groups, db.upcomingSemester)!;
+    expect(newest.upcoming).toBe(true);
+    const sorted = newestFirst(groups, newest);
+    const count = groups.filter((g) => g.upcoming).length;
+    expect(count).toBeGreaterThan(0);
+    expect(sorted.slice(0, count)).toEqual(groups.filter((g) => g.upcoming));
+    expect(sorted.slice(count)).toEqual(groups.filter((g) => !g.upcoming));
+    expect(sorted.map((g, i) => newestHeading(sorted, g, sorted[i - 1], newest)).filter(Boolean)).toEqual([
+      "Teaching Spring 2027",
+      "Everyone else",
+    ]);
+    // Without a schedule, it's the last semester with grades.
+    const past = newestSemester(groups, null)!;
+    expect(past).toEqual({ semester: { season: "Spring", year: 2026 }, upcoming: false });
+    expect(newestFirst(groups, past)[0]!.sections[0]!.semester).toEqual(past.semester);
+  });
+
+  test("the graph always has room for everyone", () => {
+    const perRow = (width: number, bars: number) => fitGrades(width, 5, bars).perRow;
+    expect([2, 6, 7, 8, 12, 13, 19, 30].map((bars) => perRow(524, bars))).toEqual([5, 5, 5, 3, 3, 2, 2, 1]);
+    // A phone
+    expect([2, 4, 6, 8, 12, 30].map((bars) => perRow(358, bars))).toEqual([5, 5, 3, 3, 2, 1]);
+  });
+
+  test("ranks everyone, best first", () => {
+    const groups = groupProfessors(db, resolve("CS 1337", "course").sections);
+    const ranked = rankGroups(groups, new Set<Priority>(["grades", "passing", "reviews"]), new Set()).filter((g) => g.stats.graded > 0);
+    const sorted = sortByBest(ranked, "professors");
+    expect(sorted).toHaveLength(ranked.length);
+    expect(sorted.map((g) => g.match)).toEqual(ranked.map((g) => g.match!).toSorted((a, b) => b - a));
+  });
+
   const ranked = (search: string) =>
     rankGroups(groupProfessors(db, resolve(search, "course").sections), new Set<Priority>(["grades"]), new Set());
   const named = (groups: ReturnType<typeof ranked>, ...names: string[]) =>

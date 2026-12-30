@@ -3,19 +3,16 @@ import { formatCount, formatPercent, type Stats } from "@/lib/stats";
 import { memo, useMemo, type ReactNode } from "react";
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartArea, DRAW } from "./ChartArea";
-import { ChartTooltip } from "./ChartTooltip";
 import type { GradeChartOptions } from "./GradeChart";
-import { Legend, lineProps, lineStyle, Swatch, useBroughtOut } from "./series";
+import { AVERAGE, AverageSwatch, hasColors, seriesColor, SeriesTooltip, Swatch } from "./series";
 
-/** Gray, since it's only there to compare with. */
-const AVERAGE = {
-  stroke: "var(--field)",
-  strokeWidth: 2.5,
-  strokeDasharray: "3 6",
-  strokeLinecap: "round",
-} as const;
-/** With more names than this, the tooltip would cover the chart. */
-const MOST_NAMES = 8;
+export interface Series {
+  key: string;
+  title: string;
+  stats: Stats;
+  /** Which of the chart's colors it has. */
+  color: number;
+}
 
 interface Point {
   key: string;
@@ -24,29 +21,37 @@ interface Point {
 }
 
 interface GradeLinesProps {
-  series: { key: string; title: string; stats: Stats }[];
+  series: Series[];
   /** What to compare them with. */
   average: { label: string; stats: Stats } | null;
   options: GradeChartOptions;
+  /** The key of the one that stands out. */
+  broughtOut?: string | null;
+  /** Whether to name the lines. Comparing has a table for that. */
+  legend?: boolean;
   /** Goes next to what the chart is about. */
   action?: ReactNode;
   height: number;
 }
 
-/** One curve for each, and one for the average. With several, pressing or pointing at a name brings out its curve. */
+/** One curve for each, and one for the average. */
 export const GradeLines = memo(function GradeLines({
   series,
   average,
   options,
+  broughtOut = null,
+  legend = true,
   action,
   height,
 }: GradeLinesProps) {
   const { unit } = options;
-  const { broughtOut, legend } = useBroughtOut(series);
   // Everyone together always has more students, which says nothing.
   const usual = unit === "share" ? average : null;
   const format = unit === "share" ? formatPercent : formatCount;
   const label = chartLabel(options);
+  // With too many for colors, only the one that's brought out has one.
+  const lineColor = (key: string, color: number) =>
+    hasColors(series.length) ? seriesColor(color) : broughtOut === key ? seriesColor(0) : "var(--muted)";
 
   const points = useMemo((): Point[] => {
     const all = series.map(({ stats }) => gradeBars(stats, options));
@@ -93,32 +98,15 @@ export const GradeLines = memo(function GradeLines({
               content={({ payload }) => {
                 const point = payload[0]?.payload as Point | undefined;
                 if (!point) return null;
-                const all = series
-                  .map((g, i) => ({ key: g.key, title: g.title, value: point.values[i]!, i }))
-                  .filter(({ key }) => broughtOut === null || broughtOut === key)
-                  .sort((a, b) => b.value - a.value);
                 return (
-                  <ChartTooltip title={point.key}>
-                    {all.slice(0, MOST_NAMES).map(({ title, value, i }) => (
-                      <span key={i} className="flex items-center gap-2">
-                        <Swatch i={i} />
-                        {title}
-                        <span className="ml-auto pl-3 tabular-nums">{format(value)}</span>
-                      </span>
-                    ))}
-                    {usual && (
-                      <span className="flex items-center gap-2 opacity-75">
-                        <AverageSwatch />
-                        {usual.label}
-                        <span className="ml-auto pl-3 tabular-nums">
-                          {formatPercent(point.average)}
-                        </span>
-                      </span>
-                    )}
-                    {all.length > MOST_NAMES && (
-                      <span className="opacity-75">and {all.length - MOST_NAMES} more</span>
-                    )}
-                  </ChartTooltip>
+                  <SeriesTooltip
+                    title={point.key}
+                    rows={series
+                      .map(({ key, title, color }, i) => ({ key, title, color, value: point.values[i]! }))
+                      .filter(({ key }) => hasColors(series.length) || broughtOut === null || broughtOut === key)}
+                    average={usual && { label: usual.label, value: point.average }}
+                    format={format}
+                  />
                 );
               }}
             />
@@ -134,20 +122,22 @@ export const GradeLines = memo(function GradeLines({
                 {...DRAW}
               />
             )}
-            {series.map(({ key, title }, i) => (
+            {series.map(({ key, title, color }, i) => (
               <Area
                 key={key}
                 type="monotone"
                 name={title}
                 dataKey={(point: Point) => point.values[i]}
-                {...lineStyle(i)}
-                {...lineProps(key, broughtOut)}
-                fill={lineStyle(i).stroke}
+                stroke={lineColor(key, color)}
+                strokeWidth={broughtOut === key ? 3.5 : 2}
+                strokeOpacity={broughtOut === key ? 1 : broughtOut !== null ? 0.15 : hasColors(series.length) ? 1 : 0.5}
+                strokeLinecap="round"
+                fill={lineColor(key, color)}
                 // Filled ones on top of each other would turn into one gray shape.
                 fillOpacity={
                   broughtOut === key ? 0.18 : broughtOut === null && series.length <= 3 ? 0.1 : 0
                 }
-                activeDot={{ r: 4 }}
+                activeDot={(broughtOut === null ? hasColors(series.length) : broughtOut === key) && { r: 4 }}
                 {...DRAW}
               />
             ))}
@@ -179,21 +169,20 @@ export const GradeLines = memo(function GradeLines({
           </table>
         </div>
       </figure>
-      {usual && (
+      {legend && usual && (
         <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
-          {series.length === 1 && (
-            <span className="flex items-center gap-2">
-              <Swatch i={0} />
-              {series[0]!.title}
+          {series.map(({ key, title, color }) => (
+            <span key={key} className="flex items-center gap-2">
+              <Swatch color={color} />
+              {title}
             </span>
-          )}
+          ))}
           <span className="flex items-center gap-2">
             <AverageSwatch />
             {usual.label}
           </span>
         </p>
       )}
-      {series.length > 1 && <Legend {...legend} />}
     </div>
   );
 });
@@ -202,12 +191,4 @@ export const GradeLines = memo(function GradeLines({
 export function chartLabel({ unit, running }: GradeChartOptions): string {
   const who = unit === "share" ? "Share" : "Students";
   return running ? `${who} who got this grade or better` : `${who} who got each grade`;
-}
-
-function AverageSwatch() {
-  return (
-    <svg aria-hidden width="22" height="6" className="shrink-0">
-      <line x1="1.5" x2="20.5" y1="3" y2="3" {...AVERAGE} />
-    </svg>
-  );
 }

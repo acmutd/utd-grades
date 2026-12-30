@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import type { Group } from "@/lib/courses";
+import { newestFirst, newestHeading, newestSemester, type Group } from "@/lib/courses";
 import {
   combinedStats,
   filterRows,
@@ -32,11 +32,12 @@ import type { RMPInstructor, Semester } from "@utd-grades/db";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowLeftRight, X } from "lucide-react";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { GroupHeader, GroupRow } from "./GroupRow";
 import { OverviewCard } from "./OverviewCard";
 import { ComparePanel, DetailPanel, PanelHeading } from "./Panels";
 import { SectionRows } from "./SectionRows";
+import { RowHeading } from "./RowHeading";
 import { RelatedLinks, type RelatedItem } from "./RelatedLinks";
 import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
@@ -115,18 +116,13 @@ export function GroupsView(props: GroupsViewProps) {
   const upcomingOnly =
     upcomingCount > 0 &&
     (query.nextSem === "1" || (query.nextSem === undefined && (!picked || picked.upcoming)));
-  const shown = useMemo(
-    () =>
-      sortRows(
-        filterRows(
-          groups.filter((g) => !upcomingOnly || g.upcoming),
-          query
-        ),
-        query,
-        ranked
-      ),
-    [groups, upcomingOnly, query, ranked]
-  );
+  const newest = useMemo(() => newestSemester(groups, upcoming), [groups, upcoming]);
+  // The best match should be someone they can still take. Other sorts do only what they say.
+  const listedFirst = sortValue(query, ranked) === "match" ? newest : null;
+  const shown = useMemo(() => {
+    const listed = groups.filter((g) => !upcomingOnly || g.upcoming);
+    return newestFirst(sortRows(filterRows(listed, query), query, ranked), listedFirst);
+  }, [groups, upcomingOnly, query, ranked, listedFirst]);
 
   // Only older links have a filter.
   const total = upcomingOnly ? upcomingCount : groups.length;
@@ -301,6 +297,7 @@ export function GroupsView(props: GroupsViewProps) {
         groups={compared}
         average={average}
         everyone={groups}
+        newest={newest}
         noun={noun}
         onRemove={(key) => toggleCompare(key, false)}
         onClose={wide ? close : () => setCompareOpen(false)}
@@ -501,8 +498,9 @@ export function GroupsView(props: GroupsViewProps) {
               />
               <ul className="border-b border-line">
                 {visible.map((group, i) => (
+                  <Fragment key={group.key}>
+                  <RowHeading text={newestHeading(shown, group, visible[i - 1], listedFirst)} />
                   <GroupRow
-                    key={group.key}
                     group={group}
                     best={best}
                     average={average}
@@ -520,6 +518,7 @@ export function GroupsView(props: GroupsViewProps) {
                     onCompare={(add) => toggleCompare(group.key, add)}
                     onExpand={() => setExpanded(expanded === group.key ? null : group.key)}
                   />
+                  </Fragment>
                 ))}
               </ul>
               <Pager {...pager} />

@@ -68,6 +68,42 @@ function makeGroup(
   };
 }
 
+/** The newest semester that any of them are from, and whether that's next semester. */
+export interface Newest {
+  semester: Semester;
+  upcoming: boolean;
+}
+
+export function newestSemester(groups: Group[], upcoming: Semester | null): Newest | null {
+  if (upcoming && groups.some((g) => g.upcoming)) return { semester: upcoming, upcoming: true };
+  const [newest] = groups.flatMap((g) => g.sections.slice(0, 1)).sort(compareRecency);
+  return newest ? { semester: newest.semester, upcoming: false } : null;
+}
+
+export function isFrom(group: Group, { semester, upcoming }: Newest): boolean {
+  if (upcoming) return group.upcoming;
+  return group.sections[0] !== undefined && semesterIndex(group.sections[0].semester) === semesterIndex(semester);
+}
+
+/** Puts whoever teaches in the newest semester first, and otherwise keeps the order. */
+export function newestFirst<T extends Group>(groups: T[], newest: Newest | null): T[] {
+  if (!newest) return groups;
+  return groups.toSorted((a, b) => Number(isFrom(b, newest)) - Number(isFrom(a, newest)));
+}
+
+/**
+ * What to write above a row, for lists with the newest semester first. Null if it's the same as for the row before, or
+ * for all of them.
+ */
+export function newestHeading(groups: Group[], group: Group, before: Group | undefined, newest: Newest | null) {
+  if (!newest) return null;
+  const from = isFrom(group, newest);
+  if (before && isFrom(before, newest) === from) return null;
+  if (groups.every((g) => isFrom(g, newest) === from)) return null;
+  if (!from) return "Everyone else";
+  return `${newest.upcoming ? "Teaching" : "Taught"} ${semesterLabel(newest.semester)}`;
+}
+
 /** Semesters that have grades, newest first. */
 export function pastSemesters(sections: Grades[]): string[] {
   const graded = sections.filter((s) => s.totalStudents > 0).sort(compareRecency);

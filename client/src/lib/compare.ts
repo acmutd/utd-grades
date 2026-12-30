@@ -7,7 +7,33 @@ function reviewed({ rating }: RankedGroup) {
   return rating?.quality_rating && (rating.ratings_count ?? 0) >= FEW_RATINGS ? rating : null;
 }
 
+/** The least a bar can take up, with the space around it, to still be easy to read. */
+const NARROWEST = 13;
+
+/** How many grades go next to each other in the graph, so that everyone's bars fit. */
+export function fitGrades(width: number, grades: number, bars: number): { perRow: number; gap: number } {
+  const gap = width < 480 ? 10 : 14;
+  // Rows are about as long as each other: 5, 3 and 2, 2 and 2 and 1...
+  for (let rows = 1; rows < grades; rows++) {
+    const perRow = Math.ceil(grades / rows);
+    if ((width - gap * (perRow - 1)) / perRow >= bars * NARROWEST) return { perRow, gap };
+  }
+  return { perRow: 1, gap };
+}
+
 export const isFew = (group: RankedGroup) => group.stats.graded < FEW_STUDENTS;
+
+/**
+ * Best first. Professors are ranked like in the list, by what the person cares about, which already counts small samples
+ * for less. Courses go by GPA, and the ones with a small sample go last.
+ */
+export function sortByBest(groups: RankedGroup[], are: "professors" | "courses"): RankedGroup[] {
+  return groups.toSorted((a, b) =>
+    are === "professors"
+      ? (b.match ?? 0) - (a.match ?? 0) || a.title.localeCompare(b.title)
+      : Number(isFew(a)) - Number(isFew(b)) || (b.stats.mean ?? 0) - (a.stats.mean ?? 0)
+  );
+}
 
 /** How much more common an A has to be to point it out. */
 const NOTABLE_RATIO = 1.5;
