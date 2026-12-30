@@ -159,7 +159,7 @@ export function GroupRow({
             <span className="block text-sm text-muted">
               {few && comparable ? (
                 <Hint
-                  text={`Dimmed because there are fewer than ${FEW_STUDENTS} grades. One unusual class could change these numbers a lot.`}
+                  text="Small sample, so take these numbers lightly."
                   // Above, it would cover the name.
                   side="bottom"
                   className="underline decoration-dotted decoration-1 underline-offset-4"
