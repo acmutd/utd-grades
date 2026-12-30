@@ -1,6 +1,6 @@
 # UTD Grades
 
-![Deploy to GitHub Pages](https://github.com/acmutd/utd-grades/actions/workflows/deploy.yml/badge.svg)
+![Build and Test](https://github.com/acmutd/utd-grades/actions/workflows/test.yml/badge.svg)
 
 UTD Grades is an application for viewing grade distributions at UT Dallas.
 
@@ -29,6 +29,9 @@ monorepo. To get started developing locally, simply clone this repository run th
 
 ## Deploying
 
+[utdgrades.com](https://www.utdgrades.com) is hosted on Vercel, which deploys the `master` branch automatically and makes a
+preview site for every pull request. Its settings are in [`vercel.json`](./vercel.json).
+
 The project builds to a completely static web bundle, making it deployable pretty much anywhere. Simply run
 `npm run build`, and deploy the resulting `client/out` directory wherever you want.
 
@@ -41,10 +44,6 @@ After running `npm run build`, run `npm run preview --workspace=client`.
 The app has two pages, `/` and `/results`, but only one HTML file. Whatever hosts it has to serve `index.html` for paths
 that don't match a file, or links straight to a results page won't work. [`vercel.json`](./vercel.json) does this with a
 rewrite.
-
-### Deploy to GitHub Pages
-
-We have a [workflow](./.github/workflows/deploy.yml) that automatically deploys the `main` branch to GitHub Pages.
 
 ## Uploading New Data
 
