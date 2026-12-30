@@ -1,5 +1,6 @@
 import { GradesDatabase, type Grades } from "@utd-grades/db";
-import { describeLink, replacePreviewTags } from "../linkPreview/describe";
+import { AVERAGE_COLOR, SERIES_COLORS } from "../linkPreview/Card";
+import { COMPARED_SHOWN, describeLink, previewQuery, replacePreviewTags } from "../linkPreview/describe";
 import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
@@ -617,6 +618,91 @@ describe("link previews", () => {
     expect(picture("grades", "CS 3345 Fall 2023").only).toBe("Fall 2023");
     expect(picture("grades", "CS 1337.003 Spring 2026").only).toMatch(/^Section 003, Spring 2026, /);
     expect(picture("grades", "CS 3345").only).toBeNull();
+  });
+
+  describe("for what's open on the page", () => {
+    const open = (address: string) => describeLink(db, previewQuery(parseResultsQuery(parseSearchString(address))))!;
+    const professors = () => groupProfessors(db, resolve("CS 1337", "course").sections);
+    const graded = () => professors().filter((g) => g.stats.graded > 0);
+
+    test("compare the same professors, in the same order", () => {
+      const three = graded().slice(0, 3);
+      const link = (groups: { key: string }[]) => `search=CS 1337&compare=${groups.map((g) => g.key).join(",")}`;
+      const { title, description, picture } = open(link(three));
+      if (picture.kind !== "compare") throw new Error(picture.kind);
+      const missing = new Set(db.getSemestersWithoutWithdrawals().map(semesterIndex));
+      const ranked = rankGroups(professors(), new Set<Priority>(["grades", "passing", "reviews"]), missing);
+      const best = newestFirst(
+        sortByBest(ranked.filter((g) => three.some(({ key }) => key === g.key)), "professors"),
+        newestSemester(ranked, db.upcomingSemester)
+      );
+      expect(picture.compared).toEqual(best.map(({ title, stats }) => ({ title, stats })));
+      for (const { title: name } of three) {
+        expect(title).toContain(name);
+        expect(description).toContain(name);
+      }
+      // The order they were ticked in doesn't matter.
+      expect(open(link(three.toReversed()))).toEqual(open(link(three)));
+
+      const many = open(link(graded()));
+      expect(many.title).toBe(`CS 1337: ${graded().length} professors compared`);
+      expect(many.picture).toMatchObject({ kind: "compare", more: graded().length - COMPARED_SHOWN });
+      // With one, there's nothing to compare.
+      expect(open(link(three.slice(0, 1)))).toEqual(open(`search=CS 1337&pick=${three[0]!.key}`));
+    });
+
+    test("show one professor, or one section", () => {
+      const [first] = graded();
+      const theirs = open(`search=CS 1337&pick=${first!.key}`);
+      expect(theirs.title).toBe(`CS 1337: ${first!.title}`);
+      expect(theirs.picture).toMatchObject({ kind: "grades", name: first!.title, stats: first!.stats });
+      // It's the same from the professor's page.
+      expect(open(`search=${first!.title}&who=${first!.key}&pick=CS 1337`).picture).toEqual(theirs.picture);
+
+      const section = first!.sections.find((s) => aggregate([s]).graded > 0)!;
+      const { season, year } = section.semester;
+      const one = open(`search=CS 1337&sectionId=${section.id}`);
+      expect(one.title).toBe(`CS 1337.${section.section}: ${first!.title} (${season} ${year})`);
+      expect(one.picture).toMatchObject({ kind: "grades", stats: aggregate([section]) });
+    });
+
+    test("only count the semester that's chosen", () => {
+      const then = groupsOf(professors(), "Spring 2026");
+      const { title, picture } = open("search=CS 1337&semester=Spring 2026");
+      expect(title).toBe("CS 1337: Computer Science I (Spring 2026)");
+      expect(picture).toMatchObject({ stats: aggregate(then.flatMap((g) => g.sections)), only: "Spring 2026" });
+      const [first] = then.filter((g) => g.stats.graded > 0);
+      expect(open(`search=CS 1337&semester=Spring 2026&pick=${first!.key}`).picture).toMatchObject({
+        stats: first!.stats,
+        only: "Spring 2026",
+      });
+      expect(open("search=CS 1337&semester=Spring 1950")).toEqual(open("search=CS 1337"));
+    });
+
+    test("say when someone's new", () => {
+      const findNew = (code: string) => groupProfessors(db, resolve(code, "course").sections).find((g) => g.elsewhere);
+      const code = db.getBiggestCourses(60).map((c) => `${c.subject} ${c.catalogNumber}`).find(findNew)!;
+      const isNew = findNew(code)!;
+      const { description, picture } = open(`search=${code}&pick=${isNew.key}`);
+      expect(description).toMatch(new RegExp(`^New to ${code}\\. Mean GPA .* in their other courses\\.$`));
+      expect(picture).toMatchObject({ stats: isNew.elsewhere });
+    });
+
+    test("share a picture when only the looks are different", () => {
+      const query = (address: string) => stringifySearch(previewQuery(parseResultsQuery(parseSearchString(address))));
+      expect(query("search=CS 1337&compare=a,b&nextSem=1&show=type-lines")).toBe(query("search=CS 1337&compare=a,b"));
+      expect(query("search=CS 1337&compare=a,b&show=priorities-easy.type-lines")).toBe(
+        "?search=CS+1337&compare=a%2Cb&show=priorities-easy"
+      );
+    });
+
+    test("use the site's colors", async () => {
+      const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+      const color = (name: string) => styles.match(new RegExp(`--${name}: (#\\w+)`))![1];
+      expect(AVERAGE_COLOR).toBe(color("average"));
+      expect(SERIES_COLORS).toEqual(SERIES_COLORS.map((_, i) => color(`series-${i + 1}`)));
+      expect(SERIES_COLORS).toHaveLength(COMPARED_SHOWN);
+    });
   });
 
   test("list a subject's biggest courses", () => {

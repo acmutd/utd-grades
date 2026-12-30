@@ -9,6 +9,7 @@ import {
   sortValue,
   type ResultsQuery,
 } from "@/lib/resultsQuery";
+import { findCompared } from "@/lib/compare";
 import { useDb } from "@/lib/db";
 import { measure } from "@/lib/grades";
 import { averageRating, bestOf, PRIORITIES, rankGroups, type Best, type RankedGroup } from "@/lib/rank";
@@ -97,13 +98,7 @@ export function GroupsView(props: GroupsViewProps) {
   const wide = useMediaQuery(WIDE_QUERY);
 
   // Kept between renders, or the charts would think there's something new to draw, and stop drawing.
-  const compared = useMemo(
-    () =>
-      [...new Set(query.compare?.split(","))]
-        .map((key) => groups.find((g) => g.key === key && g.stats.graded > 0))
-        .filter((g) => g !== undefined),
-    [query.compare, groups]
-  );
+  const compared = useMemo(() => findCompared(groups, query.compare), [query.compare, groups]);
   // "none" is what closing the details leaves behind, so that a default pick stays closed.
   const pickKey = query.pick ?? defaultPick;
   const picked =

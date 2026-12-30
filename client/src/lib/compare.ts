@@ -1,4 +1,5 @@
 import { LETTER_GRADES, type Semester } from "@utd-grades/db";
+import type { Group } from "./courses";
 import { FEW_STUDENTS, type RankedGroup } from "./rank";
 import { aggregate, formatGpa, formatPercent, semesterIndex, semesterLabel } from "./stats";
 
@@ -14,6 +15,13 @@ export function fitGrades(width: number, grades: number, bars: number): { perRow
     if ((width - gap * (perRow - 1)) / perRow >= bars * NARROWEST) return { perRow, gap };
   }
   return { perRow: 1, gap };
+}
+
+/** The ones in a link's list of keys. Without grades, there's nothing to compare. */
+export function findCompared<T extends Group>(groups: T[], keys: string | undefined): T[] {
+  return [...new Set(keys?.split(","))]
+    .map((key) => groups.find((g) => g.key === key && g.stats.graded > 0))
+    .filter((g) => g !== undefined);
 }
 
 export const isFew = (group: RankedGroup) => group.stats.graded < FEW_STUDENTS;

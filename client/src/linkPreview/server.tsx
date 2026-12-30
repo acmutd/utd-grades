@@ -1,16 +1,12 @@
 import { ImageResponse } from "@vercel/og";
 import { parseResultsQuery, parseSearchString, stringifySearch } from "../lib/resultsQuery";
 import { Card } from "./Card";
-import { describeLink, IMAGE_SIZE, replacePreviewTags, type Picture } from "./describe";
+import { describeLink, IMAGE_SIZE, previewQuery, replacePreviewTags, type Picture } from "./describe";
 import { getArt, getDb, once, read } from "./load";
 
 const getPage = once(() => read("client/out/index.html").then(String));
 
-/** The parts of a results page's address that decide its preview. */
-function getQuery(url: URL) {
-  const { search, who, area } = parseResultsQuery(parseSearchString(url.search));
-  return { search, ...(who && { who }), ...(area && { area }) };
-}
+const getQuery = (url: URL) => previewQuery(parseResultsQuery(parseSearchString(url.search)));
 
 /** The results page as chat apps get it: the usual page, but with tags about what the link is for. */
 export async function servePage(request: Request): Promise<Response> {
