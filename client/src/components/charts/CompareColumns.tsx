@@ -20,7 +20,9 @@ interface CompareColumnsProps {
   onHover: (key: string | null) => void;
 }
 
-export const COLUMNS_LABEL = "% who got each grade";
+const LABEL = "Share who got each grade";
+/** Room for the percentages on the left. */
+const AXIS = 34;
 /** How wide a bar has to be for a number on it. */
 const FITS_NUMBER = 13;
 /** Bars make room when someone's added, and trade places when the order changes. */
@@ -46,7 +48,8 @@ export function CompareColumns({
   broughtOut,
   onHover,
 }: CompareColumnsProps) {
-  const [ref, width] = useWidth<HTMLDivElement>();
+  const [ref, fullWidth] = useWidth<HTMLDivElement>();
+  const width = Math.max(0, fullWidth - AXIS);
   const [pointed, setPointed] = useState<Pointed | null>(null);
   const all = series.map((own) => ({ ...own, bars: gradeBars(own.stats, options) }));
   const usual = gradeBars(average.stats, options);
@@ -59,6 +62,12 @@ export function CompareColumns({
   const space = slot > 8 ? 2 : slot > 4 ? 1 : 0;
   const scale = (perRow === usual.length ? 224 : 170) / Math.max(0.2, ...highest);
   const colored = hasColors(all.length);
+  const step = Math.max(...highest) > 0.4 ? 0.2 : 0.1;
+  /** The percentages next to a row of grades, up to its highest bar. */
+  const ticks = (first: number) => {
+    const top = Math.max(...highest.slice(first, first + perRow));
+    return Array.from({ length: Math.floor(top / step + 1e-9) + 1 }, (_, i) => i * step);
+  };
 
   function point(event: PointerEvent, own: number, grade: number) {
     const box = ref.current!.getBoundingClientRect();
@@ -87,7 +96,7 @@ export function CompareColumns({
   const who = pointed && all[pointed.own];
   return (
     <div>
-      <figure aria-label={COLUMNS_LABEL}>
+      <figure aria-label={LABEL}>
         <div
           ref={ref}
           aria-hidden
@@ -97,7 +106,11 @@ export function CompareColumns({
           {width > 0 && (
             <div
               className="grid items-end gap-y-4"
-              style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))`, columnGap: gap }}
+              style={{
+                gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))`,
+                columnGap: gap,
+                paddingLeft: AXIS,
+              }}
             >
               {usual.map(({ key, share: usually }, grade) => (
                 <motion.div key={key} layout="position">
@@ -105,6 +118,18 @@ export function CompareColumns({
                     className="relative border-b border-muted transition-[height] duration-300 ease-out"
                     style={{ height: highest[grade]! * scale + 20 }}
                   >
+                    {grade % perRow === 0 &&
+                      ticks(grade).map((share) => (
+                        <span
+                          key={share}
+                          className="pointer-events-none absolute left-0 border-t border-line"
+                          style={{ bottom: share * scale, width }}
+                        >
+                          <span className="absolute right-full mr-2 -translate-y-1/2 text-xs leading-none text-muted tabular-nums">
+                            {formatPercent(share)}
+                          </span>
+                        </span>
+                      ))}
                     {all.map(({ key: own, color, bars }, i) => (
                       <span
                         key={own}
@@ -187,7 +212,7 @@ export function CompareColumns({
         </div>
         <div className="sr-only">
           <table>
-            <caption>{COLUMNS_LABEL}</caption>
+            <caption>{LABEL}</caption>
             <thead>
               <tr>
                 <th>Grade</th>

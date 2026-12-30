@@ -9,7 +9,7 @@ import { ChartArea, DRAW } from "./ChartArea";
 import { ChartHeading } from "./ChartHeading";
 import { ChartTooltip } from "./ChartTooltip";
 import type { ChartType } from "./chartType";
-import { chartLabel, GradeLines } from "./GradeLines";
+import { GradeLines } from "./GradeLines";
 import { AverageSwatch } from "./series";
 
 export interface GradeChartOptions extends BarOptions {
@@ -85,10 +85,16 @@ interface GradeChartProps extends GradeBarsProps {
 /** One professor's, course's or section's grades, the way they chose to see them. */
 export function GradeChart({ type, title, action, ...props }: GradeChartProps) {
   const { stats, average, options, height } = props;
+  const compares = average !== undefined && options.unit === "share";
   const series = useMemo(() => [{ key: title, title, stats, color: 0 }], [title, stats]);
   return (
     <>
-      {(action || type === "lines") && <ChartHeading label={chartLabel(options)} action={action} />}
+      <ChartHeading
+        options={options}
+        line={type === "lines" && compares ? title : undefined}
+        average={compares ? average?.label : undefined}
+        action={action}
+      />
       {type === "lines" ? (
       <GradeLines series={series} average={average ?? null} options={options} height={height} />
       ) : (
@@ -194,12 +200,6 @@ const GradeBars = memo(function GradeBars({
           </tbody>
         </table>
       </div>
-      {usual && (
-        <figcaption className="mt-2 flex items-center gap-2 text-sm text-muted">
-          <AverageSwatch />
-          {usual.label}
-        </figcaption>
-      )}
     </figure>
   );
 });

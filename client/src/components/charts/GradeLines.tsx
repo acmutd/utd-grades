@@ -4,7 +4,7 @@ import { memo, useMemo } from "react";
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartArea, DRAW } from "./ChartArea";
 import type { GradeChartOptions } from "./GradeChart";
-import { AVERAGE, AverageSwatch, hasColors, seriesColor, SeriesTooltip, Swatch } from "./series";
+import { AVERAGE, hasColors, seriesColor, SeriesTooltip } from "./series";
 
 export interface Series {
   key: string;
@@ -31,8 +31,6 @@ interface GradeLinesProps {
   options: GradeChartOptions;
   /** The key of the one that stands out. */
   broughtOut?: string | null;
-  /** Whether to name the lines. Comparing has a table for that. */
-  legend?: boolean;
   height: number;
 }
 
@@ -42,7 +40,6 @@ export const GradeLines = memo(function GradeLines({
   average,
   options,
   broughtOut = null,
-  legend = true,
   height,
 }: GradeLinesProps) {
   const { unit } = options;
@@ -170,25 +167,11 @@ export const GradeLines = memo(function GradeLines({
           </table>
         </div>
       </figure>
-      {legend && usual && (
-        <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
-          {series.map(({ key, title, color }) => (
-            <span key={key} className="flex items-center gap-2">
-              <Swatch color={color} />
-              {title}
-            </span>
-          ))}
-          <span className="flex items-center gap-2">
-            <AverageSwatch />
-            {usual.label}
-          </span>
-        </p>
-      )}
     </div>
   );
 });
 
-/** What the numbers are, for above a chart. */
+/** What the numbers are, for screen readers. */
 export function chartLabel({ unit, running }: GradeChartOptions): string {
   const who = unit === "share" ? "Share" : "Students";
   return running ? `${who} who got this grade or better` : `${who} who got each grade`;

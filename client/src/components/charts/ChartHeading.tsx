@@ -1,16 +1,50 @@
 import type { ReactNode } from "react";
+import type { GradeChartOptions } from "./GradeChart";
+import { AverageSwatch, Swatch } from "./series";
+
+interface ChartHeadingProps {
+  options: GradeChartOptions;
+  /** Whose line it is, if it's only one. */
+  line?: string | undefined;
+  /** What the dotted line is. */
+  average?: string | undefined;
+  /** The switch between bars and lines, if there's no room for it higher up. */
+  action: ReactNode;
+}
 
 /**
- * What a chart is about, and the switch between bars and lines if there's no room for it higher up. It's not part of the
- * charts, so that the switch is still there after changing to the other one, and can slide.
+ * What's in a chart. The numbers explain themselves, unless they're not the usual ones. It's not part of the charts, so
+ * that the switch is still there after changing to the other one, and can slide.
  */
-export function ChartHeading({ label, action }: { label: string; action: ReactNode }) {
+export function ChartHeading({ options, line, average, action }: ChartHeadingProps) {
+  const unusual = options.running
+    ? "This grade or better"
+    : options.unit === "count"
+    ? "Number of students"
+    : null;
+  if (!line && !average && !unusual && !action) return null;
   return (
-    <div className="mb-2 flex items-center justify-between gap-3">
-      <p key={label} className="animate-[fade-in_300ms] text-sm text-muted">
-        {label}
-      </p>
+    <div className="mb-2 flex min-h-6 items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+        {unusual && <Key>{unusual}</Key>}
+        {line && (
+          <Key>
+            <Swatch color={0} />
+            {line}
+          </Key>
+        )}
+        {average && (
+          <Key>
+            <AverageSwatch />
+            {average}
+          </Key>
+        )}
+      </div>
       {action}
     </div>
   );
+}
+
+function Key({ children }: { children: ReactNode }) {
+  return <span className="flex animate-[fade-in_300ms] items-center gap-2">{children}</span>;
 }

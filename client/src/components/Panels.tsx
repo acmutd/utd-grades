@@ -18,9 +18,9 @@ import { motion } from "motion/react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useChartType } from "./charts/chartType";
 import { ChartHeading } from "./charts/ChartHeading";
-import { COLUMNS_LABEL, CompareColumns } from "./charts/CompareColumns";
+import { CompareColumns } from "./charts/CompareColumns";
 import { GradeChart, useGradeChartOptions, type GradeChartOptions } from "./charts/GradeChart";
-import { chartLabel, GradeLines } from "./charts/GradeLines";
+import { GradeLines } from "./charts/GradeLines";
 import { CompareTable } from "./CompareTable";
 import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
@@ -360,11 +360,11 @@ export function ComparePanel({
       <Standouts facts={standouts} />
       {/* These move along when there's more or less above them. */}
       <motion.div ref={chartRef} layout="position" className="scroll-mt-18">
-        <ChartHeading label={type === "bars" ? COLUMNS_LABEL : chartLabel(chartOptions)} action={atChart} />
+        <ChartHeading options={chartOptions} average={averageLabel} action={atChart} />
         {type === "bars" ? (
           <CompareColumns {...chart} onHover={setHovered} />
         ) : (
-          <GradeLines {...chart} legend={false} height={270} />
+          <GradeLines {...chart} height={270} />
         )}
       </motion.div>
       <CompareTable
