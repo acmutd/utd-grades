@@ -284,6 +284,11 @@ export function GroupsView(props: GroupsViewProps) {
     [stats, allSections, missing, groups]
   );
 
+  const usual = useMemo(
+    () => ({ label: noun === "professor" ? "Course average" : "All their courses", stats }),
+    [noun, stats]
+  );
+
   // "Course" rows are only ever new to the professor whose page it is.
   const emptyText = noun === "professor" ? "New to this course" : "First time teaching this";
 
@@ -315,6 +320,7 @@ export function GroupsView(props: GroupsViewProps) {
           title={`${section.subject} ${section.catalogNumber}.${section.section}`}
           subtitle={`${noun === "professor" ? picked.title : title}, ${semesterLabel(section.semester)}`}
           {...sectionPanel}
+          average={usual}
           rating={picked.rating}
           ofProfessor={noun === "professor"}
           more={more}
@@ -327,6 +333,7 @@ export function GroupsView(props: GroupsViewProps) {
           title={picked.title}
           subtitle={[picked.subtitle, past].filter(Boolean).join(" · ")}
           stats={picked.stats}
+          average={usual}
           items={ranked ? itemsAgainst(picked, average) : undefined}
           elsewhere={picked.elsewhere}
           sections={picked.sections}

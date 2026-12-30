@@ -1,27 +1,31 @@
 import { gradeBars, type BarOptions, type GradeBar } from "@/lib/grades";
 import { formatCount, formatPercent, pluralize, type Stats } from "@/lib/stats";
 import { usePreference, useSwitch } from "@/lib/usePreference";
-import { memo, useMemo } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import { Bar, BarChart, LabelList, Tooltip, XAxis, YAxis } from "recharts";
 import { OptionRow, Options, OptionSwitch } from "../ui/options";
 import { Segmented } from "../ui/segmented";
 import { ChartArea, DRAW } from "./ChartArea";
 import { ChartTooltip } from "./ChartTooltip";
+import type { ChartType } from "./chartType";
+import { chartLabel, GradeLines } from "./GradeLines";
 
 export interface GradeChartOptions extends BarOptions {
   unit: "share" | "count";
 }
 
 /** The chart's settings, and the button that holds them. */
-export function useGradeChartOptions(hasOthers: boolean) {
+export function useGradeChartOptions(hasOthers: boolean, type: ChartType) {
   const [letters, setLetters] = usePreference("letters", ["all", "whole"], "all");
   const [unit, setUnit] = usePreference("unit", ["share", "count"], "share");
   const [running, setRunning] = useSwitch("running", false);
   const [others, setOthers] = useSwitch("others", false);
   const whole = letters === "whole";
+  // They come after the grades, but aren't worse than an F, so a line can't go through them.
+  const canAddOthers = hasOthers && !running && type === "bars";
   const options = useMemo(
-    (): GradeChartOptions => ({ whole, unit, running, others }),
-    [whole, unit, running, others]
+    (): GradeChartOptions => ({ whole, unit, running, others: others && canAddOthers }),
+    [whole, unit, running, others, canAddOthers]
   );
 
   const button = (
@@ -51,7 +55,7 @@ export function useGradeChartOptions(hasOthers: boolean) {
         />
       </OptionRow>
       <OptionSwitch label="Add up: this grade or better" on={running} onChange={setRunning} />
-      {hasOthers && !running && (
+      {canAddOthers && (
         <OptionSwitch label="Withdrew and pass/fail" on={others} onChange={setOthers} />
       )}
     </Options>
@@ -59,20 +63,57 @@ export function useGradeChartOptions(hasOthers: boolean) {
   return { options, button };
 }
 
-interface GradeChartProps {
+interface GradeBarsProps {
   stats: Stats;
   options: GradeChartOptions;
   label: string;
   height: number;
 }
 
+interface GradeChartProps extends GradeBarsProps {
+  type: ChartType;
+  /** Whose grades they are. */
+  title: string;
+  average?: { label: string; stats: Stats } | undefined;
+  /** Goes above the chart. */
+  action: ReactNode;
+}
+
+/** One professor's, course's or section's grades, the way they chose to see them. */
+export function GradeChart({ type, title, average, action, ...props }: GradeChartProps) {
+  const { stats, options, height } = props;
+  const series = useMemo(() => [{ key: title, title, stats }], [title, stats]);
+  if (type === "lines") {
+    return (
+      <GradeLines
+        series={series}
+        average={average ?? null}
+        options={options}
+        action={action}
+        height={height}
+      />
+    );
+  }
+  return (
+    <>
+      {action && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted">{chartLabel(options)}</p>
+          {action}
+        </div>
+      )}
+      <GradeBars {...props} />
+    </>
+  );
+}
+
 /** Bars grow in, and move to their new height when showing something else. */
-export const GradeChart = memo(function GradeChart({
+const GradeBars = memo(function GradeBars({
   stats,
   options,
   label,
   height,
-}: GradeChartProps) {
+}: GradeBarsProps) {
   const { unit, running } = options;
   const bars = useMemo(() => gradeBars(stats, options), [stats, options]);
   const top = Math.max(unit === "share" ? 0.2 : 1, ...bars.map((bar) => bar[unit]));

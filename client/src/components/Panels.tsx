@@ -1,9 +1,9 @@
 import { findStandouts } from "@/lib/compare";
 import type { Best, RankedGroup } from "@/lib/rank";
-import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import { usePreference } from "@/lib/usePreference";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
+  aggregate,
   formatCount,
   formatPercent,
   typicalClassSize,
@@ -11,10 +11,11 @@ import {
 } from "@/lib/stats";
 import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
-import { ChartBarStacked, ChartSpline, ChevronLeft, ExternalLink, X } from "lucide-react";
+import { ChevronLeft, ExternalLink, X } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
-import { CompareLines } from "./charts/CompareLines";
-import { GradeChart, useGradeChartOptions } from "./charts/GradeChart";
+import { useChartType } from "./charts/chartType";
+import { GradeChart, useGradeChartOptions, type GradeChartOptions } from "./charts/GradeChart";
+import { GradeLines } from "./charts/GradeLines";
 import { CompareBars } from "./CompareBars";
 import { ShareButton } from "./ShareButton";
 import { StatRow, statItems, type StatItem } from "./StatRow";
@@ -94,6 +95,8 @@ interface DetailPanelProps extends Omit<PanelProps, "children"> {
   /** Replaces the usual stats. */
   items?: StatItem[] | undefined;
   elsewhere?: Stats | null;
+  /** What to compare the grades with, as another line. */
+  average?: { label: string; stats: Stats };
   /** Whether it's about one professor, so a missing rating is worth pointing out. */
   ofProfessor?: boolean;
   /** Left out for a whole course or professor, whose stats are already in the page header. */
@@ -108,34 +111,52 @@ export function DetailPanel({
   rating,
   items = statItems(stats),
   elsewhere,
+  average,
   ofProfessor,
   showStats,
   children,
   ...panel
 }: DetailPanelProps) {
-  const { options, button } = useGradeChartOptions((elsewhere ?? stats).other.length > 0);
+  const { type, atTop, atChart } = useChartType();
+  const { options, button } = useGradeChartOptions((elsewhere ?? stats).other.length > 0, type);
+  const buttons = (
+    <>
+      {atTop}
+      {button}
+    </>
+  );
   return (
-    <Panel {...panel} options={stats.graded > 0 || elsewhere ? button : null}>
+    <Panel {...panel} options={stats.graded > 0 || elsewhere ? buttons : null}>
       {!showStats && stats.graded > 0 && (
         <div className="mb-5 flex items-start justify-between gap-3">
           <StatRow items={overviewItems(stats, sections)} className="max-wide:flex-1" />
-          {panel.titleHidden && button}
+          {panel.titleHidden && <div className="flex gap-2">{buttons}</div>}
         </div>
       )}
       {showStats && stats.students > 0 && (
         <StatRow key={`stats ${panel.title}`} items={items} className="mb-5 animate-[fade-in_300ms]" />
       )}
       {stats.graded > 0 ? (
-        <>
-          <GradeChart stats={stats} options={options} label={`Grades: ${panel.title}`} height={260} />
-        </>
+        <GradeChart
+          stats={stats}
+          average={average}
+          type={type}
+          options={options}
+          action={atChart}
+          title={panel.title}
+          label={`Grades: ${panel.title}`}
+          height={260}
+        />
       ) : elsewhere ? (
         <>
           <h3 className="mb-2.5 text-[17px] font-semibold">In their other courses</h3>
           <StatRow items={statItems(elsewhere)} className="mb-5" />
           <GradeChart
             stats={elsewhere}
+            type={type}
             options={options}
+            action={atChart}
+            title={panel.title}
             label={`Grades in other courses: ${panel.title}`}
             height={260}
           />
@@ -145,7 +166,7 @@ export function DetailPanel({
           {stats.students > 0 ? "No letter grades were given." : "There are no grades to show yet."}
         </p>
       )}
-      {stats.other.length > 0 && (options.running || !options.others || stats.graded === 0) && (
+      {stats.other.length > 0 && (!options.others || stats.graded === 0) && (
         <p className="mt-3 text-sm text-muted">
           {stats.other.map((o) => `${formatCount(o.count)} ${o.label}`).join(", ")}
         </p>
@@ -270,12 +291,6 @@ interface ComparePanelProps {
   onClose: () => void;
 }
 
-const VIEWS = ["bars", "lines"] as const;
-const VIEW_OPTIONS = [
-  { value: "bars", label: "Bars", icon: <ChartBarStacked className="size-4.5" aria-hidden /> },
-  { value: "lines", label: "Lines", icon: <ChartSpline className="size-4.5" aria-hidden /> },
-];
-
 export function ComparePanel({
   groups,
   average,
@@ -284,44 +299,37 @@ export function ComparePanel({
   onRemove,
   onClose,
 }: ComparePanelProps) {
-  const [view, setView] = usePreference("compare", VIEWS, "bars");
+  const { type, atTop, atChart } = useChartType();
   const [letters, setLetters] = usePreference("compareLetters", ["all", "whole"], "whole");
   const averageLabel = noun === "professor" ? "Course average" : "All their courses";
   // Courses don't have ratings, only professors do.
   const rating = groups.find((g) => g.rating?.quality_rating)?.rating;
-  const date = view === "bars" && rating && ratingDate(rating);
+  const date = type === "bars" && rating && ratingDate(rating);
   const standouts = useMemo(
     () => findStandouts(groups, everyone, noun === "professor" ? "professors" : "courses"),
     [groups, everyone, noun]
   );
 
-  const wide = useMediaQuery(WIDE_QUERY);
-  const viewSwitch = (
-    <Segmented
-      small
-      aria-label="Show as"
-      value={view}
-      onValueChange={(value) => setView(value as typeof view)}
-      options={VIEW_OPTIONS}
-    />
+  const total = useMemo(() => aggregate(everyone.flatMap((g) => g.sections)), [everyone]);
+  const lineOptions = useMemo(
+    (): GradeChartOptions => ({ whole: letters === "whole", unit: "share", running: false, others: false }),
+    [letters]
   );
-  // Phones don't have room for it next to the title.
-  const action = wide ? null : viewSwitch;
 
   return (
     <Panel
       title={groups.length > 1 ? `Compare (${groups.length})` : "Pick one more"}
       options={
         <>
-          {wide && viewSwitch}
+          {atTop}
           <LetterOptions value={letters} onChange={setLetters} />
         </>
       }
       onClose={onClose}
     >
-      {view === "bars" && (
+      {type === "bars" ? (
         <>
-          <Standouts facts={standouts} action={action} />
+          <Standouts facts={standouts} action={atChart} />
           <CompareBars
             groups={groups}
             average={average}
@@ -331,14 +339,13 @@ export function ComparePanel({
             onRemove={onRemove}
           />
         </>
-      )}
-      {view === "lines" && (
-        <CompareLines
-          groups={groups}
-          everyone={everyone}
-          averageLabel={averageLabel}
-          whole={letters === "whole"}
-          action={action}
+      ) : (
+        <GradeLines
+          series={groups}
+          average={{ label: averageLabel, stats: total }}
+          options={lineOptions}
+          action={atChart}
+          height={300}
         />
       )}
       {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}

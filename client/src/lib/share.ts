@@ -2,7 +2,7 @@ import { useEffect, useId } from "react";
 
 /**
  * Most of what's on the results page is in its URL. The rest, like how a chart is set up, is remembered on the device
- * or not at all, so it's in one extra parameter: "show=compare-lines.page-1". Settings that are left out are at their
+ * or not at all, so it's in one extra parameter: "show=type-lines.page-1". Settings that are left out are at their
  * default, whatever the person opening the link has theirs set to.
  */
 const PARAM = "show";
