@@ -244,6 +244,11 @@ export function GroupsView(props: GroupsViewProps) {
   const { visible, start, pager } = usePager(shown, PER_PAGE, (g) => g.key, picked?.key);
   const allSections = useMemo(() => groups.flatMap((g) => g.sections), [groups]);
 
+  // Someone who's new may not have any grades to draw.
+  const drawn = sectionPanel?.stats ?? picked?.stats;
+  const detailHasGraph =
+    compared.length > 0 || (drawn?.graded ?? 0) > 0 || Boolean(!section && picked?.elsewhere);
+
   const overview = (
     <DetailPanel
       title={title}
@@ -252,6 +257,7 @@ export function GroupsView(props: GroupsViewProps) {
       sections={allSections}
       rating={rating}
       showStats={false}
+      controlsHidden={detailHasGraph}
     />
   );
   // On wide screens, the title is right next to it.

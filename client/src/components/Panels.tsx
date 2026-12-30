@@ -1,6 +1,7 @@
 import { findStandouts, sortByBest } from "@/lib/compare";
 import { newestFirst, type Newest } from "@/lib/courses";
 import type { Best, RankedGroup } from "@/lib/rank";
+import { cn } from "@/lib/cn";
 import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
 import { useSharedState } from "@/lib/usePreference";
 import { ratingDate, ratingTags } from "@/lib/people";
@@ -104,6 +105,8 @@ interface DetailPanelProps extends Omit<PanelProps, "children"> {
   ofProfessor?: boolean;
   /** Left out for a whole course or professor, whose stats are already in the page header. */
   showStats: boolean;
+  /** For when another graph on the page has the controls. They're the same settings, so one place is enough. */
+  controlsHidden?: boolean;
   /** Below everything else. */
   children?: ReactNode;
 }
@@ -117,6 +120,7 @@ export function DetailPanel({
   average,
   ofProfessor,
   showStats,
+  controlsHidden = false,
   children,
   ...panel
 }: DetailPanelProps) {
@@ -132,12 +136,18 @@ export function DetailPanel({
       {button}
     </>
   );
+  // They keep their space, so that nothing moves.
+  const fade = cn(
+    "transition-[opacity,visibility] duration-300",
+    controlsHidden && "invisible opacity-0"
+  );
+  const action = atChart && <div className={fade}>{atChart}</div>;
   return (
     <Panel {...panel} options={stats.graded > 0 || elsewhere ? buttons : null}>
       {!showStats && stats.graded > 0 && (
         <div className="mb-5 flex items-start justify-between gap-3">
           <StatRow items={overviewItems(stats, sections)} className="max-wide:flex-1" />
-          {panel.titleHidden && <div className="flex gap-2">{buttons}</div>}
+          {panel.titleHidden && <div className={cn("flex gap-2", fade)}>{buttons}</div>}
         </div>
       )}
       {showStats && stats.students > 0 && (
@@ -149,7 +159,7 @@ export function DetailPanel({
           average={showsAverage ? average : undefined}
           type={type}
           options={options}
-          action={atChart}
+          action={action}
           title={panel.title}
           label={`Grades: ${panel.title}`}
           height={260}
@@ -162,7 +172,7 @@ export function DetailPanel({
             stats={elsewhere}
             type={type}
             options={options}
-            action={atChart}
+            action={action}
             title={panel.title}
             label={`Grades in other courses: ${panel.title}`}
             height={260}
