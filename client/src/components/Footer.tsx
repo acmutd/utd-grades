@@ -12,7 +12,7 @@ export function Footer() {
             href="https://acmutd.co/development"
             className="grid h-11 place-items-center hover:text-fg hover:underline"
           >
-            Built by ACM Development
+            Built by ACM Development since 2018
           </a>
           <a
             href="https://github.com/acmutd/utd-grades"
