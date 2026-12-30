@@ -93,7 +93,8 @@ export function findTeachers(rows: Record<string, string>[], known: Professors):
   for (const row of rows) {
     const id = row["instructor_id"]?.trim();
     const name = normalizeName(row["Instructor 1"] ?? "");
-    if (!id || !name) continue;
+    // Sections without a known ID can say "none".
+    if (!id || id === "none" || !name) continue;
 
     let [points, count] = [0, 0];
     for (const [grade, worth] of Object.entries(POINTS)) {

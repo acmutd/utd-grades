@@ -47,24 +47,27 @@ test("names are written the way the site looks them up", () => {
 
 describe("findTeachers", () => {
   test("adds up everyone's grades", () => {
-    const [teacher] = findTeachers(
+    const teachers = findTeachers(
       [
         row("Smith, John A", "jas1", "CS 1337", { A: "3", F: "1" }),
         row("Smith, John", "jas1", "CS 2336", { "A+": "4", "B": "" }),
         row("Smith, John", "jas1", "CS 9999", {}),
         row("Nobody, Known", "", "CS 1337", { A: "3" }),
+        row("Nobody, Known", "none", "CS 1337", { A: "3" }),
       ],
       {}
     );
-    expect(teacher).toEqual({
-      id: "jas1",
-      name: "john smith",
-      grades: {
-        overall_grade_rating: 4.38, // 28 points / 8 grades = 3.5 of 4
-        total_grade_count: 8,
-        course_ratings: { CS1337: 3.75, CS2336: 5 },
+    expect(teachers).toEqual([
+      {
+        id: "jas1",
+        name: "john smith",
+        grades: {
+          overall_grade_rating: 4.38, // 28 points / 8 grades = 3.5 of 4
+          total_grade_count: 8,
+          course_ratings: { CS1337: 3.75, CS2336: 5 },
+        },
       },
-    });
+    ]);
   });
 
   test("ignores sections with someone else's ID, but not a new name", () => {
