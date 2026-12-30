@@ -91,6 +91,9 @@ function Panel({ title, titleHidden = false, subtitle, more, options, onClose, b
   );
 }
 
+/** Where the space next to the list is too short for everything. */
+const SHORT_QUERY = `${WIDE_QUERY} and (max-height: 52.5rem)`;
+
 interface DetailPanelProps extends Omit<PanelProps, "children"> {
   stats: Stats;
   sections: Grades[];
@@ -120,6 +123,11 @@ export function DetailPanel({
   children,
   ...panel
 }: DetailPanelProps) {
+  const wide = useMediaQuery(WIDE_QUERY);
+  const short = useMediaQuery(SHORT_QUERY);
+  // A graph with little else around it gets more room, so that opening someone changes the card's height less.
+  const alone = wide && !showStats && !rating;
+  const height = alone ? (short ? 300 : 370) : short ? 180 : 260;
   const { type, atTop, atChart } = useChartType();
   const { options, button, showsAverage } = useGradeChartOptions({
     type,
@@ -152,7 +160,7 @@ export function DetailPanel({
           action={atChart}
           title={panel.title}
           label={`Grades: ${panel.title}`}
-          height={260}
+          height={height}
         />
       ) : elsewhere ? (
         <>
@@ -165,7 +173,7 @@ export function DetailPanel({
             action={atChart}
             title={panel.title}
             label={`Grades in other courses: ${panel.title}`}
-            height={260}
+            height={height}
           />
         </>
       ) : (

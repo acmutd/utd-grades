@@ -408,145 +408,148 @@ export function GroupsView(props: GroupsViewProps) {
       )}
 
       <div className="grid items-start gap-7 wide:grid-cols-2 wide:gap-10">
-        <section aria-label={`${noun}s`} className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-            <div className="flex items-center gap-3">
-              {(hasUpcoming || semesters.length > 1) && (
-                <Select
-                  aria-label="Semester"
-                  value={semester ?? (upcomingOnly ? NEXT : ALL)}
-                  onValueChange={showSemester}
-                  options={[
-                    ...(hasUpcoming && upcoming
-                      ? [{ value: NEXT, label: `Teaching ${semesterLabel(upcoming)}` }]
-                      : []),
-                    { value: ALL, label: "All semesters" },
-                    ...semesters.map((label, i) => ({ value: label, label, divided: i === 0 })),
-                  ]}
-                />
-              )}
-              <p role="status" className="text-muted max-wide:hidden">
-                <span key={shown.length} className="animate-[fade-in_300ms]">
-                  {pluralize(shown.length, noun)}
-                </span>
-              </p>
-            </div>
-            {!wide && shown.filter((g) => g.stats.graded > 0).length > 1 && (
-              <button
-                type="button"
-                onClick={() => setPicking(true)}
-                className={cn(
-                  "relative flex h-10 items-center gap-2 rounded-full border border-line px-3.5 text-[15px] transition-[opacity,visibility] duration-200 after:absolute after:inset-x-0 after:-inset-y-1",
-                  // The bar at the bottom has its own, and one to stop.
-                  picking && "invisible opacity-0"
-                )}
-              >
-                <ArrowLeftRight className="size-4" aria-hidden />
-                {/* The smallest phones only have room for the icon. */}
-                <span className="max-[359px]:sr-only">Compare</span>
-              </button>
-            )}
-          </div>
-          <div className="mb-3 flex items-center gap-2 text-sm">
-            <span aria-hidden className="shrink-0 text-muted max-wide:hidden">
-              Sort by
-            </span>
-            <Select
-              small={wide}
-              aria-label="Sort by"
-              value={sort}
-              onValueChange={(value) => update(sortQuery(value, ranked), true)}
-              options={sortOptions(hasRatings, ranked)}
-            />
-            {sort === "match" && (
-              <p className="min-w-0 animate-[fade-in_300ms] text-muted">
-                <span className="max-[374px]:hidden">by </span>
-                <Options
-                  text={rankedBy.length > 0 ? new Intl.ListFormat("en-US").format(rankedBy) : "nothing yet"}
-                  aria-label="Change what Best match is based on"
-                >
-                  {canRankBy.map(({ key, label }) => (
-                    <OptionSwitch
-                      key={key}
-                      label={label}
-                      on={priorities.has(key)}
-                      onChange={(on) => setPriority(key, on)}
-                    />
-                  ))}
-                </Options>
-              </p>
-            )}
-          </div>
-          {shown.length < total && (
-            <p role="status" className="mb-3 text-sm text-muted">
-              Showing {shown.length} of {pluralize(total, noun)}.{" "}
-              <button type="button" className="text-link underline underline-offset-4" onClick={clearFilter}>
-                Clear filter
-              </button>
-            </p>
-          )}
-          {shown.length > 0 ? (
-            <>
-              <GroupHeader
-                rated={hasRatings}
-                compared={
-                  comparable.length < 2
-                    ? null
-                    : comparedCount === 0
-                    ? "none"
-                    : comparedCount < comparable.length
-                    ? "some"
-                    : "all"
-                }
-                picking={picking}
-                onCompareAll={toggleCompareAll}
-              />
-              <ul className="border-b border-line">
-                {visible.map((group, i) => (
-                  <Fragment key={group.key}>
-                  <RowHeading text={newestHeading(shown, group, visible[i - 1], listedFirst)} />
-                  <GroupRow
-                    group={group}
-                    best={best}
-                    average={average}
-                    rated={hasRatings}
-                    first={i === 0}
-                    top={sort === "match" && start + i === 0 && shown.length > 1 && group.match !== null}
-                    emptyText={emptyText}
-                    selected={group === picked}
-                    selectedSectionId={section?.id}
-                    compared={compared.includes(group)}
-                    expanded={expanded === group.key}
-                    picking={picking}
-                    onSelect={() => (group === picked && !section ? close() : select({ pick: group.key }))}
-                    onSelectSection={(id) => select({ sectionId: id })}
-                    onCompare={(add) => toggleCompare(group.key, add)}
-                    onExpand={() => setExpanded(expanded === group.key ? null : group.key)}
+        <div className="min-w-0">
+          <section aria-label={`${noun}s`}>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+              <div className="flex items-center gap-3">
+                {(hasUpcoming || semesters.length > 1) && (
+                  <Select
+                    aria-label="Semester"
+                    value={semester ?? (upcomingOnly ? NEXT : ALL)}
+                    onValueChange={showSemester}
+                    options={[
+                      ...(hasUpcoming && upcoming
+                        ? [{ value: NEXT, label: `Teaching ${semesterLabel(upcoming)}` }]
+                        : []),
+                      { value: ALL, label: "All semesters" },
+                      ...semesters.map((label, i) => ({ value: label, label, divided: i === 0 })),
+                    ]}
                   />
-                  </Fragment>
-                ))}
-              </ul>
-              <Pager {...pager} />
-            </>
-          ) : (
-            <p className="border-t border-line py-8 text-muted">
-              No {noun}s match that filter.
-            </p>
-          )}
-        </section>
+                )}
+                <p role="status" className="text-muted max-wide:hidden">
+                  <span key={shown.length} className="animate-[fade-in_300ms]">
+                    {pluralize(shown.length, noun)}
+                  </span>
+                </p>
+              </div>
+              {!wide && shown.filter((g) => g.stats.graded > 0).length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setPicking(true)}
+                  className={cn(
+                    "relative flex h-10 items-center gap-2 rounded-full border border-line px-3.5 text-[15px] transition-[opacity,visibility] duration-200 after:absolute after:inset-x-0 after:-inset-y-1",
+                    // The bar at the bottom has its own, and one to stop.
+                    picking && "invisible opacity-0"
+                  )}
+                >
+                  <ArrowLeftRight className="size-4" aria-hidden />
+                  {/* The smallest phones only have room for the icon. */}
+                  <span className="max-[359px]:sr-only">Compare</span>
+                </button>
+              )}
+            </div>
+            <div className="mb-3 flex items-center gap-2 text-sm">
+              <span aria-hidden className="shrink-0 text-muted max-wide:hidden">
+                Sort by
+              </span>
+              <Select
+                small={wide}
+                aria-label="Sort by"
+                value={sort}
+                onValueChange={(value) => update(sortQuery(value, ranked), true)}
+                options={sortOptions(hasRatings, ranked)}
+              />
+              {sort === "match" && (
+                <p className="min-w-0 animate-[fade-in_300ms] text-muted">
+                  <span className="max-[374px]:hidden">by </span>
+                  <Options
+                    text={rankedBy.length > 0 ? new Intl.ListFormat("en-US").format(rankedBy) : "nothing yet"}
+                    aria-label="Change what Best match is based on"
+                  >
+                    {canRankBy.map(({ key, label }) => (
+                      <OptionSwitch
+                        key={key}
+                        label={label}
+                        on={priorities.has(key)}
+                        onChange={(on) => setPriority(key, on)}
+                      />
+                    ))}
+                  </Options>
+                </p>
+              )}
+            </div>
+            {shown.length < total && (
+              <p role="status" className="mb-3 text-sm text-muted">
+                Showing {shown.length} of {pluralize(total, noun)}.{" "}
+                <button type="button" className="text-link underline underline-offset-4" onClick={clearFilter}>
+                  Clear filter
+                </button>
+              </p>
+            )}
+            {shown.length > 0 ? (
+              <>
+                <GroupHeader
+                  rated={hasRatings}
+                  compared={
+                    comparable.length < 2
+                      ? null
+                      : comparedCount === 0
+                      ? "none"
+                      : comparedCount < comparable.length
+                      ? "some"
+                      : "all"
+                  }
+                  picking={picking}
+                  onCompareAll={toggleCompareAll}
+                />
+                <ul className="border-b border-line">
+                  {visible.map((group, i) => (
+                    <Fragment key={group.key}>
+                    <RowHeading text={newestHeading(shown, group, visible[i - 1], listedFirst)} />
+                    <GroupRow
+                      group={group}
+                      best={best}
+                      average={average}
+                      rated={hasRatings}
+                      first={i === 0}
+                      top={sort === "match" && start + i === 0 && shown.length > 1 && group.match !== null}
+                      emptyText={emptyText}
+                      selected={group === picked}
+                      selectedSectionId={section?.id}
+                      compared={compared.includes(group)}
+                      expanded={expanded === group.key}
+                      picking={picking}
+                      onSelect={() => (group === picked && !section ? close() : select({ pick: group.key }))}
+                      onSelectSection={(id) => select({ sectionId: id })}
+                      onCompare={(add) => toggleCompare(group.key, add)}
+                      onExpand={() => setExpanded(expanded === group.key ? null : group.key)}
+                    />
+                    </Fragment>
+                  ))}
+                </ul>
+                <Pager {...pager} />
+              </>
+            ) : (
+              <p className="border-t border-line py-8 text-muted">
+                No {noun}s match that filter.
+              </p>
+            )}
+          </section>
+
+          {/* Under the list, where a taller card would leave a gap. */}
+          <motion.div layout="position">
+            {related.items.length > 0 && <RelatedLinks {...related} />}
+          </motion.div>
+        </div>
 
         <motion.div
           ref={panelRef}
           // On phones, all of this opens in a sheet instead.
-          className="sticky top-6 max-h-[calc(100dvh-3rem)] min-w-0 overflow-y-auto rounded-2xl [scrollbar-width:thin] max-wide:hidden"
+          className="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-2xl [scrollbar-width:thin] max-wide:hidden"
         >
           {wide && (detail || overview)}
         </motion.div>
       </div>
-
-      <motion.div layout="position">
-        {related.items.length > 0 && <RelatedLinks {...related} />}
-      </motion.div>
 
       {picking && (
         <>

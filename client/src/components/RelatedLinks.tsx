@@ -12,7 +12,7 @@ export interface RelatedItem {
 /** Where to go next, in as little room as possible. */
 export function RelatedLinks({ heading, items }: { heading: string; items: RelatedItem[] }) {
   return (
-    <section className="mt-10 border-t border-line pt-8 wide:mt-14 wide:pt-10">
+    <section className="mt-10 wide:mt-12">
       <h2 className="mb-3.5 text-xl font-bold">{heading}</h2>
       <ul className="flex flex-wrap gap-2">
         {items.map(({ key, title, subtitle, stats, query }) => (
