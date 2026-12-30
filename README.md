@@ -51,6 +51,16 @@ We have a [workflow](./.github/workflows/deploy.yml) that automatically deploys 
 Just add the data in CSV format to the `raw_data` directory (be sure to remove any lines before the header) and
 rebuild/redeploy.
 
+### Professor ratings
+
+After adding a semester, run `npm run refreshRatings` to get everyone's current ratings and tags from Rate My Professors. It
+updates `raw_data/matched_professor_data.json`, or stops without changing it if something looks wrong. It only reads the
+`enhanced_grades` files, since the others don't have professors' IDs.
+
+At the end it lists new matches, and ones that need a person to check. To correct one, find the professor in the file by
+their `instructor_id`, change `rmp_id` to the number at the end of the right Rate My Professors link, or to `null` if they
+don't have a profile, and run it again. Corrections are kept from then on.
+
 ### Semester recap
 
 The homepage has a recap of the latest fall or spring with grades, which updates when you add a new one. To make pictures of

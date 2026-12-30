@@ -16,6 +16,7 @@
     "build": "npm run createDb && npm run build --workspace=client",
     "dev": "npm run createDb && npm run dev --workspace=client",
     "createDb": "npm run build --workspace=db && npm run createDb --workspace=db",
+    "refreshRatings": "npm run build --workspace=db && npm run refreshRatings --workspace=db",
     "recapPosts": "npm run createDb && node client/scripts/recapPosts.mjs",
     "prettier": "npx prettier --write ."
   },
