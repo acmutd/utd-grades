@@ -42,5 +42,7 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    // Some tests go through the whole database, which can take over 5 seconds on GitHub's machines.
+    testTimeout: 20_000,
   },
 });
