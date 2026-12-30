@@ -393,7 +393,8 @@ export function GroupsView(props: GroupsViewProps) {
   const rankedBy = canRankBy.filter(({ key }) => priorities.has(key)).map(({ short }) => short);
 
   return (
-    <div className="mx-auto max-w-[1240px] animate-rise px-4 pt-4 pb-7 wide:px-6 wide:py-10">
+    // The padding of the graphs reaches a little past the edge of smaller windows, which would make the page scroll sideways.
+    <div className="mx-auto max-w-[1240px] animate-rise px-4 pt-4 pb-7 wide:overflow-x-clip wide:px-6 wide:py-10">
       <div className="mb-3.5 wide:mb-10 wide:grid wide:grid-cols-2 wide:items-center wide:gap-10">
         {/* With reviews below the graph, the middle would be too far down. */}
         <div className={cn("min-w-0", rating && "wide:self-start wide:pt-28")}>
