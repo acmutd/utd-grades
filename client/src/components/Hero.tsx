@@ -28,7 +28,13 @@ export function Hero() {
             <b className="font-bold">UTD</b> Grades
           </span>{" "}
           <span className="text-[13px] font-normal text-muted wide:text-lg">
-            by <b className="font-bold">ACM Development</b>
+            by{" "}
+            <a
+              href="https://acmutd.co/development"
+              className="relative font-bold transition-colors after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-fg hover:underline"
+            >
+              ACM Development
+            </a>
           </span>
         </span>
       </h1>
