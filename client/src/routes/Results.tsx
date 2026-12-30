@@ -58,8 +58,8 @@ function Loading() {
       <p className="flex h-11 animate-[fade-in_300ms_600ms_backwards] items-center text-lg text-muted">
         Loading grades…
       </p>
-      <div className="mt-10 grid gap-7 wide:grid-cols-2 wide:gap-10">
-        <div className="h-105 animate-pulse rounded-2xl bg-card wide:order-2" />
+      <div className="mt-10 grid gap-7 wide:gap-10">
+        <div className="h-90 animate-pulse rounded-2xl bg-card max-wide:hidden" />
         <div className="h-105 animate-pulse rounded-2xl bg-card" />
       </div>
     </div>

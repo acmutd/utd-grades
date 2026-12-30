@@ -88,7 +88,7 @@
   --color-black: #000;
   --color-white: #fff;
   --font-sans: "Gilroy", "Segoe UI", system-ui, sans-serif;
-  /* Where the results page goes from one column to two. Matches WIDE_QUERY in lib/useMediaQuery.ts. */
+  /* Where the results page has room for details next to the list. Matches WIDE_QUERY in lib/useMediaQuery.ts. */
   --breakpoint-wide: 56.25rem;
   --animate-pop-in: pop-in 180ms var(--ease-smooth);
   --animate-pop-out: pop-out 120ms ease-in forwards;
