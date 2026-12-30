@@ -12,7 +12,7 @@ import {
 import type { ResultsQuery } from "@/lib/resultsQuery";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Search, X } from "lucide-react";
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { type KeyboardEvent, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 export const SEARCH_BAR_ID = "search-bar";
 
@@ -33,6 +33,12 @@ interface SearchBoxProps {
   repeated?: boolean;
 }
 
+/** In pixels: between the search bar and its list, and between the list and the edge of the window. */
+const LIST_GAP = 8;
+const EDGE = 16;
+/** The list is at least this high, with a few things to pick. */
+const LEAST = 180;
+
 export function SearchBox({ initialValue = "", size = "regular", repeated = false }: SearchBoxProps) {
   const [value, setValue] = useState(initialValue);
   const [shownFor, setShownFor] = useState(initialValue);
@@ -50,6 +56,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const navigate = useNavigate();
+  const large = size === "large";
 
   // Follow the URL when it changes underneath us (back button, picking a course from a list).
   if (initialValue !== shownFor) {
@@ -108,6 +115,25 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
     };
   }, [full]);
 
+  // In the middle of the page, a short window doesn't have room for all of the list. Then it scrolls by itself.
+  const listRef = useRef<HTMLDivElement>(null);
+  const floats = open && !full;
+  useLayoutEffect(() => {
+    if (!floats) return;
+    const fit = () => {
+      const room = innerHeight - inputRef.current!.getBoundingClientRect().bottom - LIST_GAP - EDGE;
+      listRef.current!.style.maxHeight = `${Math.max(LEAST, room)}px`;
+    };
+    const list = listRef.current!;
+    fit();
+    addEventListener("resize", fit);
+    addEventListener("scroll", fit, { passive: true });
+    return () => {
+      removeEventListener("resize", fit);
+      removeEventListener("scroll", fit);
+      list.style.maxHeight = "";
+    };
+  }, [floats]);
 
   function go(search: string, who?: string) {
     if (!search.trim()) return;
@@ -146,8 +172,6 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
       setActive(-1);
     }
   }
-
-  const large = size === "large";
 
   return (
     // Holds its place in the page while the search fills the screen.
@@ -250,13 +274,14 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
           )}
         </div>
         <div
+          ref={listRef}
           hidden={!showList && !notice}
           // mousedown would blur the input, closing the list before the click lands
           onMouseDown={(event) => event.preventDefault()}
           className={
             full
               ? "min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
-              : "absolute inset-x-0 top-full mt-2 origin-top animate-pop-in rounded-3xl border border-line bg-card p-2 shadow-2xl"
+              : "absolute inset-x-0 top-full mt-2 origin-top animate-pop-in overflow-y-auto overscroll-contain rounded-3xl border border-line bg-card p-2 shadow-2xl"
           }
         >
           {notice && (
@@ -284,7 +309,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
                 onMouseEnter={() => setActive(i)}
                 onClick={() => pick(option)}
                 className={cn(
-                  "flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5 transition-colors duration-150",
+                  "flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5 transition-colors duration-150 wide:min-h-10",
                   full && "min-h-14 active:bg-card",
                   i === active && "bg-raised"
                 )}
