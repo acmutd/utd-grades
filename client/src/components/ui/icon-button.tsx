@@ -6,7 +6,7 @@ export function IconButton({ className, ...props }: ComponentProps<"button"> & {
     <button
       type="button"
       className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-full border border-line transition-colors hover:bg-raised disabled:pointer-events-none disabled:opacity-40",
+        "grid size-11 shrink-0 place-items-center rounded-full border border-line transition-colors hover:bg-raised",
         className
       )}
       {...props}

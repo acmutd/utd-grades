@@ -38,16 +38,51 @@ const COLUMNS = "grid-cols-4 wide:grid-cols-[minmax(0,1fr)_repeat(4,50px)]";
 const DFW = "Got a D or F, or withdrew.";
 const RMP = "Quality out of 5 on Rate My Professors.";
 
-/** Names the columns, where there's room to have them. On phones, each number has its name next to it. */
-export function GroupHeader({ rated }: { rated: boolean }) {
+interface GroupHeaderProps {
+  rated: boolean;
+  /** How many of the rows that can be compared are. Null if there's nothing to compare. */
+  compared: "all" | "some" | "none" | null;
+  /** Phones only: whether rows are being ticked. */
+  picking: boolean;
+  onCompareAll: (compare: boolean) => void;
+}
+
+/**
+ * Ticks everything, and names the columns where there's room to have them. On phones, each number has its name next to
+ * it, so this is only there while picking.
+ */
+export function GroupHeader({ rated, compared, picking, onCompareAll }: GroupHeaderProps) {
+  const id = useId();
   return (
-    <div className="hidden grid-cols-[44px_minmax(0,1fr)_44px] pb-1.5 text-sm text-muted wide:grid">
-      <div className={cn("col-start-2 grid gap-x-2 text-center", COLUMNS)}>
-        <span />
-        <Explain text="Average GPA of students who got a letter grade.">GPA</Explain>
-        <Explain text="A+, A or A-, out of everyone who got a letter grade.">A&apos;s</Explain>
-        <Explain text={DFW}>D/F/W</Explain>
-        {rated && <Explain text={RMP}>RMP</Explain>}
+    <div
+      className={cn(
+        "grid-cols-[44px_minmax(0,1fr)] items-center text-sm text-muted wide:grid wide:grid-cols-[44px_minmax(0,1fr)_44px]",
+        picking ? "grid" : "hidden"
+      )}
+    >
+      {compared && (
+        <Checkbox
+          id={id}
+          className="w-full"
+          checked={compared === "some" ? "indeterminate" : compared === "all"}
+          // With only some ticked, it ticks the rest.
+          onCheckedChange={(checked) => onCompareAll(checked === true)}
+        />
+      )}
+      <div className={cn("col-start-2 grid items-center gap-x-2 wide:text-center", COLUMNS)}>
+        {compared ? (
+          <label htmlFor={id} className="col-span-full cursor-pointer py-2 text-left wide:col-span-1">
+            Select all
+          </label>
+        ) : (
+          <span />
+        )}
+        <span className="contents max-wide:hidden">
+          <Explain text="Average GPA of students who got a letter grade.">GPA</Explain>
+          <Explain text="A+, A or A-, out of everyone who got a letter grade.">A&apos;s</Explain>
+          <Explain text={DFW}>D/F/W</Explain>
+          {rated && <Explain text={RMP}>RMP</Explain>}
+        </span>
       </div>
     </div>
   );

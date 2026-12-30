@@ -172,14 +172,25 @@ export function GroupsView(props: GroupsViewProps) {
     select({ pick: defaultPick ? "none" : undefined });
   };
 
-  function toggleCompare(key: string, add: boolean) {
-    const keys = compared.map((g) => g.key).filter((k) => k !== key);
-    const next = add ? [...keys, key] : keys;
+  const comparable = shown.filter((g) => g.stats.graded > 0);
+  const comparedCount = comparable.filter((g) => compared.includes(g)).length;
+
+  /** On every page of the list, but not ones that are filtered out. */
+  const toggleCompareAll = (add: boolean) =>
+    setCompared([
+      ...compared.filter((g) => add || !comparable.includes(g)),
+      ...(add ? comparable.filter((g) => !compared.includes(g)) : []),
+    ]);
+
+  const toggleCompare = (key: string, add: boolean) =>
+    setCompared([...compared.filter((g) => g.key !== key), ...(add ? groups.filter((g) => g.key === key) : [])]);
+
+  function setCompared(next: RankedGroup[]) {
     // Stays on when the last one is unticked.
     setPicking(true);
     update(
       {
-        compare: next.join(",") || undefined,
+        compare: next.map((g) => g.key).join(",") || undefined,
         pick: defaultPick ? "none" : undefined,
         sectionId: undefined,
         nextSem: frozenNextSem,
@@ -284,7 +295,6 @@ export function GroupsView(props: GroupsViewProps) {
         everyone={groups}
         noun={noun}
         missing={missing}
-        onAdd={(key) => toggleCompare(key, true)}
         onRemove={(key) => toggleCompare(key, false)}
         onClose={wide ? close : () => setCompareOpen(false)}
       />
@@ -493,7 +503,20 @@ export function GroupsView(props: GroupsViewProps) {
             />
           ) : !listsSections && shown.length > 0 ? (
             <>
-              <GroupHeader rated={hasRatings} />
+              <GroupHeader
+                rated={hasRatings}
+                compared={
+                  comparable.length < 2
+                    ? null
+                    : comparedCount === 0
+                    ? "none"
+                    : comparedCount < comparable.length
+                    ? "some"
+                    : "all"
+                }
+                picking={picking}
+                onCompareAll={toggleCompareAll}
+              />
               <ul className="border-b border-line">
                 {visible.map((group, i) => (
                   <GroupRow

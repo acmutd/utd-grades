@@ -1,4 +1,4 @@
-import { METRICS, overTime, type TimeMetric, type TimePoint } from "@/lib/compare";
+import { overTime, TIME_METRICS, type TimeMetric, type TimePoint } from "@/lib/compare";
 import type { Missing } from "@/lib/grades";
 import type { RankedGroup } from "@/lib/rank";
 import { semesterLabel } from "@/lib/stats";
@@ -29,7 +29,7 @@ export function CompareTime({ groups, everyone, metric, missing, averageLabel }:
     () => overTime(groups, everyone, metric, missing),
     [groups, everyone, metric, missing]
   );
-  const { label, format } = METRICS.find((m) => m.key === metric)!;
+  const { label, format } = TIME_METRICS.find((m) => m.key === metric)!;
   if (points.length < 2) {
     return (
       <p className="mb-4 text-muted">There aren&apos;t enough semesters to show how it changed.</p>
