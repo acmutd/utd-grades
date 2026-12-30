@@ -1,14 +1,10 @@
-import { findStandouts, TIME_METRICS, type TimeMetric } from "@/lib/compare";
-import type { Missing } from "@/lib/grades";
+import { findStandouts } from "@/lib/compare";
 import type { Best, RankedGroup } from "@/lib/rank";
-import { usePreference, useSwitch } from "@/lib/usePreference";
-import { useMediaQuery, WIDE_QUERY } from "@/lib/useMediaQuery";
+import { usePreference } from "@/lib/usePreference";
 import { ratingDate, ratingTags } from "@/lib/people";
 import {
   formatCount,
-  formatGpa,
   formatPercent,
-  pluralize,
   typicalClassSize,
   type Stats,
 } from "@/lib/stats";
@@ -16,14 +12,12 @@ import type { Grades, RMPInstructor } from "@utd-grades/db";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ExternalLink, X } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
-import { CompareGrouped } from "./charts/CompareGrouped";
 import { CompareLines } from "./charts/CompareLines";
-import { CompareTime } from "./charts/CompareTime";
-import { chartTop, GradeChart, useGradeChartOptions, type GradeChartOptions } from "./charts/GradeChart";
+import { GradeChart, useGradeChartOptions } from "./charts/GradeChart";
 import { CompareBars } from "./CompareBars";
 import { StatRow, statItems, type StatItem } from "./StatRow";
 import { IconButton } from "./ui/icon-button";
-import { OptionRow, Options, OptionSwitch } from "./ui/options";
+import { OptionRow, Options } from "./ui/options";
 import { Segmented } from "./ui/segmented";
 
 interface PanelProps {
@@ -268,20 +262,14 @@ interface ComparePanelProps {
   everyone: RankedGroup[];
   /** What each one is, like "professor". */
   noun: string;
-  missing: Missing;
   onRemove: (key: string) => void;
   onClose: () => void;
 }
 
-const VIEWS = ["bars", "grouped", "lines", "time", "graphs"] as const;
-/** How many professors can be grouped by every plus and minus. */
-const MOST_GROUPED = { wide: 6, phone: 4 };
+const VIEWS = ["bars", "lines"] as const;
 const VIEW_OPTIONS = [
-  { value: "bars", label: "Stacked" },
-  { value: "grouped", label: "Grouped" },
+  { value: "bars", label: "Bars" },
   { value: "lines", label: "Lines" },
-  { value: "time", label: "Time" },
-  { value: "graphs", label: "Graphs" },
 ];
 
 export function ComparePanel({
@@ -289,23 +277,11 @@ export function ComparePanel({
   average,
   everyone,
   noun,
-  missing,
   onRemove,
   onClose,
 }: ComparePanelProps) {
   const [view, setView] = usePreference("compare", VIEWS, "bars");
   const [letters, setLetters] = usePreference("compareLetters", ["all", "whole"], "whole");
-  const [groupedLetters, setGroupedLetters] = usePreference("compareGrouped", ["all", "whole"], "all");
-  const wide = useMediaQuery(WIDE_QUERY);
-  // With more, the bars for every plus and minus would be too thin to see.
-  const crowded = groups.length > (wide ? MOST_GROUPED.wide : MOST_GROUPED.phone);
-  const [running, setRunning] = useSwitch("compareRunning", true);
-  const [timeMetric, setTimeMetric] = usePreference(
-    "compareTime",
-    TIME_METRICS.map((m) => m.key),
-    "gpa"
-  );
-  const graphs = useGradeChartOptions(groups.some((g) => g.stats.other.length > 0));
   // Courses don't have ratings, only professors do.
   const rating = groups.find((g) => g.rating?.quality_rating)?.rating;
   const date = view === "bars" && rating && ratingDate(rating);
@@ -314,34 +290,10 @@ export function ComparePanel({
     [groups, everyone, noun]
   );
 
-  const options = {
-    bars: <LetterOptions value={letters} onChange={setLetters} />,
-    grouped: !crowded && <LetterOptions value={groupedLetters} onChange={setGroupedLetters} />,
-    lines: (
-      <Options aria-label="Chart options">
-        <OptionSwitch label="Add up: this grade or better" on={running} onChange={setRunning} />
-      </Options>
-    ),
-    time: (
-      <Options aria-label="Chart options">
-        <OptionRow label="Show">
-          <Segmented
-            small
-            aria-label="Show"
-            value={timeMetric}
-            onValueChange={(value) => setTimeMetric(value as TimeMetric)}
-            options={TIME_METRICS.map(({ key, label }) => ({ value: key, label }))}
-          />
-        </OptionRow>
-      </Options>
-    ),
-    graphs: graphs.button,
-  }[view];
-
   return (
     <Panel
       title={groups.length > 1 ? `Compare (${groups.length})` : "Pick one more"}
-      options={options}
+      options={<LetterOptions value={letters} onChange={setLetters} />}
       onClose={onClose}
     >
       <div className="mb-4">
@@ -360,20 +312,14 @@ export function ComparePanel({
           <CompareBars groups={groups} average={average} whole={letters === "whole"} onRemove={onRemove} />
         </>
       )}
-      {view === "grouped" && (
-        <CompareGrouped groups={groups} whole={crowded || groupedLetters === "whole"} missing={missing} />
-      )}
-      {view === "lines" && <CompareLines groups={groups} running={running} />}
-      {view === "time" && (
-        <CompareTime
+      {view === "lines" && (
+        <CompareLines
           groups={groups}
           everyone={everyone}
-          metric={timeMetric}
-          missing={missing}
           averageLabel={noun === "professor" ? "Course average" : "All their courses"}
+          whole={letters === "whole"}
         />
       )}
-      {view === "graphs" && <CompareGraphs groups={groups} options={graphs.options} />}
       {date && <p className="border-t border-line pt-3 text-sm text-muted">Rate My Professors as of {date}.</p>}
     </Panel>
   );
@@ -412,20 +358,4 @@ function Standouts({ facts }: { facts: string[] }) {
       </ul>
     </section>
   );
-}
-
-/** Everyone's usual graph, with the same scale. */
-function CompareGraphs({ groups, options }: { groups: RankedGroup[]; options: GradeChartOptions }) {
-  const top = chartTop(options, ...groups.map((g) => g.stats));
-  return groups.map(({ key, title, stats }) => (
-    <div key={key} className="border-t border-line py-4">
-      <div className="flex flex-wrap justify-between gap-x-3">
-        <h3 className="font-bold">{title}</h3>
-        <p className="text-sm text-muted">
-          {formatGpa(stats.mean)} GPA · {pluralize(stats.graded, "grade")}
-        </p>
-      </div>
-      <GradeChart stats={stats} options={options} label={`Grades: ${title}`} height={150} top={top} />
-    </div>
-  ));
 }

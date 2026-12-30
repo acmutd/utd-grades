@@ -24,13 +24,10 @@ export function useBroughtOut(groups: Named[]) {
   return { broughtOut, legend: { groups, pressed, onPress: setPressed, onHover: setHovered } };
 }
 
-type LegendProps = ReturnType<typeof useBroughtOut>["legend"] & {
-  /** For charts with bars instead of lines. */
-  blocks?: boolean;
-};
+type LegendProps = ReturnType<typeof useBroughtOut>["legend"];
 
 /** Everyone's name and color. Pressing or pointing at one brings it out. */
-export function Legend({ groups, pressed, onPress, onHover, blocks = false }: LegendProps) {
+export function Legend({ groups, pressed, onPress, onHover }: LegendProps) {
   return (
     <div role="group" aria-label="Bring one out" className="mt-3 mb-4 flex flex-wrap gap-1.5">
       {groups.map(({ key, title }, i) => (
@@ -46,11 +43,7 @@ export function Legend({ groups, pressed, onPress, onHover, blocks = false }: Le
             pressed === key ? "border-fg font-semibold" : "border-line hover:bg-raised"
           )}
         >
-          {blocks ? (
-            <i className="size-3 shrink-0 rounded-[3px]" style={{ background: seriesColor(i) }} />
-          ) : (
-            <Swatch i={i} />
-          )}
+          <Swatch i={i} />
           {title}
         </button>
       ))}

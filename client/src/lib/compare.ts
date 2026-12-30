@@ -1,8 +1,6 @@
-import { LETTER_GRADES, type Grades, type Semester } from "@utd-grades/db";
-import { measure, type Missing } from "./grades";
-import { groupBy } from "./groupBy";
+import { LETTER_GRADES } from "@utd-grades/db";
 import { FEW_RATINGS, FEW_STUDENTS, type RankedGroup } from "./rank";
-import { aggregate, formatGpa, formatPercent, semesterIndex } from "./stats";
+import { aggregate, formatPercent } from "./stats";
 
 /** Their rating, if there are enough to mean something. */
 function reviewed({ rating }: RankedGroup) {
@@ -10,63 +8,6 @@ function reviewed({ rating }: RankedGroup) {
 }
 
 export const isFew = (group: RankedGroup) => group.stats.graded < FEW_STUDENTS;
-
-/** Out of everyone who got a letter grade or withdrew. Null if withdrawals weren't on record. */
-export function withdrawRate(sections: Grades[], missing: Missing): number | null {
-  const known = sections.filter((s) => !missing.has(semesterIndex(s.semester)));
-  const { graded, withdrew } = aggregate(known);
-  return graded + withdrew === 0 ? null : withdrew / (graded + withdrew);
-}
-
-export type TimeMetric = "gpa" | "a" | "dfw";
-/** What can be shown by semester. */
-export const TIME_METRICS: readonly {
-  key: TimeMetric;
-  label: string;
-  format: (value: number) => string;
-}[] = [
-  { key: "gpa", label: "GPA", format: formatGpa },
-  { key: "a", label: "A's", format: formatPercent },
-  { key: "dfw", label: "D/F/W", format: formatPercent },
-];
-
-/** Fewer grades than this in one semester would make the lines jump around. */
-const ENOUGH_IN_SEMESTER = 10;
-
-export interface TimePoint {
-  semester: Semester;
-  /** Position on the timeline. */
-  at: number;
-  /** One for each group, in order. Null for semesters without enough grades. */
-  values: (number | null)[];
-  average: number | null;
-}
-
-/** Everyone's numbers for each semester that at least one of the groups has them in, and everyone's average. */
-export function overTime(
-  groups: Pick<RankedGroup, "sections">[],
-  everyone: Pick<RankedGroup, "sections">[],
-  metric: TimeMetric,
-  missing: Missing
-): TimePoint[] {
-  function read(sections: Grades[]): number | null {
-    const stats = aggregate(sections);
-    if (stats.graded < ENOUGH_IN_SEMESTER) return null;
-    return metric === "gpa" ? stats.mean : measure(metric, sections, missing);
-  }
-  const bySemester = (sections: Grades[]) => groupBy(sections, (s) => semesterIndex(s.semester));
-  const own = groups.map((g) => bySemester(g.sections));
-  const all = bySemester(everyone.flatMap((g) => g.sections));
-  return [...all]
-    .map(([at, sections]) => ({
-      semester: sections[0]!.semester,
-      at,
-      values: own.map((semesters) => read(semesters.get(at) ?? [])),
-      average: read(sections),
-    }))
-    .filter(({ values }) => values.some((value) => value !== null))
-    .sort((a, b) => a.at - b.at);
-}
 
 /** How much more common an A has to be to point it out. */
 const NOTABLE_RATIO = 1.5;

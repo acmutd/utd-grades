@@ -294,7 +294,6 @@ export function GroupsView(props: GroupsViewProps) {
         average={average}
         everyone={groups}
         noun={noun}
-        missing={missing}
         onRemove={(key) => toggleCompare(key, false)}
         onClose={wide ? close : () => setCompareOpen(false)}
       />

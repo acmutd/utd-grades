@@ -59,19 +59,11 @@ export function useGradeChartOptions(hasOthers: boolean) {
   return { options, button };
 }
 
-/** The top of a scale that fits all of these. */
-export function chartTop(options: GradeChartOptions, ...all: Stats[]): number {
-  const values = all.flatMap((stats) => gradeBars(stats, options).map((bar) => bar[options.unit]));
-  return Math.max(options.unit === "share" ? 0.2 : 1, ...values);
-}
-
 interface GradeChartProps {
   stats: Stats;
   options: GradeChartOptions;
   label: string;
   height: number;
-  /** From chartTop(). Pass the same one to several charts to make them comparable. */
-  top?: number;
 }
 
 /** Bars grow in, and move to their new height when showing something else. */
@@ -80,10 +72,10 @@ export const GradeChart = memo(function GradeChart({
   options,
   label,
   height,
-  top = chartTop(options, stats),
 }: GradeChartProps) {
   const { unit, running } = options;
   const bars = useMemo(() => gradeBars(stats, options), [stats, options]);
+  const top = Math.max(unit === "share" ? 0.2 : 1, ...bars.map((bar) => bar[unit]));
   const name = ({ key }: GradeBar) => (running && key !== "F" && key !== "A+" ? `${key} or better` : key);
   return (
     <figure aria-label={label} className="relative">

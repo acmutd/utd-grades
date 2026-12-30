@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, test } from "vitest";
 import { CORE_AREAS, getCoreCourses } from "./core";
-import { describePlace, findStandouts, overTime, withdrawRate } from "./compare";
+import { describePlace, findStandouts } from "./compare";
 import { groupCourses, groupProfessors, sharedCourses } from "./courses";
 import { gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
@@ -487,25 +487,6 @@ describe("comparing", () => {
     rankGroups(groupProfessors(db, resolve(search, "course").sections), new Set<Priority>(["grades"]), new Set());
   const named = (groups: ReturnType<typeof ranked>, ...names: string[]) =>
     names.map((name) => groups.find((g) => g.title.endsWith(name))!);
-
-  test("withdrawals are out of everyone, and unknown if they weren't recorded", () => {
-    const { sections } = named(ranked("CS 1337"), "Smith")[0]!;
-    const { graded, withdrew } = aggregate(sections);
-    expect(withdrawRate(sections, new Set())).toBeCloseTo(withdrew / (graded + withdrew));
-    expect(withdrawRate(sections, new Set(sections.map((s) => semesterIndex(s.semester))))).toBeNull();
-  });
-
-  test("semesters are in order and match the sections they're from", () => {
-    const everyone = ranked("CS 1337");
-    const [smith] = named(everyone, "Smith");
-    const points = overTime([smith!], everyone, "gpa", new Set());
-    expect(points.map((p) => p.at)).toEqual(points.map((p) => p.at).toSorted((a, b) => a - b));
-    const { at, values, average } = points.find((p) => p.values[0] !== null)!;
-    const own = smith!.sections.filter((s) => semesterIndex(s.semester) === at);
-    expect(values[0]).toBe(aggregate(own).mean);
-    const all = everyone.flatMap((g) => g.sections).filter((s) => semesterIndex(s.semester) === at);
-    expect(average).toBeCloseTo(aggregate(all).mean!);
-  });
 
   test("places are written the way people say them", () => {
     const say = (place: number) => describePlace(place, 30, "highest", "lowest");
