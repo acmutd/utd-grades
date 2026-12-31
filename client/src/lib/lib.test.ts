@@ -312,7 +312,7 @@ describe("results query", () => {
 
   test("goes back to the usual sort for ones that are gone", () => {
     expect(sortValue({ search: "", sortField: "recent" }, true)).toBe("match");
-    expect(sortValue({ search: "", sortField: "match" })).toBe("mean");
+    expect(sortValue({ search: "", sortField: "match" })).toBe("a");
     expect(sortQuery("match", true)).toEqual({ sortField: undefined, sortDirection: undefined });
     expect(sortQuery("mean-ASC", true)).toEqual({ sortField: "mean", sortDirection: "ASC" });
   });

@@ -490,6 +490,7 @@ export function GroupsView(props: GroupsViewProps) {
               <>
                 <GroupHeader
                   rated={hasRatings}
+                  sort={sort}
                   compared={
                     comparable.length < 2
                       ? null
@@ -511,6 +512,7 @@ export function GroupsView(props: GroupsViewProps) {
                       best={best}
                       average={average}
                       rated={hasRatings}
+                      sort={sort}
                       first={i === 0}
                       top={sort === "match" && start + i === 0 && shown.length > 1 && group.match !== null}
                       emptyText={emptyText}

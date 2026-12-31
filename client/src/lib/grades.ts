@@ -77,12 +77,13 @@ export function alignBars(all: GradeBar[][], average: GradeBar[][] = []): GradeB
 /** semesterIndex() of the semesters with no withdrawals on record. */
 export type Missing = ReadonlySet<number>;
 
+/** The share of letter grades that were an A. Null when there were none. */
+export const shareOfAs = (stats: Stats): number | null =>
+  stats.graded ? sum(stats.counts, 0, 3) / stats.graded : null;
+
 /** The share who got an A, or who got a D or F or withdrew. Null when there's nothing to base it on. */
 export function measure(metric: "a" | "dfw", sections: Grades[], missing: Missing): number | null {
-  if (metric === "a") {
-    const stats = aggregate(sections);
-    return stats.graded ? sum(stats.counts, 0, 3) / stats.graded : null;
-  }
+  if (metric === "a") return shareOfAs(aggregate(sections));
   const stats = aggregate(sections.filter((s) => !missing.has(semesterIndex(s.semester))));
   const total = stats.graded + stats.withdrew;
   return stats.graded ? (sum(stats.counts, 9, 13) + stats.withdrew) / total : null;

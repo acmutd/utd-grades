@@ -109,9 +109,9 @@ export interface SortOption {
 
 const SORT_OPTIONS: SortOption[] = [
   { value: "match", label: "Best match" },
+  { value: "a", label: "Most A's" },
   { value: "mean", label: "Highest GPA" },
   { value: "mean-ASC", label: "Lowest GPA" },
-  { value: "a", label: "Most A's" },
   { value: "dfw", label: "Fewest D, F, W" },
   { value: "median", label: "Highest median" },
   { value: "median-ASC", label: "Lowest median" },
@@ -127,7 +127,7 @@ export function sortOptions(hasRatings: boolean, ranked = false): SortOption[] {
   return SORT_OPTIONS.filter((o) => !hidden.includes(o.value));
 }
 
-const defaultSort = (ranked: boolean) => (ranked ? "match" : "mean");
+const defaultSort = (ranked: boolean) => (ranked ? "match" : "a");
 
 /** The chosen sort, or the default if the list doesn't have it. */
 export function sortValue(query: ResultsQuery, ranked = false): string {
