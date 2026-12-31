@@ -1,17 +1,20 @@
+import type { ChartType } from "@/lib/chartOptions";
 import { formatGpa, type Stats } from "@/lib/stats";
 import type { RMPInstructor } from "@utd-grades/db";
 import { ChevronRight } from "lucide-react";
-import { MiniBars } from "./charts/MiniBars";
+import { MiniGraph } from "./charts/MiniGraph";
 
 interface OverviewCardProps {
   stats: Stats;
   /** Set when the page is about one professor. */
   rating: RMPInstructor | null;
+  /** How the small graph looks. */
+  graph: ChartType;
   onOpen: () => void;
 }
 
 /** A whole course or professor in one line, for phones. Opens the full chart, which would be below a long list. */
-export function OverviewCard({ stats, rating, onOpen }: OverviewCardProps) {
+export function OverviewCard({ stats, rating, graph, onOpen }: OverviewCardProps) {
   return (
     <button
       type="button"
@@ -21,7 +24,7 @@ export function OverviewCard({ stats, rating, onOpen }: OverviewCardProps) {
       <Figure value={formatGpa(stats.mean)} label="Mean GPA" />
       <Figure value={stats.median ?? "—"} label="Median" />
       {rating?.quality_rating && <Figure value={rating.quality_rating.toFixed(1)} label="RMP" />}
-      <MiniBars stats={stats} className="h-11 min-w-0 flex-1 gap-0.5" />
+      <MiniGraph type={graph} stats={stats} className="h-11 min-w-0 flex-1 gap-0.5" />
       <span className="sr-only">Show all grades</span>
       <ChevronRight className="-ml-1.5 size-5 shrink-0 self-center text-muted" aria-hidden />
     </button>

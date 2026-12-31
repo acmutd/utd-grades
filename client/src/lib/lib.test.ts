@@ -1,5 +1,5 @@
 import { GradesDatabase, type Grades } from "@utd-grades/db";
-import { COLORS, curve, niceTicks } from "../linkPreview/charts";
+import { COLORS, niceTicks } from "../linkPreview/charts";
 import { describeLink, previewQuery, replacePreviewTags } from "../linkPreview/describe";
 import { readFile } from "node:fs/promises";
 import { createElement } from "react";
@@ -10,6 +10,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { CORE_AREAS, getCoreCourses } from "./core";
 import { findStandouts, fitGrades, hasColors, sortByBest } from "./compare";
 import { groupCourses, groupProfessors, groupsOf, newestFirst, newestHeading, newestSemester, pastSemesters, sharedCourses } from "./courses";
+import { curve } from "./curve";
 import { alignBars, gradeBars, measure } from "./grades";
 import { groupByProfessor, ratingDate, ratingTags } from "./people";
 import { getPitch, POPULAR_SHOWN, TO_COMPARE_SHOWN, TO_TRY_SHOWN, TOTALS } from "./pitch";

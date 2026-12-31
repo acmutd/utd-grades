@@ -1,3 +1,4 @@
+import type { ChartType } from "@/lib/chartOptions";
 import { cn } from "@/lib/cn";
 import { shareOfAs } from "@/lib/grades";
 import { describeStrengths, FEW_STUDENTS, markBest, type Best, type Mark, type RankedGroup } from "@/lib/rank";
@@ -7,6 +8,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useId, type CSSProperties } from "react";
 import { BestMark } from "./BestMark";
+import { MiniGraph } from "./charts/MiniGraph";
 import { Checkbox } from "./ui/checkbox";
 import { SectionRows } from "./SectionRows";
 import { Explain, Hint } from "./ui/tooltip";
@@ -19,6 +21,10 @@ interface GroupRowProps {
   rated: boolean;
   /** What the list is sorted by. */
   sort: string;
+  /** How the small graph looks. */
+  graph: ChartType;
+  /** The most common grade's share in the whole list, so that the graphs can be compared. */
+  tallest: number | undefined;
   /** First in the ranking. */
   top: boolean;
   /** First on the page. On phones, that's the one that explains its numbers. */
@@ -37,17 +43,19 @@ interface GroupRowProps {
   onExpand: () => void;
 }
 
-const COLUMNS = "wide:grid-cols-[minmax(0,1fr)_repeat(var(--numbers),56px)]";
+/** The name, the graph and the numbers. */
+const COLUMNS =
+  "[--graph:76px] [--number:46px] wide:[--graph:88px] wide:[--number:52px] min-[75rem]:[--graph:136px] min-[75rem]:[--number:56px] wide:grid-cols-[minmax(0,1fr)_var(--graph)_var(--numbers)]";
 /** On phones, there's also an arrow, except while picking. */
-const NARROW_COLUMNS = "grid-cols-[minmax(0,1fr)_repeat(var(--numbers),46px)_20px]";
-const PICKING_COLUMNS = "grid-cols-[minmax(0,1fr)_repeat(var(--numbers),46px)]";
+const NARROW_COLUMNS = "grid-cols-[minmax(0,1fr)_var(--graph)_var(--numbers)_20px]";
+const PICKING_COLUMNS = "grid-cols-[minmax(0,1fr)_var(--graph)_var(--numbers)]";
 
 const RMP = "Quality out of 5 on Rate My Professors.";
 
 const formatShare = (share: number | null) => (share === null ? "—" : formatPercent(share));
 
 interface Extra {
-  key: "mean" | "dfw";
+  key: "a" | "mean" | "dfw";
   label: string;
   explain: string;
   getValue: (group: RankedGroup) => number | null;
@@ -56,6 +64,13 @@ interface Extra {
 
 /** The rest is a click away, but sorting by one of these shows it, or the order wouldn't make sense. */
 const EXTRAS: Extra[] = [
+  {
+    key: "a",
+    label: "A's",
+    explain: "A+, A or A-, out of everyone who got a letter grade.",
+    getValue: (group) => group.a,
+    format: formatShare,
+  },
   {
     key: "mean",
     label: "GPA",
@@ -73,8 +88,10 @@ const EXTRAS: Extra[] = [
 ];
 const sortedBy = (sort: string) => EXTRAS.find(({ key }) => key === sort.split("-")[0]);
 
-const countNumbers = (rated: boolean, sort: string) =>
-  ({ "--numbers": 1 + Number(rated) + Number(sortedBy(sort) !== undefined) }) as CSSProperties;
+function countNumbers(rated: boolean, sort: string) {
+  const count = Number(rated) + Number(sortedBy(sort) !== undefined);
+  return { "--numbers": count > 0 ? `repeat(${count}, var(--number))` : "0px" } as CSSProperties;
+}
 
 interface GroupHeaderProps {
   rated: boolean;
@@ -120,7 +137,7 @@ export function GroupHeader({ rated, sort, compared, picking, onCompareAll }: Gr
         ) : (
           <span />
         )}
-        <Explain text="A+, A or A-, out of everyone who got a letter grade.">A&apos;s</Explain>
+        <Explain text="How common each grade is, from A+ on the left to F on the right.">Grades</Explain>
         {extra && <Explain text={extra.explain}>{extra.label}</Explain>}
         {rated && <Explain text={RMP}>RMP</Explain>}
       </div>
@@ -166,6 +183,8 @@ export function GroupRow({
   average,
   rated,
   sort,
+  graph,
+  tallest,
   top,
   first,
   emptyText,
@@ -197,6 +216,8 @@ export function GroupRow({
   const showsFact = few || sort === "students";
   const quality = rating?.quality_rating || null;
   const extra = sortedBy(sort);
+  const empty = graded === 0 && quality === null;
+  const gotAnA = group.a === null ? null : `${formatPercent(group.a)} got an A`;
   const comparable = graded > 0;
   const reason = top ? describeStrengths(group) : null;
   const topMatch = top && !picking && (
@@ -244,7 +265,7 @@ export function GroupRow({
             picking && !comparable && "opacity-50"
           )}
         >
-          <span className="min-w-0">
+          <span className={cn("min-w-0", empty && "col-start-1 -col-end-2 wide:-col-end-1")}>
             <span className="flex items-center gap-2">
               <span className={cn("truncate font-semibold group-hover:text-link", !picking && "text-[17px]")}>{title}</span>
               {wide && topMatch}
@@ -270,15 +291,16 @@ export function GroupRow({
             {/* Next to the name, it would leave little room for it. */}
             {!wide && topMatch && <span className="mt-1 flex">{topMatch}</span>}
           </span>
-          {(stats.graded > 0 || quality !== null) && (
+          {!empty && (
             <>
-              <Cell
-                label="A's"
-                bare={picking}
-                text={formatShare(group.a)}
-                mark={few ? null : markBest(group.a, best.a, average.a)}
-                shaky={few}
-              />
+              <Hint
+                // On phones, a tap should open the row, wherever it is.
+                text={wide ? gotAnA : null}
+                className={cn("block px-1.5", few && "opacity-50")}
+              >
+                <MiniGraph type={graph} stats={stats} tallest={tallest} className="h-9 w-full gap-0.5" />
+                <span className="sr-only">{gotAnA}</span>
+              </Hint>
               {extra && (
                 <Cell
                   label={extra.label}

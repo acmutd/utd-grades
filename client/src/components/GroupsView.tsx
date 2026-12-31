@@ -12,7 +12,7 @@ import {
 import { findCompared } from "@/lib/compare";
 import { useDb } from "@/lib/db";
 import { measure } from "@/lib/grades";
-import { averageRating, bestOf, PRIORITIES, rankGroups, type Best, type RankedGroup } from "@/lib/rank";
+import { averageRating, bestOf, FEW_STUDENTS, PRIORITIES, rankGroups, type Best, type RankedGroup } from "@/lib/rank";
 import {
   aggregate,
   formatCount,
@@ -34,6 +34,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowLeftRight, X } from "lucide-react";
 import { Fragment, useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useSavedChartType } from "./charts/chartType";
 import { GroupHeader, GroupRow } from "./GroupRow";
 import { OverviewCard } from "./OverviewCard";
 import { ComparePanel, DetailPanel, PanelHeading } from "./Panels";
@@ -90,6 +91,7 @@ export function GroupsView(props: GroupsViewProps) {
   // Professors are there to choose between, a professor's courses aren't.
   const ranked = noun === "professor";
   const [priorities, setPriority] = usePriorities();
+  const [graph] = useSavedChartType();
   const groups = useMemo(
     () => rankGroups(props.groups, priorities, missing),
     [props.groups, priorities, missing]
@@ -236,6 +238,12 @@ export function GroupsView(props: GroupsViewProps) {
 
   const stats = useMemo(() => combinedStats(groups), [groups]);
   const best = useMemo(() => bestOf(shown), [shown]);
+  const tallest = useMemo(() => {
+    const solid = shown.filter((g) => g.stats.graded >= FEW_STUDENTS);
+    return solid.length > 0
+      ? Math.max(...solid.flatMap(({ stats }) => stats.counts.map((count) => count / stats.graded)))
+      : undefined;
+  }, [shown]);
   // Kept between renders, or the charts would think there's something new to draw.
   const sectionPanel = useMemo(
     () => (section ? { sections: [section], stats: aggregate([section]) } : null),
@@ -403,7 +411,7 @@ export function GroupsView(props: GroupsViewProps) {
       </div>
       {!wide && stats.graded > 0 && (
         <div key={semester ?? ALL} className="mb-5 animate-[fade-in_400ms]">
-          <OverviewCard stats={stats} rating={rating} onOpen={() => setOverviewOpen(true)} />
+          <OverviewCard stats={stats} rating={rating} graph={graph} onOpen={() => setOverviewOpen(true)} />
         </div>
       )}
 
@@ -513,6 +521,8 @@ export function GroupsView(props: GroupsViewProps) {
                       average={average}
                       rated={hasRatings}
                       sort={sort}
+                      graph={graph}
+                      tallest={tallest}
                       first={i === 0}
                       top={sort === "match" && start + i === 0 && shown.length > 1 && group.match !== null}
                       emptyText={emptyText}

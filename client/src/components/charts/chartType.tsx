@@ -13,8 +13,12 @@ const ICONS = [
 const ROOMY_QUERY = "(min-width: 68.75rem)";
 
 /** How every chart of grades looks. It's one setting, so it stays the same from one card to the next. */
+export const useSavedChartType = () =>
+  usePreference<ChartType>("type", CHART_SETTINGS.type, CHART_SETTINGS.type[0]);
+
+/** The same, with the switch to change it. */
 export function useChartType() {
-  const [type, setType] = usePreference<ChartType>("type", CHART_SETTINGS.type, CHART_SETTINGS.type[0]);
+  const [type, setType] = useSavedChartType();
   const roomy = useMediaQuery(ROOMY_QUERY);
   const control = (
     <FlipSwitch
