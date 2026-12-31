@@ -5,14 +5,15 @@ import {
   type ChartType,
   type GradeChartOptions,
 } from "@/lib/chartOptions";
+import { cn } from "@/lib/cn";
 import { barName, gradeBars, type GradeBar } from "@/lib/grades";
 import { formatCount, formatPercent, pluralize, type Stats } from "@/lib/stats";
 import { usePreference } from "@/lib/usePreference";
 import { memo, useMemo, type ReactNode } from "react";
-import { Bar, BarChart, Rectangle, Tooltip, XAxis, YAxis, type BarShapeProps } from "recharts";
+import { Bar, BarChart, DefaultZIndexes, Tooltip, XAxis, YAxis, ZIndexLayer } from "recharts";
 import { OptionRow, Options, OptionSwitch } from "../ui/options";
 import { FlipSwitch } from "../ui/flip-switch";
-import { ChartArea, DRAW } from "./ChartArea";
+import { ChartArea } from "./ChartArea";
 import { ChartHeading } from "./ChartHeading";
 import { ChartTooltip } from "./ChartTooltip";
 import { GradeLines } from "./GradeLines";
@@ -130,7 +131,7 @@ export function GradeChart({ type, title, action, ...props }: GradeChartProps) {
   );
 }
 
-/** Bars grow in, and move to their new height when showing something else. */
+/** Bars grow in, and change to their new height when showing something else. */
 const GradeBars = memo(function GradeBars({
   stats,
   average,
@@ -152,7 +153,7 @@ const GradeBars = memo(function GradeBars({
   const name = ({ key }: GradeBar) => barName(key, options);
   return (
     <figure aria-label={label} className="relative">
-      <ChartArea style={{ height }}>
+      <ChartArea height={height}>
         <BarChart data={bars} margin={{ top: 20, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
           <XAxis
             dataKey="key"
@@ -183,12 +184,10 @@ const GradeBars = memo(function GradeBars({
           />
           <Bar
             dataKey={unit}
-            radius={[4, 4, 0, 0]}
-            // It's kept while the bars move, unlike what's in their shape.
-            background={<Behind bars={bars} unit={unit} top={top} />}
-            // Without one, the chart leaves out grades that nobody got, and the numbers after them end up at the wrong bar.
-            shape={usual ? <NarrowBar /> : <Rectangle />}
-            {...DRAW}
+            // It's kept when the grades change, unlike the bar's own shape, so it can move.
+            background={<Slot bars={bars} unit={unit} top={top} />}
+            shape={drawNothing}
+            isAnimationActive={false}
           />
         </BarChart>
       </ChartArea>
@@ -227,8 +226,9 @@ interface AverageBar extends GradeBar {
 const IN_FRONT = 0.66;
 const LABEL_GAP = 6;
 const ROUND = 4;
+const drawNothing = () => null;
 
-interface BehindProps {
+interface SlotProps {
   bars: AverageBar[];
   unit: GradeChartOptions["unit"];
   /** What the full height stands for. */
@@ -241,47 +241,56 @@ interface BehindProps {
   height?: number;
 }
 
-/** What's usual, as a gray bar behind the colored one, and the colored one's number. */
-function Behind({ bars, unit, top, index = -1, x = 0, y = 0, width = 0, height = 0 }: BehindProps) {
+/** Only the top is round: the rest of it is cut off. */
+const upright = (height: number) => ({ y: -height, height: height + ROUND, rx: ROUND });
+const CUT_OFF = { clipPath: `inset(0 0 ${ROUND}px)` };
+const MOVES = "transition-[x,y,width,height] duration-500 ease-out";
+const GROWS = "origin-bottom animate-[grow_500ms_var(--ease-smooth)] [transform-box:fill-box]";
+
+/**
+ * A grade's bar and its number, with what's usual as a gray bar behind it. The chart could move its bars by itself, but
+ * from where they were on the page. When it also changes size, that's above or below the letters.
+ */
+function Slot({ bars, unit, top, index = -1, x = 0, y = 0, width = 0, height = 0 }: SlotProps) {
   const bar = bars[index];
   if (!bar) return null;
-  const usually = bar.usual === undefined ? null : (height * bar.usual) / top;
+  const usually = (height * (bar.usual ?? 0)) / top;
   const own = (height * bar[unit]) / top;
+  // Leaves some of the gray one visible on both sides.
+  const inFront = width * (bar.usual === undefined ? 1 : IN_FRONT);
   const label = unit === "share" ? formatPercent(bar.share) : formatCount(bar.count);
   return (
-    <g>
-      {usually !== null && (
+    <ZIndexLayer zIndex={DefaultZIndexes.bar}>
+      {/* Everything stands on this, so it moves at once, like the letters. */}
+      <g transform={`translate(${x + width / 2} ${y + height})`}>
         <rect
-          x={x}
-          y={y + height - usually}
+          x={-width / 2}
           width={width}
-          // Only the top is round: the rest of it is cut off.
-          height={usually + ROUND}
-          rx={ROUND}
+          {...upright(usually)}
           fill="var(--average)"
-          className="origin-bottom animate-[grow_500ms_var(--ease-smooth)] transition-[y,height] duration-500 ease-out [transform-box:fill-box]"
-          style={{ clipPath: `inset(0 0 ${ROUND}px)` }}
+          className={cn(MOVES, GROWS)}
+          style={CUT_OFF}
         />
-      )}
-      {bar[unit] > 0 && (
-        <text
-          key={label}
-          x={x + width / 2}
-          // On the colored one, also with the gray one behind it. Above that, it would look like the average's.
-          y={y + height - own - LABEL_GAP}
-          textAnchor="middle"
-          fill={usually === null ? "var(--muted)" : "var(--fg)"}
-          className="animate-[fade-in_300ms_250ms_backwards] text-[11px] wide:text-[13px]"
-        >
-          {label}
-        </text>
-      )}
-    </g>
+        <rect
+          x={-inFront / 2}
+          width={inFront}
+          {...upright(own)}
+          fill={bar.fill}
+          className={cn(MOVES, GROWS)}
+          style={CUT_OFF}
+        />
+        {bar[unit] > 0 && (
+          <text
+            // On the colored one, also with the gray one behind it. Above that, it would look like the average's.
+            style={{ transform: `translateY(${-own - LABEL_GAP}px)` }}
+            textAnchor="middle"
+            fill={bar.usual === undefined ? "var(--muted)" : "var(--fg)"}
+            className="animate-[fade-in_300ms_250ms_backwards] text-[11px] transition-[transform,fill] duration-500 ease-out wide:text-[13px]"
+          >
+            {label}
+          </text>
+        )}
+      </g>
+    </ZIndexLayer>
   );
-}
-
-/** Leaves some of the gray one visible on both sides. The chart passes the rest. */
-function NarrowBar(props: Partial<BarShapeProps>) {
-  const { x = 0, width = 0 } = props;
-  return <Rectangle {...props} x={x + (width * (1 - IN_FRONT)) / 2} width={width * IN_FRONT} />;
 }

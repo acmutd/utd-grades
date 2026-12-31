@@ -93,11 +93,12 @@ export const GradeLines = memo(function GradeLines({
     <div>
       <figure aria-label={label}>
         <ChartArea
-          style={{ height }}
+          height={height}
           // For when one is brought out.
           className="[&_path]:transition-[stroke-opacity,stroke-width,fill-opacity] [&_path]:duration-200"
         >
-          <AreaChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+          {/* The lines would move from where they were on the page, so with another height they're drawn again. */}
+          <AreaChart key={height} data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis
               dataKey="key"
