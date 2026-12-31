@@ -441,26 +441,27 @@ describe("grades", () => {
 describe("rankGroups", () => {
   const priorities = new Set<Priority>(["grades", "passing", "reviews"]);
   const rank = (search: string) => rankGroups(groupProfessors(db, resolve(search, "course").sections), priorities, new Set());
-  const make = (graded: number, mean: number, quality: number | null = null) => {
+  const make = (graded: number, a: number, quality: number | null = null) => {
     const base = rank("CS 1337").find((g) => g.rating)!;
     const rating = quality && { ...base.rating!, quality_rating: quality, ratings_count: 100 };
-    return { ...base, rating: rating || null, stats: { ...aggregate([]), graded, mean } };
+    const counts = aggregate([]).counts.with(0, graded * a).with(-1, graded * (1 - a));
+    return { ...base, rating: rating || null, stats: { ...aggregate([]), graded, counts } };
   };
 
   test("a few lucky students don't beat a long record", () => {
-    const [tiny, proven] = rankGroups([make(10, 3.6), make(1000, 3.4), make(1000, 2.6)], priorities, new Set());
+    const [tiny, proven] = rankGroups([make(10, 0.7), make(1000, 0.6), make(1000, 0.2)], priorities, new Set());
     expect(proven!.match!).toBeGreaterThan(tiny!.match!);
   });
 
-  test("higher grades and better reviews both help", () => {
-    const [low, high] = rankGroups([make(1000, 2.6), make(1000, 3.4)], priorities, new Set());
+  test("more A's and better reviews both help", () => {
+    const [low, high] = rankGroups([make(1000, 0.2), make(1000, 0.6)], priorities, new Set());
     expect(high!.match!).toBeGreaterThan(low!.match!);
-    const [bad, good] = rankGroups([make(1000, 3, 2), make(1000, 3, 4.5)], priorities, new Set());
+    const [bad, good] = rankGroups([make(1000, 0.4, 2), make(1000, 0.4, 4.5)], priorities, new Set());
     expect(good!.match!).toBeGreaterThan(bad!.match!);
   });
 
   test("only the chosen priorities count", () => {
-    const pair = [make(1000, 3.5, 2), make(1000, 2.5, 4.5)];
+    const pair = [make(1000, 0.6, 2), make(1000, 0.2, 4.5)];
     const best = (priority: Priority) => {
       const [a, b] = rankGroups(pair, new Set([priority]), new Set());
       return a!.match! > b!.match! ? "grades" : "reviews";
@@ -470,9 +471,9 @@ describe("rankGroups", () => {
   });
 
   test("says what someone is better than average at, out of what was chosen", () => {
-    const pair = [make(1000, 3.5, 2), make(1000, 2.5, 4.5)];
+    const pair = [make(1000, 0.6, 2), make(1000, 0.2, 4.5)];
     const strengths = (chosen: Priority[]) => rankGroups(pair, new Set(chosen), new Set()).map(describeStrengths);
-    expect(strengths(["grades", "reviews"])).toEqual(["Higher grades than average", "Better reviews than average"]);
+    expect(strengths(["grades", "reviews"])).toEqual(["More A's than average", "Better reviews than average"]);
     expect(strengths(["reviews"])).toEqual([null, "Better reviews than average"]);
     expect(describeStrengths({ strengths: ["reviews", "passing"] })).toBe(
       "Better reviews and fewer D/F/Ws than average"
@@ -500,11 +501,11 @@ describe("rankGroups", () => {
 
   test("the average rating counts every rating once", () => {
     const rated = (quality: number, count: number) => {
-      const group = make(100, 3, quality);
+      const group = make(100, 0.4, quality);
       return { ...group, rating: { ...group.rating!, ratings_count: count } };
     };
-    expect(averageRating([rated(5, 1), rated(2, 3), make(100, 3)])).toBe(2.75);
-    expect(averageRating([make(100, 3)])).toBeNull();
+    expect(averageRating([rated(5, 1), rated(2, 3), make(100, 0.4)])).toBe(2.75);
+    expect(averageRating([make(100, 0.4)])).toBeNull();
   });
 
   test("the best numbers come from professors with enough students", () => {

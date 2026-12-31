@@ -1,9 +1,9 @@
 import type { Group } from "./courses";
-import { measure, type Missing } from "./grades";
+import { measure, shareOfAs, type Missing } from "./grades";
 
 /** What a student can care about when choosing a professor. */
 export const PRIORITIES = [
-  { key: "grades", label: "High grades", short: "grades", strength: "higher grades" },
+  { key: "grades", label: "Many A's", short: "A's", strength: "more A's" },
   { key: "passing", label: "Few D, F, W", short: "D/F/Ws", strength: "fewer D/F/Ws" },
   { key: "reviews", label: "Good reviews", short: "reviews", strength: "better reviews" },
   { key: "easy", label: "Low difficulty", short: "difficulty", strength: "lower difficulty" },
@@ -35,14 +35,14 @@ export interface RankedGroup extends Group {
 export function rankGroups(groups: Group[], priorities: ReadonlySet<Priority>, missing: Missing): RankedGroup[] {
   const measured = groups.map((group) => ({
     ...group,
-    a: measure("a", group.sections, missing),
+    a: shareOfAs(group.stats),
     dfw: measure("dfw", group.sections, missing),
   }));
 
   const students = (g: Group) => g.stats.graded;
   const ratings = (g: Group) => g.rating?.ratings_count ?? 0;
   const scales: Record<Priority, number[]> = {
-    grades: scores(measured, (g) => g.stats.mean, students, FEW_STUDENTS),
+    grades: scores(measured, (g) => g.a, students, FEW_STUDENTS),
     passing: scores(measured, (g) => (g.dfw === null ? null : -g.dfw), students, FEW_STUDENTS),
     reviews: scores(measured, (g) => g.rating?.quality_rating || null, ratings, FEW_RATINGS),
     easy: scores(
