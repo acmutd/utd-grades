@@ -266,3 +266,9 @@
   animation: none;
   mix-blend-mode: normal;
 }
+
+@keyframes float {
+  50% {
+    transform: translateY(-14px);
+  }
+}

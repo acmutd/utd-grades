@@ -1,14 +1,17 @@
 import { Footer } from "@/components/Footer";
-import { Hero } from "@/components/Hero";
+import { Hero, Orbs } from "@/components/Hero";
 import { MoreReasons } from "@/components/MoreReasons";
 import { Reasons } from "@/components/Reasons";
 import { ThemeMenu } from "@/components/ThemeMenu";
 import { useDbIfReady } from "@/lib/db";
 import { getPitch } from "@/lib/pitch";
-import { useEffect, useMemo } from "react";
+import { useMouseDepth } from "@/lib/useMouseDepth";
+import { useEffect, useMemo, useRef } from "react";
 
 export function Landing() {
   const db = useDbIfReady();
+  const page = useRef<HTMLDivElement>(null);
+  useMouseDepth(page);
   const pitch = useMemo(() => db && getPitch(db), [db]);
 
   useEffect(() => {
@@ -18,7 +21,8 @@ export function Landing() {
   }, []);
 
   return (
-    <div className="relative flex min-h-dvh flex-col">
+    <div ref={page} className="relative flex min-h-dvh flex-col">
+      <Orbs />
       <header className="absolute top-0 right-0 z-10 px-4 py-3 wide:px-6 wide:py-4">
         <ThemeMenu />
       </header>
