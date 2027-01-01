@@ -2,6 +2,8 @@ node_modules/
 build/
 .next/
 out/
+out-server/
+recap-posts/
 *.sqlite3
 tsconfig.tsbuildinfo
 .idea

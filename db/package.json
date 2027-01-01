@@ -7,8 +7,9 @@
   "scripts": {
     "build": "npx tsc --build",
     "createDb": "node build/import/index.js",
+    "refreshRatings": "node build/ratings/refresh.js",
     "syncEnhancedCsvs": "node scripts/syncEnhancedCsvs.mjs",
-    "lint": "npx eslint src/*",
+    "lint": "eslint src",
     "test": "jest"
   },
   "dependencies": {

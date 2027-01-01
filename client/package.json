@@ -1,52 +1,43 @@
 {
   "name": "@utd-grades/client",
-  "version": "1.4.0",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
   "engines": {
     "node": "24.x",
     "npm": ">=10.0.0"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "export": "next export",
-    "start": "next start",
-    "lint": "npx eslint \"src/**/*.{ts,tsx}\""
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --config vite.server.config.ts",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@ant-design/icons": "^4.8.3",
+    "@tanstack/react-router": "^1.172.1",
     "@utd-grades/db": "^1.0.0",
-    "antd": "^4.24.16",
-    "chart.js": "^3.9.1",
-    "lodash.debounce": "^4.0.8",
-    "next": "^12.3.7",
-    "react": "^17.0.2",
-    "react-chartjs-2": "^4.3.1",
-    "react-dom": "^17.0.2",
-    "react-query": "^3.39.3",
-    "react-scroll": "^1.9.3",
-    "react-transition-group": "^4.4.5",
-    "sql.js": "^1.13.0"
+    "@vercel/og": "^1.4.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "radix-ui": "^1.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
+    "sql.js": "^1.13.0",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@types/lodash.debounce": "^4.0.9",
-    "@types/react": "^17.0.88",
-    "@types/react-scroll": "^1.8.10",
-    "@types/sql.js": "^1.4.9",
-    "@typescript-eslint/eslint-plugin": "^5.62.0",
-    "@typescript-eslint/parser": "^5.62.0",
-    "autoprefixer": "^10.6.1",
-    "eslint": "^8.57.0",
-    "eslint-config-next": "^12.3.7",
-    "eslint-config-prettier": "^8.10.0",
-    "eslint-plugin-jest": "^26.9.0",
-    "node-polyfill-webpack-plugin": "^1.1.4",
-    "path": "^0.12.7",
-    "postcss": "^8.4.14",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^4.9.5",
-    "webpack": "^5.101.0"
-  },
-  "optionalDependencies": {
-    "@next/swc-linux-x64-gnu": "^12.3.4"
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

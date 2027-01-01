@@ -137,6 +137,9 @@ export function rowToGrades(row: ParamsObject): Grades | null {
     instructor5: null,
     instructor6: null,
 
+    classId: row["classId"] as number,
+    sharedWith: (row["sharedWith"] as string | null)?.split(",") ?? [],
+
     totalStudents: getTotalStudents(row),
     average: getAverage(row),
     stats: {
@@ -161,6 +164,7 @@ export function rowToInstructor(row: ParamsObject): RMPInstructor | null {
     course_ratings: row["course_ratings"] as string,
     overall_grade_rating: row["overall_grade_rating"] as number,
     total_grade_count: row["total_grade_count"] as number,
+    last_updated: row["last_updated"] as string | null,
   };
 }
 
@@ -185,6 +189,19 @@ export const SEASONS: Record<Season, number> = {
   Fall: 2,
 };
 
+/**
+ * Split a search into tokens: first on whitespace, then on other criteria.
+ * The regex matches variable-credit courses with an optional section (4V12, 4V12.001), all courses.sec (####.xxx)
+ * strings, standalone numbers, and standalone non-numeric words.
+ */
+export function tokenizeSearch(search: string): string[] {
+  return search
+    .split(/\s/)
+    .flatMap((x) =>
+      Array.from(x.matchAll(/\d[a-z]\d{2}(?:\.\S*)?|\d{4}\.\S*|\d+|\D+/gi), (m) => m[0])
+    );
+}
+
 export function createWhereString(search: string): string {
   /*
   subject: 'CS' should match 'CS' but not 'HCS'
@@ -192,16 +209,10 @@ export function createWhereString(search: string): string {
   courseName: 'Computer' should match 'Computer Science 2'
   semester: '20', '18', '2018', 'Fall' should all match 'Fall 2018'
   instructor1: 'John', 'Cole' should match 'John Cole'. 'Ali' should match 'Alice' but not 'Salisbury'
-
-  Split into tokens: first on whitespace, then on other criteria
-  The regex matches all courses.sec (####.xxx) strings, standalone numbers, and standalone non-numeric words
    */
 
-  const tokens = search
-    .split(/\s/)
-    .flatMap((x) => Array.from(x.matchAll(/\d{4}\.\S*|\d+|\D+/g), (m) => m[0]));
-
-  return tokens
+  return tokenizeSearch(search)
+    .map((token) => token.replace(/'/g, "''")) // escape quotes, so names like O'Brien don't end the string early
     .map(
       (s) => `(
       subject LIKE '${s}%' OR

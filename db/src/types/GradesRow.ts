@@ -34,4 +34,8 @@ export interface GradesRow {
   instructor5: number | null;
   instructor6: number | null;
   instructor1NetId: string | null;
+  /** The id of the class's main listing. Its own id, unless the class is listed under several subjects. */
+  classId: number;
+  /** The other subjects it's listed under, separated by commas. Every listing has the grades of the whole class. */
+  sharedWith: string | null;
 }

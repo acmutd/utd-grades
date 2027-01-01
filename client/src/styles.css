@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Gilroy";
+  font-weight: 300;
+  src: url("/fonts/Gilroy-Light.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  font-weight: 400;
+  src: url("/fonts/Gilroy-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  font-weight: 600;
+  src: url("/fonts/Gilroy-SemiBold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  font-weight: 700;
+  src: url("/fonts/Gilroy-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --card: #151518;
+  --raised: #242429;
+  --fg: #fafafa;
+  --muted: #a9a9b0;
+  --line: #ffffff24;
+  --field: #85858c;
+  /* Behind the colored bars. */
+  --average: #4b4b52;
+  --link: #ff7ac6;
+  /* ACM UTD's, from acmutd.co. White is readable on all of it. */
+  --brand: linear-gradient(94deg, #e10087 10%, #4004c0 94%);
+  --brand-text: linear-gradient(94deg, #ff5db4, #a07bff);
+  --glow-1: #e1008733;
+  --glow-2: #008cf12e;
+  --glow-3: #5200ff3d;
+  /* Tell lines apart. They don't mean anything, unlike the grades' colors. */
+  --series-1: #4c9df5;
+  --series-2: #f0813f;
+  --series-3: #1cc4a5;
+  --series-4: #e0a526;
+  --series-5: #ea6ba0;
+  --series-6: #a594f5;
+  --series-7: #57c462;
+  --series-8: #f07672;
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --card: #f6f4f8;
+  --raised: #e9e6ee;
+  --fg: #1a1a1a;
+  --muted: #595961;
+  --line: #0000001f;
+  --field: #767676;
+  --average: #c9c9cb;
+  --link: #b8006e;
+  --brand-text: linear-gradient(94deg, #cc007a, #4004c0);
+  --glow-1: #e1008714;
+  --glow-2: #008cf114;
+  --glow-3: #5200ff12;
+  --series-1: #1f6fd0;
+  --series-2: #cf5410;
+  --series-3: #008a70;
+  --series-4: #a16f00;
+  --series-5: #c9417a;
+  --series-6: #6a4ce2;
+  --series-7: #2c7f35;
+  --series-8: #cc3536;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-link: var(--link);
+  --color-black: #000;
+  --color-white: #fff;
+  --font-sans: "Gilroy", "Segoe UI", system-ui, sans-serif;
+  /* Where the results page goes from one column to two. Matches WIDE_QUERY in lib/useMediaQuery.ts. */
+  --breakpoint-wide: 56.25rem;
+  --animate-pop-in: pop-in 180ms var(--ease-smooth);
+  --animate-pop-out: pop-out 120ms ease-in forwards;
+  --animate-rise: rise 450ms var(--ease-smooth);
+}
+
+@utility bg-brand {
+  background-image: var(--brand);
+}
+
+@utility text-brand {
+  background-image: var(--brand-text);
+  background-clip: text;
+  color: transparent;
+}
+
+@layer base {
+  /* Soft lights in the corners, that stay in place while scrolling. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(46rem 34rem at 0% 100%, var(--glow-1), transparent 70%),
+      radial-gradient(44rem 36rem at 100% 40%, var(--glow-2), transparent 70%),
+      radial-gradient(40rem 26rem at 12% 0%, var(--glow-3), transparent 70%);
+  }
+
+  ::selection {
+    background: #e10087;
+    color: #fff;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  button:not(:disabled),
+  [role="option"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* For rows that scroll sideways, where part of the next item shows that there's more. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Going from the landing page to the results and back: the logo and search bar move to their new place, the rest fades. */
+::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-smooth);
+}
+
+::view-transition-old(root) {
+  animation-duration: 180ms;
+}
+
+::view-transition-new(root) {
+  animation-duration: 350ms;
+}
+
+::view-transition-old(search),
+::view-transition-new(search) {
+  height: 100%;
+}
+
+/* Changing the theme (see lib/theme.ts). The whole page changes as one picture, instead of in parts. */
+[data-theme-change] * {
+  view-transition-name: none !important;
+  /* Colors that change slowly would still be the old ones when the picture is taken. */
+  transition: none !important;
+}
+
+[data-theme-change="fade"]::view-transition-old(root),
+[data-theme-change="fade"]::view-transition-new(root) {
+  animation-duration: 300ms;
+}
+
+/* The new theme is drawn over the old one, in a circle that grows. */
+[data-theme-change="spread"]::view-transition-old(root),
+[data-theme-change="spread"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-14px);
+  }
+}

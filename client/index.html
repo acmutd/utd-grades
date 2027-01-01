@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- preview -->
+    <!-- How links look in chat apps. Links to results get others instead: see src/linkPreview. -->
+    <title>UTD Grades</title>
+    <meta
+      name="description"
+      content="See how students did in any given class at UT Dallas. And it's free, forever."
+    />
+    <meta property="og:site_name" content="UTD Grades" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="UTD Grades" />
+    <meta
+      property="og:description"
+      content="See how students did in any given class at UT Dallas. And it's free, forever."
+    />
+    <!-- Chat apps need the full address. -->
+    <meta property="og:image" content="https://www.utdgrades.com/api/og" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTD Grades by ACM Development" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /preview -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script>
+      // Runs before first paint so the page never flashes the wrong theme. Keep in sync with src/lib/theme.ts.
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

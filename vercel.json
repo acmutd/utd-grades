@@ -5,7 +5,23 @@
   "outputDirectory": "client/out",
   "installCommand": "npm install",
   "framework": null,
+  "functions": {
+    "api/*.mjs": {
+      "includeFiles": "{client/out/index.html,client/public/ACMDev-logo-white.svg,client/public/fonts/Gilroy-{Regular,Bold}.ttf,db/utdgrades.sqlite3,node_modules/sql.js/dist/sql-wasm.wasm}"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/results",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|WhatsApp|TelegramBot|LinkedInBot|SkypeUriPreview|GroupMeBot|redditbot|Snap URL Preview|Bluesky Cardyb|Mastodon|Iframely|Embedly).*"
+        }
+      ],
+      "destination": "/api/page"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

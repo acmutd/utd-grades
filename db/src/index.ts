@@ -3,3 +3,4 @@
 export * from "./search/GradesDatabase";
 export * from "./types/Grades";
 export * from "./types/RMPInstructors";
+export { SEASONS, tokenizeSearch } from "./search/utils";
