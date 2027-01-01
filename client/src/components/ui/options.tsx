@@ -72,9 +72,9 @@ export function OptionSwitch({ label, on, onChange }: OptionSwitchProps) {
         id={id}
         checked={on}
         onCheckedChange={onChange}
-        className="h-6.5 w-11 shrink-0 rounded-full border border-field bg-raised p-[3px] data-[state=checked]:border-fg data-[state=checked]:bg-fg"
+        className="h-6.5 w-11 shrink-0 rounded-full border border-field bg-raised p-[3px] bg-origin-border data-[state=checked]:border-transparent data-[state=checked]:bg-brand"
       >
-        <Switch.Thumb className="block size-4.5 rounded-full bg-field transition-transform data-[state=checked]:translate-x-4.5 data-[state=checked]:bg-bg" />
+        <Switch.Thumb className="block size-4.5 rounded-full bg-field transition-transform data-[state=checked]:translate-x-4.5 data-[state=checked]:bg-white" />
       </Switch.Root>
     </div>
   );

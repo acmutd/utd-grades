@@ -235,7 +235,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
             onBlur={() => setListOpen(false)}
             onKeyDown={handleKeyDown}
             className={cn(
-              "w-full rounded-full border-[1.5px] border-field bg-bg text-ellipsis placeholder:text-muted max-wide:placeholder:tracking-tight focus:border-fg focus:outline-none",
+              "w-full rounded-full border-[1.5px] border-field bg-bg text-ellipsis placeholder:text-muted max-wide:placeholder:tracking-tight focus:border-link focus:outline-none",
               full
                 ? "h-11.5 min-w-0 flex-1 border-transparent pr-12 pl-1 text-lg focus:border-transparent"
                 : large
@@ -266,7 +266,7 @@ export function SearchBox({ initialValue = "", size = "regular", repeated = fals
               aria-label="Search"
               className={cn(
                 "absolute grid size-11 place-items-center rounded-full transition",
-                large ? "top-2 right-2 bg-fg text-bg hover:opacity-85" : "top-px right-1 hover:bg-raised"
+                large ? "top-2 right-2 bg-brand text-white hover:opacity-85" : "top-px right-1 hover:bg-raised"
               )}
             >
               <Search className={large ? "size-5.5" : "size-5"} aria-hidden />

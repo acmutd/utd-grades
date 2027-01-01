@@ -81,7 +81,7 @@ class LoadError extends Component<{ children: ReactNode }, { failed: boolean }> 
         <button
           type="button"
           onClick={() => location.reload()}
-          className="mt-5 h-11 rounded-full bg-fg px-6 font-semibold text-bg"
+          className="mt-5 h-11 rounded-full bg-brand px-6 font-semibold text-white"
         >
           Try again
         </button>

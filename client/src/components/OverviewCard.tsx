@@ -19,7 +19,7 @@ export function OverviewCard({ stats, rating, graph, onOpen }: OverviewCardProps
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-end gap-4 rounded-2xl bg-card py-3.5 pr-2.5 pl-4 text-left transition-colors active:bg-raised"
+      className="flex w-full items-end gap-4 rounded-2xl bg-card outline outline-line -outline-offset-1 py-3.5 pr-2.5 pl-4 text-left transition-colors active:bg-raised"
     >
       <Figure value={formatGpa(stats.mean)} label="Mean GPA" />
       <Figure value={stats.median ?? "—"} label="Median" />

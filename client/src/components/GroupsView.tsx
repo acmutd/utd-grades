@@ -557,7 +557,7 @@ export function GroupsView(props: GroupsViewProps) {
         <motion.div
           ref={panelRef}
           // On phones, all of this opens in a sheet instead.
-          className="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-2xl [scrollbar-width:thin] max-wide:hidden"
+          className="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto rounded-2xl outline outline-line [scrollbar-width:thin] max-wide:hidden"
         >
           {wide && (detail || overview)}
         </motion.div>
@@ -582,7 +582,7 @@ export function GroupsView(props: GroupsViewProps) {
                 if (compared.length === 0) setCompared(comparable);
                 setCompareOpen(true);
               }}
-              className="h-11 shrink-0 rounded-full bg-fg px-5 font-semibold text-bg transition-opacity duration-200 disabled:opacity-40"
+              className="h-11 shrink-0 rounded-full bg-brand px-5 font-semibold text-white transition-opacity duration-200 disabled:opacity-40"
             >
               Compare
               {compared.length === 0 ? ` all ${comparable.length}` : compared.length > 1 && ` ${compared.length}`}

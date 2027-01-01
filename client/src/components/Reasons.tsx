@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MiniBars } from "./charts/MiniBars";
 
-export const CARD = "rounded-3xl p-6 wide:p-10";
+export const CARD = "rounded-3xl p-6 outline outline-line -outline-offset-1 wide:p-10";
 
 interface ReasonsProps {
   /** Null while the data is loading. */
@@ -51,7 +51,7 @@ export function Reasons({ pitch, upcoming }: ReasonsProps) {
         </ul>
       </section>
 
-      <section className={cn(CARD, "flex flex-col bg-[#30c737] text-black wide:col-span-5")}>
+      <section className={cn(CARD, "flex flex-col bg-brand text-white wide:col-span-5")}>
         <h2 className="text-[26px] leading-tight font-bold text-balance wide:text-4xl">
           Real UT Dallas grades
         </h2>

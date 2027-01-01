@@ -4,8 +4,8 @@ import type { CSSProperties, ReactNode } from "react";
 
 // Drawn by Satori, like the pictures in link previews: see ../linkPreview/Card.tsx for what that means.
 
-const DARK = "#1b1b1b";
-const LIGHT = "#ececec";
+const DARK = "#0a0a0a";
+const LIGHT = "#fafafa";
 const SITE = "utdgrades.com";
 
 export interface Logos {
@@ -175,7 +175,7 @@ export function Cover({ recap, logos }: { recap: Recap; logos: Logos }) {
       <div style={{ fontSize: 200, fontWeight: 700, lineHeight: 1, letterSpacing: -6 }}>{season}</div>
       <div style={{ fontSize: 200, fontWeight: 700, lineHeight: 1, letterSpacing: -6 }}>{String(year)}</div>
       <div style={{ fontSize: 200, lineHeight: 1, letterSpacing: -6 }}>recap</div>
-      <div style={{ fontSize: 46, lineHeight: 1.3, marginTop: 60, color: "#a9a9a9" }}>
+      <div style={{ fontSize: 46, lineHeight: 1.3, marginTop: 60, color: "#a9a9b0" }}>
         {`How ${formatCount(recap.stats.graded)} grades at UT Dallas turned out`}
       </div>
       <Strip />
@@ -190,7 +190,7 @@ export function Closing({ logos }: { logos: Logos }) {
       <div style={{ display: "block", fontSize: 130, fontWeight: 700, lineHeight: 1.05, letterSpacing: -4 }}>
         How did your class do?
       </div>
-      <div style={{ display: "block", fontSize: 46, lineHeight: 1.35, marginTop: 50, color: "#a9a9a9" }}>
+      <div style={{ display: "block", fontSize: 46, lineHeight: 1.35, marginTop: 50, color: "#a9a9b0" }}>
         {`Look up any class or professor at ${SITE}. It's free, forever.`}
       </div>
       <Strip />

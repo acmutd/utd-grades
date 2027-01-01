@@ -298,7 +298,7 @@ function ClassPicker({ classes, count, picked, onPick }: ClassPickerProps) {
               onClick={() => onPick(i)}
               className={cn(
                 "relative min-w-0 rounded-full px-4 text-left whitespace-nowrap transition duration-200 max-wide:h-11 max-wide:shrink-0 wide:rounded-2xl wide:py-3",
-                i === picked ? "bg-fg text-bg" : "bg-bg hover:bg-raised"
+                i === picked ? "bg-brand text-white" : "bg-bg hover:bg-raised"
               )}
             >
               <b className="block font-bold">{code}</b>

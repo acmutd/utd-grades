@@ -32,16 +32,22 @@
 
 :root {
   color-scheme: dark;
-  --bg: #1b1b1b;
-  --card: #262626;
-  --raised: #333333;
-  --fg: #ececec;
-  --muted: #a9a9a9;
-  --line: #ffffff1f;
-  --field: #8c8c8c;
+  --bg: #0a0a0a;
+  --card: #151518;
+  --raised: #242429;
+  --fg: #fafafa;
+  --muted: #a9a9b0;
+  --line: #ffffff24;
+  --field: #85858c;
   /* Behind the colored bars. */
-  --average: #505050;
-  --link: #9db1f0;
+  --average: #4b4b52;
+  --link: #ff7ac6;
+  /* ACM UTD's, from acmutd.co. White is readable on all of it. */
+  --brand: linear-gradient(94deg, #e10087 10%, #4004c0 94%);
+  --brand-text: linear-gradient(94deg, #ff5db4, #a07bff);
+  --glow-1: #e1008733;
+  --glow-2: #008cf12e;
+  --glow-3: #5200ff3d;
   /* Tell lines apart. They don't mean anything, unlike the grades' colors. */
   --series-1: #4c9df5;
   --series-2: #f0813f;
@@ -57,14 +63,18 @@
 [data-theme="light"] {
   color-scheme: light;
   --bg: #ffffff;
-  --card: #f5f5f5;
-  --raised: #e9e9eb;
+  --card: #f6f4f8;
+  --raised: #e9e6ee;
   --fg: #1a1a1a;
-  --muted: #595959;
+  --muted: #595961;
   --line: #0000001f;
   --field: #767676;
   --average: #c9c9cb;
-  --link: #1e40af;
+  --link: #b8006e;
+  --brand-text: linear-gradient(94deg, #cc007a, #4004c0);
+  --glow-1: #e1008714;
+  --glow-2: #008cf114;
+  --glow-3: #5200ff12;
   --series-1: #1f6fd0;
   --series-2: #cf5410;
   --series-3: #008a70;
@@ -95,7 +105,34 @@
   --animate-rise: rise 450ms var(--ease-smooth);
 }
 
+@utility bg-brand {
+  background-image: var(--brand);
+}
+
+@utility text-brand {
+  background-image: var(--brand-text);
+  background-clip: text;
+  color: transparent;
+}
+
 @layer base {
+  /* Soft lights in the corners, that stay in place while scrolling. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(46rem 34rem at 0% 100%, var(--glow-1), transparent 70%),
+      radial-gradient(44rem 36rem at 100% 40%, var(--glow-2), transparent 70%),
+      radial-gradient(40rem 26rem at 12% 0%, var(--glow-3), transparent 70%);
+  }
+
+  ::selection {
+    background: #e10087;
+    color: #fff;
+  }
+
   html,
   body,
   #root {

@@ -4,7 +4,7 @@ import { FACTS_SHOWN, type Fact } from "@/lib/recap";
 import { semesterLabel } from "@/lib/stats";
 import { Link } from "@tanstack/react-router";
 
-const TILE = "flex h-full flex-col rounded-2xl bg-card p-5 wide:p-6";
+const TILE = "flex h-full flex-col rounded-2xl bg-card p-5 outline outline-line -outline-offset-1 wide:p-6";
 
 /** Fun facts about the latest semester. */
 export function Recap({ pitch }: { pitch: Pitch | null }) {

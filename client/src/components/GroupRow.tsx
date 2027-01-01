@@ -223,7 +223,7 @@ export function GroupRow({
   const topMatch = top && !picking && (
     <Hint
       text={reason}
-      className="shrink-0 animate-[fade-in_300ms] rounded-md bg-fg px-1.5 py-0.5 text-xs font-semibold text-bg"
+      className="shrink-0 animate-[fade-in_300ms] rounded-md bg-brand px-1.5 py-0.5 text-xs font-semibold text-white"
     >
       Top match
     </Hint>

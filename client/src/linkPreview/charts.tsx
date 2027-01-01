@@ -8,12 +8,12 @@ import type { Chart, Compared } from "./describe";
 
 /** The dark theme's colors, since Satori doesn't know the ones in styles.css. */
 export const COLORS = {
-  bg: "#1b1b1b",
-  fg: "#ececec",
-  muted: "#a9a9a9",
-  line: "#3a3a3a",
-  field: "#8c8c8c",
-  average: "#505050",
+  bg: "#0a0a0a",
+  fg: "#fafafa",
+  muted: "#a9a9b0",
+  line: "#2d2d30",
+  field: "#85858c",
+  average: "#4b4b52",
   series: ["#4c9df5", "#f0813f", "#1cc4a5", "#e0a526", "#ea6ba0", "#a594f5", "#57c462", "#f07672"],
 };
 

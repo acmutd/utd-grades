@@ -6,6 +6,13 @@ import type { Chart, Picture } from "./describe";
 
 const { bg: BG, fg: FG, muted: MUTED, line: LINE } = COLORS;
 
+/** The soft lights in the corners, like on the page. */
+const GLOW = [
+  "radial-gradient(circle at 0% 100%, #e1008740, #e1008700 42%)",
+  "radial-gradient(circle at 100% 40%, #008cf133, #008cf100 45%)",
+  "radial-gradient(circle at 12% 0%, #5200ff4d, #5200ff00 40%)",
+].join(", ");
+
 const oneLine = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as const;
 
 interface CardProps<P = Picture> {
@@ -41,7 +48,8 @@ function Frame({ style, children }: { style?: CSSProperties; children: ReactNode
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "52px 64px 44px",
-        background: BG,
+        backgroundColor: BG,
+        backgroundImage: GLOW,
         color: FG,
         fontFamily: "Gilroy",
         ...style,

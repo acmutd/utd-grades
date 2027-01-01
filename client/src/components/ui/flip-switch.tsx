@@ -27,7 +27,7 @@ export function FlipSwitch({ on, onChange, options, ...props }: FlipSwitchProps)
       {...props}
     >
       {/* Half of the inside. Stretches a bit while it's pressed. */}
-      <Switch.Thumb className="absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-fg transition-[left,width] duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)] group-active:w-[calc(50%+3px)] data-[state=checked]:left-1/2 group-active:data-[state=checked]:left-[calc(50%-6px)]" />
+      <Switch.Thumb className="absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-brand transition-[left,width] duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)] group-active:w-[calc(50%+3px)] data-[state=checked]:left-1/2 group-active:data-[state=checked]:left-[calc(50%-6px)]" />
       {options.map((option, i) => {
         const active = on === (i === 1);
         return (
@@ -39,7 +39,7 @@ export function FlipSwitch({ on, onChange, options, ...props }: FlipSwitchProps)
               "relative grid place-items-center whitespace-nowrap transition-colors duration-200",
               words &&
                 "px-3 after:invisible after:h-0 after:font-semibold after:content-[attr(data-text)]",
-              active && "text-bg",
+              active && "text-white",
               active && words && "font-semibold"
             )}
           >

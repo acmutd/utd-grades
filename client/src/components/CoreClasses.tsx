@@ -52,7 +52,7 @@ export function CoreClasses({ db, search, areaId }: CoreClassesProps) {
                 aria-current={id === area.id ? "page" : undefined}
                 className={cn(
                   "flex h-11 items-center rounded-full px-4 text-sm transition-colors duration-200",
-                  id === area.id ? "bg-fg font-semibold text-bg" : "bg-card hover:bg-raised"
+                  id === area.id ? "bg-brand font-semibold text-white" : "bg-card hover:bg-raised"
                 )}
               >
                 {name}

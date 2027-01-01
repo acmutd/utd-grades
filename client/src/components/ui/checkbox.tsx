@@ -7,7 +7,7 @@ import type { ComponentProps } from "react";
 export function Checkbox({ className, ...props }: ComponentProps<typeof Primitive.Root>) {
   return (
     <Primitive.Root className={cn("group grid size-11 place-items-center rounded-lg", className)} {...props}>
-      <span className="grid size-5 place-items-center rounded-md border-[1.5px] border-field text-bg group-data-[state=checked]:border-fg group-data-[state=checked]:bg-fg group-data-[state=indeterminate]:border-fg group-data-[state=indeterminate]:bg-fg">
+      <span className="grid size-5 place-items-center rounded-md border-[1.5px] border-field text-white bg-origin-border group-data-[state=checked]:border-transparent group-data-[state=checked]:bg-brand group-data-[state=indeterminate]:border-transparent group-data-[state=indeterminate]:bg-brand">
         <Primitive.Indicator>
           <Check className="size-3.5 group-data-[state=indeterminate]:hidden" strokeWidth={3.5} aria-hidden />
           <Minus className="hidden size-3.5 group-data-[state=indeterminate]:block" strokeWidth={3.5} aria-hidden />
